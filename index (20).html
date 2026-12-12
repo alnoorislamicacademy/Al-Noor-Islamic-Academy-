@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a651b">
+<link id="mf" rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Al Noor">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* अगर manifest.webmanifest फ़ाइल सर्वर पर न मिले तो अंदर से बना लो (लोगो के साथ) */
+fetch('manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{
+ var u=location.href.split('#')[0].split('?')[0],i=new URL('icon-192.png',location.href).href;
+ var m={name:"अल-नूर इस्लामिक अकादमी",short_name:"Al Noor",display:"standalone",orientation:"portrait",background_color:"#ffffff",theme_color:"#2a651b",lang:"hi",start_url:u,scope:u.replace(/[^\/]*$/,""),id:u,
+  icons:[{src:i,sizes:"180x180",type:"image/png",purpose:"any"}]};
+ document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
+});
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Poppins:wght@400;600&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
+<title>अल-नूर इस्लामिक अकादमी</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login"><div class="box">
+ <button class="bk" onclick="phoneBack()">←</button>
+ <div class="bsm" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+ <img class="logo lg-img" alt="Al Noor Islamic Academy">
+ <h1 id="t-title"></h1>
+ <p class="sub" id="t-sub"></p>
+ <div class="lg" id="lgrow" dir="ltr" hidden></div>
+ <div id="lbtns"></div>
+ <div id="lform"></div>
+ <div id="dua0"></div>
+</div></div>
+
+<div id="shell" hidden>
+ <div id="hd"><button class="bk" id="bk" onclick="phoneBack()" aria-label="Back" hidden>←</button><img class="hl lg-img" alt=""><b id="hb"></b><button id="lgb" onclick="pickLang()" aria-label="Language" style="margin-inline-start:auto;flex:none;font-size:22px;background:none;border:0;color:inherit;padding:6px 10px">🌐</button><button id="gear" onclick="openSet()" aria-haspopup="dialog">⚙️ <span id="gt"></span></button></div>
+ <div id="main">
+  <section id="p-pub"></section>
+  <section id="p-dash"></section>
+  <section id="p-stu"></section>
+  <section id="p-mgmt"><iframe id="f-mgmt" title="management" allow="clipboard-write"></iframe></section>
+  <section id="p-edu"><iframe id="f-edu" title="education" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></section>
+  <section id="p-imp"></section>
+  <section id="p-acc"></section>
+  <section id="p-par"></section>
+  <section id="p-more"></section>
+ </div>
+ <nav id="nav"></nav>
+</div>
+<div id="set" hidden onclick="if(event.target===this)closeSet()"><div class="sheet2" id="setc" role="dialog" aria-modal="true"></div></div>
+<script src="images.js"></script>
+<script src="edu-src.js"></script>
+<script src="mgmt-src.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
