@@ -234,7 +234,7 @@ function idb(fn){try{var r=indexedDB.open('r1font',1);r.onupgradeneeded=function
 idb(function(s){var g=s.get('f');g.onsuccess=function(){if(g.result)font(g.result)}});
 function follow(force){var v='';try{v=localStorage.getItem('alnoor_lang')||''}catch(e){}v=location.hash.slice(1)||v;
  var c=/^"?ur/i.test(v)?'ur':/^"?hi/i.test(v)?'hi':/^"?(ro|rm)/i.test(v)?'rm':/^"?en/i.test(v)?'en':'';
- if(c&&(force||v!=get('r1seen',''))){lang=c;put('r1lang',c);put('r1seen',v);$('lg').value=c;batches();draw()}}
+ if(c&&c!=lang){var y=window.pageYOffset||document.documentElement.scrollTop||0;lang=c;put('r1lang',c);put('r1seen',v);$('lg').value=c;batches();draw();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)})}else if(c){put('r1seen',v)}}
 window.addEventListener('storage',function(e){if(e.key=='alnoor_lang')follow()});window.addEventListener('hashchange',function(){follow(1)});
 if(AL){$('lg').style.display='none';if(cur){var me=S.find(function(s){return s.id==cur});if(me)$('q').value=me.n}
  $('st').addEventListener('click',function(){['nb','nn','ad','rm','bk','rs'].forEach(function(i){var e=$(i);if(e){e.style.display='none';if(i=='rs')e.previousSibling.style.display='none'}})})}

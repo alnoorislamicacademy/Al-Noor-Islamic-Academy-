@@ -123,7 +123,7 @@
   function add(text) {
     var lines = text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
     if (!lines.length) return;
-    var ok = store(load().concat(lines.map(make)));
+    var ok = store(load().concat(lines.map(function (l) { var m = make(l); if (st.cat) m.cat = st.cat; return m; })));
     st.draft = ''; draw(); toast(t(ok ? 'saved' : 'fail'));
   }
   function patch(id, p) {
@@ -175,6 +175,7 @@
         field(t('note'), '<textarea rows="2" dir="auto"' + d + 'note">' + esc(x.note) + '</textarea>') +
         '<div class="tk-two">' + btn('tom', t('tom'), '', x.id) + btn('week', t('week'), '', x.id) + '</div>' +
         btn('star', '⭐ ' + t(x.star ? 'unstar' : 'star'), '', x.id) + btn('cal', '📅 ' + t('cal'), '', x.id) +
+        btn('copy', '📋 ' + tx(['کاپی', 'कॉपी', 'Copy', 'Copy']), '', x.id) +
         btn('del', t(st.del === x.id ? 'sure' : 'del'), 'tk-red', x.id) + '</div>';
     }
     return h + '</li>';
@@ -183,7 +184,7 @@
   function byDate(a, b) { return (a.due || '9').localeCompare(b.due || '9') || (b.pri === 'high') - (a.pri === 'high') || b.updated - a.updated; }
 
   function mainList() {
-    var a = live().filter(function (x) { return x.status !== 'done'; }).sort(byDate), td = day();
+    var a = live().filter(function (x) { return x.status !== 'done' && (!st.cat || x.cat === st.cat); }).sort(byDate), td = day();
     if (!a.length) return '<p class="tk-empty">' + t('empty') + '</p>';
     var s0 = a.filter(function (x) { return x.star; });
     a = a.filter(function (x) { return !x.star; });
@@ -197,12 +198,24 @@
     }).sort(st.status === 'done' ? function (a, b) { return b.doneAt.localeCompare(a.doneAt); } : byDate);
   }
 
+  function cats() {
+    var u = []; try { u = JSON.parse(localStorage.getItem('alnoor_taskcats')) || []; } catch (e) {}
+    u.concat(live().map(function (x) { return x.cat; })).forEach(function (c) { if (c && !CATS[c]) CATS[c] = [c, c, c, c]; });
+  }
+  function chips() {
+    var a = live().filter(function (x) { return x.status !== 'done'; });
+    var chip = function (k, label, n) { return '<button type="button" class="tk-b' + (st.cat === k ? ' tk-on' : '') + '" style="width:auto;flex:none;margin:0;padding:0 14px;white-space:nowrap" data-a="chip" data-id="' + k + '">' + label + ' (' + n + ')</button>'; };
+    return '<div style="display:flex;gap:6px;overflow-x:auto;padding:6px 0">' + chip('', t('all'), a.length) +
+      Object.keys(CATS).map(function (k) { return chip(k, tx(CATS[k]), a.filter(function (x) { return x.cat === k; }).length); }).join('') +
+      '<button type="button" class="tk-b" style="width:auto;flex:none;margin:0;padding:0 14px;white-space:nowrap" data-a="newcat" aria-label="+">+</button></div>';
+  }
   function draw() {
     if (!el) return;
     L = lang();
+    cats();
     var h;
     if (st.view === 'main') {
-      h = '<header><h2>' + t('title') + '</h2>' + btn('set', '⚙️ ' + t('set')) + '</header>' +
+      h = '<header><h2>' + t('title') + '</h2>' + btn('set', '⚙️ ' + t('set')) + '</header>' + chips() +
         '<textarea class="tk-new" rows="2" dir="auto" placeholder="' + t('ph') + '">' + esc(st.draft) + '</textarea>' +
         btn('add', t('save'), 'tk-main') + '<p class="tk-cloud">' + (cloud ? t(cloud) : '') + '</p><div class="tk-list">' + mainList() + '</div>';
     } else {
@@ -240,6 +253,13 @@
     if (!b) return;
     var a = b.dataset.a, id = b.dataset.id;
     if (a === 'add') return add(st.draft);
+    if (a === 'chip') { st.cat = id || ''; st.open = null; return draw(); }
+    if (a === 'newcat') {
+      var nm = (prompt(tx(['نئی قسم کا نام', 'नई श्रेणी का नाम', 'Nai category ka naam', 'New category name'])) || '').replace(/[<>"'&]/g, '').trim();
+      if (!nm) return;
+      try { var u = JSON.parse(localStorage.getItem('alnoor_taskcats')) || []; if (u.indexOf(nm) < 0) u.push(nm); localStorage.setItem('alnoor_taskcats', JSON.stringify(u)); } catch (er) {}
+      st.cat = nm; return draw();
+    }
     if (a === 'set' || a === 'back') { st.view = a === 'set' ? 'set' : 'main'; st.open = null; }
     else if (a === 'open') { st.open = st.open === id ? null : id; st.del = null; }
     else if (a === 'tick') patch(id, { status: b.getAttribute('aria-pressed') === 'true' ? 'new' : 'done' });
@@ -247,6 +267,7 @@
     else if (a === 'del') { if (st.del !== id) st.del = id; else { patch(id, { deleted: true }); st.del = st.open = null; } }
     else if (a === 'hist') st.status = st.status === 'done' ? '' : 'done';
     else if (a === 'star') star(id);
+    else if (a === 'copy') { var c = live().filter(function (y) { return y.id === id; })[0], no = function () { toast(tx(['کاپی نہیں ہوا', 'कॉपी नहीं हुआ', 'Copy nahi hua', 'Could not copy'])); }; if (c && navigator.clipboard) navigator.clipboard.writeText(c.title + (c.note ? '\n' + c.note : '')).then(function () { toast(tx(['کاپی ہو گیا', 'कॉपी हो गया', 'Copy ho gaya', 'Copied'])); }, no); else no(); return; }
     else if (a === 'cal') return calendar(id);
     else if (a === 'exp') {
       var u = URL.createObjectURL(new Blob([JSON.stringify(load(), null, 1)], { type: 'application/json' }));
