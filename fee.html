@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>फ़ीस रिकॉर्ड - Al Noor</title>
+<style>
+body{font-family:sans-serif;background:#f4f6f4;color:#222;max-width:600px;margin:auto;padding:14px}
+h2,h3{color:#0b5d3b;text-align:center;margin:8px 0}.c{background:#fff;border-radius:12px;padding:14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}td,th{border:1px solid #bbb;padding:5px 3px;text-align:center}
+button,input{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;font-size:16px;margin:6px 0}
+input{border:1.5px solid #999}button{border:0;background:#0b5d3b;color:#fff;font-weight:700}
+#rc,.po{display:none}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;max-width:none;padding:0}.no{display:none}.po{display:block;text-align:center}.c{border:1px solid #999}
+tr{break-inside:avoid}thead{display:table-header-group}
+body.r #all{display:none}body.r #rc{display:block}.sl{break-after:page}.sl:last-child{break-after:auto}}
+</style></head><body>
+<h2 id="a">Al Noor Islamic Academy</h2>
+<div id="all"><div class="c" id="top" style="text-align:center"></div>
+<div class="c no" id="pay" style="text-align:center;display:none"></div>
+<div id="tb"></div></div>
+<div id="rc"></div>
+<div class="no" id="pb">
+<button id="p1">📄 पूरी हिस्ट्री PDF (A4)</button>
+<button id="p2">🧾 अलग-अलग रसीद PDF (हर पेज पर एक)</button>
+<div style="font-size:13px;text-align:center">खुलने पर "Save as PDF" चुनें। बटन काम न करे तो यह लिंक Chrome में खोलें।</div></div>
+<div class="c no">
+<p>मोहतरम वालिदैन! अपने बच्चे की पढ़ाई, हाज़िरी, तालीम, इम्तिहान और पूरी रिपोर्ट देखने के लिए अपना मोबाइल नंबर लिखें। PIN अपने उस्ताद (टीचर) से हासिल कर लें।</p>
+<input id="m" inputmode="numeric" placeholder="मोबाइल नंबर (10 अंक)">
+<input id="p" type="password" inputmode="numeric" placeholder="6 अंक का PIN">
+<div id="e" style="color:#b00"></div>
+<button id="go">पूरी रिपोर्ट देखें</button></div>
+<script src="images.js"></script>
+<script>
+const $=i=>document.getElementById(i),f=d=>d&&d.length==6?d.slice(4)+'-'+d.slice(2,4)+'-20'+d.slice(0,2):'';
+function msg(t){$('top').textContent=t;$('tb').textContent='';$('rc').textContent='';$('pb').style.display='none';$('pay').style.display='none'}
+async function show(){
+const id=location.hash.slice(1);
+if(!/^[a-z0-9]{20}$/.test(id))return msg('फ़ीस रिकॉर्ड देखने के लिए उस्ताद के भेजे हुए मैसेज का पूरा लिंक दबाएँ।');
+msg('रिकॉर्ड खुल रहा है…');
+let x;try{const r=await fetch('https://firestore.googleapis.com/v1/projects/al-noor-islamic-academy-f9820/databases/(default)/documents/feeLinks/'+id,{cache:'no-store'});
+if(!r.ok)throw r.status;x=JSON.parse((await r.json()).fields.j.stringValue)}catch(e){return msg('रिकॉर्ड नहीं खुला। इंटरनेट देखकर दोबारा लिंक दबाएँ, या उस्ताद से नया मैसेज मँगवाएँ।'+(typeof e=='number'?' ('+e+')':''))}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+$('pb').style.display='';$('a').textContent=x.a;
+$('top').innerHTML='अस्सलामु अलैकुम<h3>'+esc(x.n)+' का फ़ीस रिकॉर्ड</h3>बकाया फ़ीस: <b>₹'+esc(x.d)+'</b><br><small>'+f(x.t)+' तक</small>';
+const rows=x.r.map(r=>({from:f(r[0]),to:f(r[1]),paid:esc(r[2]),date:f(r[3]),no:esc(r[4]),bal:esc(r[5])}));
+const sum=x.r.reduce((t,r)=>t+Number(r[2]||0),0);
+$('top').innerHTML+='<br>अब तक कुल जमा: <b>₹'+sum+'</b>';
+const upi=x.u||'armankhagariawi@ybl',due=Number(x.d)||0;
+$('pay').style.display=due>0?'':'none';
+$('pay').innerHTML='<a style="display:block;background:#0b5d3b;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:700" href="upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent(x.a)+'&am='+due+'&cu=INR">💳 ₹'+due+' फ़ीस पे करें</a>'+(typeof UPI_QR!=='undefined'&&upi==='armankhagariawi@ybl'?'<img src="'+esc(UPI_QR)+'" alt="UPI QR" style="width:200px;max-width:100%;margin:10px">':'')+'<p style="user-select:all;font-weight:700">'+esc(upi)+'</p><button id="cp">📋 UPI ID कॉपी करें</button><small>पे करने के बाद स्क्रीनशॉट उस्ताद को WhatsApp करें।</small>';
+if(due>0&&$('cp'))$('cp').onclick=()=>navigator.clipboard.writeText(upi).then(()=>$('cp').textContent='✅ कॉपी हो गया');
+$('tb').innerHTML=rows.length?'<table><thead><tr><th>रसीद</th><th>महीना (कब से – कब तक)</th><th>जमा ₹</th><th>तारीख़</th><th>बाक़ी ₹</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.no+'</td><td>'+r.from+' – '+r.to+'</td><td>'+r.paid+'</td><td>'+r.date+'</td><td>'+r.bal+'</td></tr>').join('')+'</tbody></table>':'<div class="c">अभी कोई जमा फ़ीस दर्ज नहीं है।</div>';
+$('rc').innerHTML=rows.map(r=>'<div class="sl"><h2>'+esc(x.a)+'</h2><div class="c"><h3>फ़ीस रसीद नं. '+r.no+'</h3><p>नाम: <b>'+esc(x.n)+'</b></p><p>महीना: '+r.from+' – '+r.to+'</p><p>जमा रकम: <b>₹'+r.paid+'</b></p><p>तारीख़: '+r.date+'</p><p>बाक़ी: ₹'+r.bal+'</p></div></div>').join('');
+$('p2').style.display=rows.length?'':'none';
+}
+$('p1').onclick=()=>{document.body.className='';print()};
+$('p2').onclick=()=>{document.body.className='r';print()};
+$('go').onclick=()=>{const m=$('m').value.replace(/\D/g,'').slice(-10),p=$('p').value.trim();
+if(m.length<10||!/^\d{6,}$/.test(p)){$('e').textContent='10 अंक का नंबर और 6 अंक का PIN लिखें।';return}
+$('e').textContent='';location.href='index.html#pl='+m+'.'+p};
+addEventListener('hashchange',show);show();
+</script></body></html>
