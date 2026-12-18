@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>फ़ीस रिकॉर्ड</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;background:#eef2ef;color:#1d2b24;max-width:640px;margin:auto;padding:12px}
+.c{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0001}
+.hd{text-align:center}.hd img{width:78px;height:78px;border-radius:50%;object-fit:contain;background:#fff;border:2px solid #c9a227}
+.hd h2{margin:6px 0 2px;color:#0b5d3b}.hd small{color:#555}
+.big{font-size:26px;font-weight:800;color:#b3261e}.ok{color:#0b5d3b}
+button,.bt{display:block;width:100%;border:0;border-radius:10px;padding:13px;margin:7px 0;font-size:16px;font-weight:700;background:#0b5d3b;color:#fff;text-align:center;text-decoration:none}
+button.l{background:#e4efe8;color:#0b5d3b}button.s{width:auto;display:inline-block;padding:8px 12px;margin:0;font-size:14px}
+input{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;font-size:16px;margin:6px 0}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #e3e8e5}.row:last-child{border:0}
+.row input{width:22px;height:22px;margin:0;flex:none}.row .t{flex:1;font-size:14px;line-height:1.4}
+#ov{display:none;position:fixed;inset:0;background:#fff;overflow:auto;z-index:9;padding:10px}
+#ov .bar{display:flex;gap:8px;max-width:640px;margin:0 auto 10px}#ov .bar button{margin:0}
+#pr{max-width:640px;margin:auto;background:#fff;color:#000;font-size:13px}
+.P{border:2px solid #0b5d3b;padding:14px;position:relative}
+.P .ph{text-align:center;border-bottom:3px double #c9a227;padding-bottom:8px}.P .ph img{width:70px;height:70px;border-radius:50%;object-fit:contain}
+.P .ph b{display:block;font-size:19px;color:#0b5d3b}.P h4{margin:10px 0;text-align:center;background:#0b5d3b;color:#fff;padding:6px;letter-spacing:1px}
+.P table{width:100%;border-collapse:collapse}.P td,.P th{border:1px solid #777;padding:4px 3px;text-align:center;font-size:12px}.P th{background:#e4efe8}
+.P .sg{margin-top:26px;text-align:right}.P .sg img{height:52px;max-width:170px;mix-blend-mode:multiply}.P .ft{text-align:center;font-size:11px;color:#555;margin-top:10px}
+.P .wm{position:absolute;inset:0;margin:auto;width:230px;height:230px;opacity:.06;object-fit:contain;pointer-events:none}
+.pg{break-after:page}.pg:last-child{break-after:auto}
+#pr .pg+.pg{margin-top:14px}
+@media print{@page{size:A4;margin:10mm}body{background:#fff;max-width:none;padding:0}body>*:not(#ov){display:none!important}#ov{display:block!important;position:static;padding:0;overflow:visible}#ov .bar,#ov .hint{display:none}#pr{max-width:none}#pr .pg+.pg{margin-top:0}tr{break-inside:avoid}thead{display:table-header-group}}
+</style></head><body>
+<div class="c hd" id="hd"><img id="lg" alt=""><h2 id="an">Al Noor Islamic Academy</h2><small id="ad"></small></div>
+<div class="c" id="top" style="text-align:center"></div>
+<div class="c" id="pay" style="text-align:center;display:none"></div>
+<div class="c" id="lst" style="display:none">
+<b>📑 फ़ीस की पूरी हिस्ट्री</b>
+<div style="margin:8px 0"><button class="l s" id="sa">सब चुनें</button> <small id="cn"></small></div>
+<div id="rows"></div>
+<button id="b1">📄 चुने हुए महीनों की PDF</button>
+<button class="l" id="b2">🧾 चुनी हुई रसीदें (हर रसीद अलग पेज)</button>
+</div>
+<div class="c" id="lg2" style="display:none">
+<p>मोहतरम वालिदैन! बच्चे की पढ़ाई, हाज़िरी, तालीम, इम्तिहान और पूरी रिपोर्ट देखने के लिए अपना मोबाइल नंबर लिखें। PIN अपने उस्ताद (टीचर) से हासिल कर लें और यहाँ डालें।</p>
+<input id="m" inputmode="numeric" placeholder="मोबाइल नंबर (10 अंक)"><input id="p" type="password" inputmode="numeric" placeholder="6 अंक का PIN">
+<div id="e" style="color:#b00"></div><button id="go">पूरी रिपोर्ट देखें</button></div>
+<div id="ov"><div class="bar"><button id="pp">🖨️ PDF / Print</button><button class="l" id="cl">✖ बंद करें</button></div><div id="pr"></div>
+<p class="hint" style="text-align:center;font-size:13px;max-width:640px;margin:8px auto">PDF के लिए "Print" दबाकर <b>Save as PDF</b> चुनें। न चले तो लिंक Chrome में खोलें।</p></div>
+<script src="images.js"></script>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+f=d=>d&&d.length==6?d.slice(4)+'-'+d.slice(2,4)+'-20'+d.slice(0,2):'';
+let X=null,R=[];const LG=typeof LOGO!=='undefined'?LOGO:'';
+function msg(t){$('top').textContent=t;['pay','lst','lg2'].forEach(i=>$(i).style.display='none')}
+const head=()=>`<div class="ph">${LG?'<img src="'+E(LG)+'">':''}<b>${E(X.a)}</b><small>${E(X.ad||'')}${X.ph?'<br>Contact: '+E(X.ph):''}</small></div>`;
+const sign=()=>`<div class="sg">${X.sg?'<img src="'+E(X.sg)+'"><br>':'<br><br>'}<b>Authorised Signature</b></div>`;
+const wm=()=>LG?'<img class="wm" src="'+E(LG)+'">':'';
+const foot=()=>'<div class="ft">यह कंप्यूटर से बनी रसीद/स्टेटमेंट है।</div>';
+function stmt(l){const t=l.reduce((s,r)=>s+Number(r.paid),0);
+return `<div class="pg"><div class="P">${wm()}${head()}<h4>FEE STATEMENT / फ़ीस स्टेटमेंट</h4>
+<p>नाम: <b>${E(X.n)}</b>${X.sid?' &nbsp; ID: <b>'+E(X.sid)+'</b>':''}<br>स्टेटमेंट जारी: ${f(X.t)}</p>
+<table><thead><tr><th>रसीद</th><th>महीना (से – तक)</th><th>जमा ₹</th><th>छूट</th><th>तारीख़</th><th>बाक़ी ₹</th></tr></thead><tbody>${l.map(r=>`<tr><td>${E(r.no)}</td><td>${f(r.from)} – ${f(r.to)}</td><td>${E(r.paid)}</td><td>${E(r.dis||'-')}</td><td>${f(r.date)}</td><td>${E(r.bal)}</td></tr>`).join('')}</tbody>
+<tfoot><tr><th colspan="2">कुल जमा</th><th>₹${t}</th><th colspan="3">मौजूदा बकाया: ₹${E(X.d)}</th></tr></tfoot></table>${sign()}${foot()}</div></div>`}
+const rec=r=>`<div class="pg"><div class="P">${wm()}${head()}<h4>FEE RECEIPT / फ़ीस रसीद</h4>
+<p><b>रसीद नं.: ${E(r.no)}</b> &nbsp;&nbsp; तारीख़: <b>${f(r.date)}</b></p>
+<p>प्राप्त हुए <b>${E(X.n)}</b>${X.sid?' (ID: '+E(X.sid)+')':''} से <b>₹${E(r.paid)}</b>${r.mode?' ('+E(r.mode)+' द्वारा)':''}<br>महीना: ${f(r.from)} से ${f(r.to)}${Number(r.dis)?'<br>छूट: ₹'+E(r.dis):''}${r.rem?'<br>टिप्पणी: '+E(r.rem):''}</p>
+<p><b>कुल जमा: ₹${E(r.paid)}/-</b>${Number(r.bal)?'<br><b>बाक़ी: ₹'+E(r.bal)+'</b>':''}</p>${sign()}${foot()}</div></div>`;
+function open_(h){$('pr').innerHTML=h;$('ov').style.display='block';scrollTo(0,0)}
+const sel=()=>[...document.querySelectorAll('#rows input:checked')].map(i=>R[+i.value]).sort((a,b)=>a.from.localeCompare(b.from));
+function cnt(){const n=sel().length;$('cn').textContent=n?n+' चुनी हुई':''}
+async function show(){
+const id=location.hash.slice(1);
+if(!/^[a-z0-9]{20}$/.test(id))return msg('फ़ीस रिकॉर्ड देखने के लिए उस्ताद के भेजे हुए मैसेज का पूरा लिंक दबाएँ।');
+msg('रिकॉर्ड खुल रहा है…');
+try{const r=await fetch('https://firestore.googleapis.com/v1/projects/al-noor-islamic-academy-f9820/databases/(default)/documents/feeLinks/'+id,{cache:'no-store'});
+if(!r.ok)throw r.status;X=JSON.parse((await r.json()).fields.j.stringValue);if(!Array.isArray(X.r))throw 0}catch(e){return msg(e===404?'यह लिंक बंद कर दिया गया है। नया लिंक पाने के लिए अपने उस्ताद से राबता करें।':'रिकॉर्ड नहीं खुला। इंटरनेट देखकर दोबारा लिंक दबाएँ, या उस्ताद से नया मैसेज मँगवाएँ।'+(typeof e=='number'?' ('+e+')':''))}
+if(LG)$('lg').src=LG;else $('lg').style.display='none';
+$('an').textContent=X.a;$('ad').innerHTML=E(X.ad||'')+(X.ph?'<br>📞 '+E(X.ph):'');document.title=X.n+' - फ़ीस रिकॉर्ड';
+R=X.r.map(r=>({from:r[0],to:r[1],paid:r[2],date:r[3],no:r[4],bal:r[5],dis:r[6],mode:r[7],rem:r[8]}));
+const sum=R.reduce((t,r)=>t+Number(r.paid||0),0),due=Number(X.d)||0;
+$('top').innerHTML='अस्सलामु अलैकुम<h3 style="margin:6px 0;color:#0b5d3b">'+E(X.n)+' का फ़ीस रिकॉर्ड</h3>अब तक कुल जमा: <b class="ok">₹'+sum+'</b><br>'+(due>0?'बाक़ी फ़ीस:<div class="big">₹'+E(due)+'</div>':'<b class="ok">✅ कोई फ़ीस बाक़ी नहीं है, जज़ाकल्लाह</b>')+(due>0&&Array.isArray(X.p)&&X.p.length?'<div style="margin-top:8px;font-size:14px;text-align:start">बाक़ी महीने:'+X.p.map(p=>'<br>• '+f(p[0])+' से '+f(p[1])+' तक: <b>₹'+E(p[2])+'</b>').join('')+'</div>':'');
+const upi=X.u||'armankhagariawi@ybl';
+if(due>0){$('pay').style.display='';$('pay').innerHTML='<a class="bt" href="upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent(X.a)+'&am='+due+'&cu=INR">💳 ₹'+due+' फ़ीस पे करें</a>'+(typeof UPI_QR!=='undefined'&&upi==='armankhagariawi@ybl'?'<img src="'+E(UPI_QR)+'" alt="UPI QR" style="width:190px;max-width:100%;margin:8px">':'')+'<p style="user-select:all;font-weight:700;margin:4px">'+E(upi)+'</p><button class="l" id="cp">📋 UPI ID कॉपी करें</button><small>पे करने के बाद स्क्रीनशॉट उस्ताद को WhatsApp करें।</small>';
+$('cp').onclick=()=>navigator.clipboard.writeText(upi).then(()=>$('cp').textContent='✅ कॉपी हो गया')}
+$('lg2').style.display='';
+if(R.length){$('lst').style.display='';
+$('rows').innerHTML=R.map((r,i)=>`<label class="row"><input type="checkbox" value="${i}"><span class="t"><b>${f(r.from)} – ${f(r.to)}</b><br>₹${E(r.paid)} जमा · ${f(r.date)} · रसीद ${E(r.no)}</span><button class="s l" data-r="${i}" type="button">रसीद</button></label>`).join('')}
+cnt()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){e.preventDefault();open_(rec(R[+b.dataset.r]))}});
+document.addEventListener('change',cnt);
+$('sa').onclick=()=>{const c=[...document.querySelectorAll('#rows input')],all=c.every(i=>i.checked);c.forEach(i=>i.checked=!all);$('sa').textContent=all?'सब चुनें':'सब हटाएँ';cnt()};
+const need=()=>{const l=sel();if(!l.length)alert('पहले ऊपर से महीने टिक करें।');return l};
+$('b1').onclick=()=>{const l=need();if(l.length)open_(stmt(l))};
+$('b2').onclick=()=>{const l=need();if(l.length)open_(l.map(rec).join(''))};
+$('pp').onclick=()=>print();$('cl').onclick=()=>$('ov').style.display='none';
+$('go').onclick=()=>{const m=$('m').value.replace(/\D/g,'').slice(-10),p=$('p').value.trim();
+if(m.length<10||!/^\d{6,}$/.test(p)){$('e').textContent='10 अंक का नंबर और 6 अंक का PIN लिखें।';return}
+location.href='index.html#pl='+m+'.'+p};
+addEventListener('hashchange',show);show();
+</script></body></html>
