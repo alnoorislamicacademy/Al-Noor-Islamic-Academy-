@@ -272,8 +272,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>.rcv .rtop.rbar{display:fle
   const mahLang=o=>{o.el.dir=LG==='ur'?'rtl':'ltr';const b=o.el.querySelector('.rbar b'),x=o.el.querySelector('.rx');if(b)b.textContent='📖 '+Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat');if(x)x.textContent=LG==='ur'?'→':'←';try{o.el.querySelector('iframe').contentWindow.location.hash=LG}catch(e){}};
   window.setL=function(l){const top=OV.length?OV[OV.length-1]:null;
     if(top&&top.kind==='mah'&&OV.length===1){set0(l);mahLang(top);return}   /* पन्ना दोबारा नहीं खुलता: वहीं ज़बान बदलती है */
-    const k=OV.length?OV[OV.length-1].kind:'';OV.slice().reverse().forEach(o=>o.close());set0(l);
-  if(k==='mah')openMahfuzat();else if(k==='nmz')openNamaz();else if(k==='hist')openHist();else if(k.startsWith('rec-'))openRec(k.slice(4));};}
+    const ks=OV.map(o=>o.kind);OV.slice().reverse().forEach(o=>o.close());set0(l);
+    ks.forEach(k=>{try{if(k==='mah')openMahfuzat();else if(k==='nmz')openNamaz();else if(k==='hist')openHist();else if(k.startsWith('rec-'))openRec(k.slice(4));else if(k==='nis')openNisab(window.__nisSid);else if(k==='plan')openPlan(window.__planSid)}catch(e){}})};}
 {
   const gb0=window.goBack;
   window.goBack=function(){
@@ -296,15 +296,15 @@ window.openMahfuzat=function(){
   const role=sess&&sess.role,teacher=role==='teacher',parent=role==='parent';
   const kids=DataSrc.get().students.filter(s=>s.active);
   let sid=teacher?(window.__mahSid&&kids.some(k=>String(k.id)===String(window.__mahSid))?window.__mahSid:(kids[0]||{}).id):parent?PV.sid:null;
-  let f=null,seen={d:'{}',u:'[]'},touched=false,iv=0;
+  let f=null,seen={d:'{}',u:'[]'},touched=false,iv=0,gen=0,wt0=0,why='';
   const tick=()=>{
     if(!teacher||!sid)return;
     const d=lsr('r1dates')||'{}',u=lsr('r1custom')||'[]';
     if(d!==seen.d||u!==seen.u){seen={d,u};touched=true;try{mahPut(sid,JSON.parse(d),JSON.parse(u))}catch(e){}}
   };
   const onSt=e=>{if(e.key==='r1dates'||e.key==='r1custom')tick()};
-  const load=()=>{
-    if(f)f.remove();
+  const load=(tries=0)=>{
+    const my=++gen;clearTimeout(wt0);if(f)f.remove();
     if(sid){
       if(!lsr('alnoor_mah_old'))lsw('alnoor_mah_old',JSON.stringify({d:lsr('r1dates'),u:lsr('r1custom')}));
       const m=mahOf(sid);seen={d:JSON.stringify(m.d||{}),u:JSON.stringify(m.u||[])};lsw('r1dates',seen.d);lsw('r1custom',seen.u);
@@ -315,13 +315,14 @@ window.openMahfuzat=function(){
       pick:id=>{tick();sid=window.__mahSid=id;touched=false;load()}}:null;
     f=document.createElement('iframe');f.title='mahfuzat';f.style.cssText='flex:1;border:0;width:100%';
     let ld=false;
-    const bad=()=>{if(f)f.remove();const d=document.createElement('div');d.className='rc';d.style.cssText='text-align:center;padding:24px';
-      d.innerHTML='<p>'+Z('صفحہ نہیں کھلا (انٹرنیٹ سست ہے)','पन्ना नहीं खुल पाया (इंटरनेट धीमा है)','Panna nahi khul paya (internet dheema hai)','The page did not open (slow internet)')+'</p><button class="btn" type="button">🔄 '+Z('دوبارہ کوشش کریں','दोबारा कोशिश करें','Dobara koshish karein','Try again')+'</button>';
+    const chk=()=>{try{const d=f.contentDocument;if(!(d&&d.body))return[false,'nobody'];const n=d.documentElement.innerHTML.length;if(d.getElementById('shell'))return[false,'shell'];return[n>5000,'len'+n]}catch(e){return[false,'xorigin']}};
+    const bad=()=>{if(my!==gen)return;clearTimeout(wt0);if(f)f.remove();if(tries<1){f=null;setTimeout(()=>{if(my===gen)load(tries+1)},1500);return}const d=document.createElement('div');d.className='rc';d.style.cssText='text-align:center;padding:24px';
+      d.innerHTML='<p>'+Z('صفحہ نہیں کھلا (انٹرنیٹ سست ہے)','पन्ना नहीं खुल पाया (इंटरनेट धीमा है)','Panna nahi khul paya (internet dheema hai)','The page did not open (slow internet)')+'</p><button class="btn" type="button">🔄 '+Z('دوبارہ کوشش کریں','दोबारा कोशिश करें','Dobara koshish karein','Try again')+'</button><div style="opacity:.55;font-size:11px;margin-top:8px">'+why+'</div>';
       d.querySelector('button').onclick=()=>load();o.el.appendChild(d);f=d};
-    const wt=setTimeout(()=>{if(ld)return;let ok=false;try{const d=f.contentDocument;ok=!!(d&&d.body&&d.documentElement.innerHTML.length>5000&&!d.getElementById('shell'))}catch(e){}if(ok)f.onload();else bad()},20000);   /* पन्ना आ चुका हो पर फ़ॉन्ट देर करें तो ग़लत एरर न दिखाओ */
+    const wt=wt0=setTimeout(()=>{if(ld||my!==gen)return;const [ok,wy]=chk();why=wy;if(ok)f.onload();else bad()},20000);   /* पन्ना आ चुका हो पर फ़ॉन्ट देर करें तो ग़लत एरर न दिखाओ; पुराने लोड का टाइमर नए पन्ने को न मारे */
     f.onload=()=>{
-      if(ld)return;ld=true;clearTimeout(wt);
-      {let ok=false;try{const d=f.contentDocument;ok=!!(d&&d.body&&d.documentElement.innerHTML.length>5000&&!d.getElementById('shell'))}catch(e){}if(!ok)return bad()}   /* ख़ाली/एरर पन्ना, या ग़लती से पूरा ऐप खुल जाए तो फिर कोशिश का बटन */
+      if(ld||my!==gen)return;ld=true;clearTimeout(wt);
+      {const [ok,wy]=chk();why=wy;if(!ok)return bad()}   /* ख़ाली/एरर पन्ना, या ग़लती से पूरा ऐप खुल जाए तो फिर कोशिश का बटन */
       if(teacher)return;
       try{
         const w=f.contentWindow,d=f.contentDocument,st=d.createElement('style');
@@ -330,10 +331,10 @@ window.openMahfuzat=function(){
         if(parent){const d0=w.draw;w.draw=function(){d0.apply(this,arguments);fixParent(d)};w.V=1;w.draw()}   /* वालिदैन को "अभी का सबक़ / पिछले सबक़" वाला व्यू */
       }catch(e){}
     };
-    f.src='mahfuzat.html#'+LG;
+    f.src='mahfuzat.html'+(tries?'?r='+Date.now():'')+'#'+LG;
     o.el.appendChild(f);
   };
-  const o=mkOv('mah',()=>{tick();clearInterval(iv);removeEventListener('storage',onSt);lsw('r1dates');lsw('r1custom');if(typeof autoSync==='function')autoSync()},()=>{if(!touched)load()});
+  const o=mkOv('mah',()=>{tick();clearInterval(iv);removeEventListener('storage',onSt);lsw('r1dates');lsw('r1custom');if(typeof autoSync==='function')autoSync()},()=>{if(touched)return;if(f&&f.tagName==='IFRAME'){const m=sid?mahOf(sid):null;if(!sid||(JSON.stringify(m.d||{})===seen.d&&JSON.stringify(m.u||[])===seen.u))return}load()});
   if(!o)return;
   o.el.classList.add('rfull');
   o.el.innerHTML=hdr('📖 '+Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'));
@@ -877,17 +878,18 @@ const save=(sid,fn)=>{
 const saveSet=fn=>{const db=DataSrc.get();db.set.nis=lists(db);fn(db);db.students.forEach(s=>{if(s.nis)s.nis.L=db.set.nis});S.set(DK,db);if(window.cloudSave)cloudSave(true);if(window.fresh)fresh('f-mgmt')};
 const col=g=>g===null?'#888':g>20?'#b91c1c':g>8?'#b45309':'#15803d';
 
-window.openNisab=function(){
+window.openNisab=function(sid0){
   if(!sess||sess.role!=='teacher')return;
   const o=mkOv('nis',null,()=>draw());if(!o)return;
-  let sid=null,open='',tr='n',j=1,bat='',from='',to='';
+  let sid=(typeof sid0==='string'||typeof sid0==='number')&&sid0!==''?String(sid0):null,open='',tr='n',j=1,bat='',from='',to='',nq='';
   const draw=()=>{
+    window.__nisSid=sid;
     const db=DataSrc.get(),L=lists(db),s=db.students.find(x=>String(x.id)===String(sid));
     let h=hdr('🗂️ '+Z('نصاب کی ترقی','निसाब की तरक़्क़ी','Nisab progress'));
     if(!s){
-      const rs=db.students.filter(k=>k.active&&(!bat||String(k.bid)===bat||String(k.b2)===bat)&&(!from||(k.start||'')>=from)&&(!to||(k.start&&k.start<=to)))
+      const rs=db.students.filter(k=>k.active&&(!nq||String(k.name).toLowerCase().includes(nq.toLowerCase()))&&(!bat||String(k.bid)===bat||String(k.b2)===bat)&&(!from||(k.start||'')>=from)&&(!to||(k.start&&k.start<=to)))
         .map(k=>({k,x:gap(k,db,today())})).sort((a,b)=>(b.x.g??-999)-(a.x.g??-999)||a.x.done-b.x.done);
-      h+=`<select class="rf" id="nb"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db.batches.map(b=>`<option value="${E(b.id)}" ${String(b.id)===bat?'selected':''}>${E(b.name)}</option>`).join('')}</select>
+      h+=`<select class="rf" id="nb"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db.batches.map(b=>`<option value="${E(b.id)}" ${String(b.id)===bat?'selected':''}>${E(b.name)}</option>`).join('')}</select><input id="nq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" value="${E(nq)}">
       <div style="display:flex;gap:6px">${Z('داخلہ','दाख़िला','Dakhila')}<input type="date" class="rf" id="nf" value="${from}"><input type="date" class="rf" id="nt" value="${to}"></div>
       <label>${Z('نصاب کتنے سال','निसाब कितने साल','Nisab saal')} <input type="number" class="rf" id="ny" min="1" max="10" value="${yrs(db)}" style="width:70px"></label>`+
       rs.map(({k,x})=>`<div class="rc" data-s="${E(k.id)}" style="border-inline-start:6px solid ${col(x.g)};cursor:pointer"><b>${E(k.name)}</b> · ${Z('جماعت','जमात','Jamaat')} ${jam(k,L)}<br>
@@ -908,7 +910,7 @@ window.openNisab=function(){
     const q=c=>o.el.querySelector(c),each=(c,f)=>o.el.querySelectorAll(c).forEach(e=>e.onclick=()=>f(e.dataset));
     q('.rx').onclick=o.close;
     if(!s){
-      q('#nb').onchange=e=>{bat=e.target.value;draw()};q('#nf').onchange=e=>{from=e.target.value;draw()};q('#nt').onchange=e=>{to=e.target.value;draw()};
+      q('#nb').onchange=e=>{bat=e.target.value;draw()};q('#nq').oninput=e=>{nq=e.target.value;draw();const i=q('#nq');i.focus();try{i.setSelectionRange(nq.length,nq.length)}catch(_){}};q('#nf').onchange=e=>{from=e.target.value;draw()};q('#nt').onchange=e=>{to=e.target.value;draw()};
       q('#ny').onchange=e=>{saveSet(d=>d.set.nisY=+e.target.value||3);draw()};
       each('[data-s]',d=>{sid=d.s;j=jam(db.students.find(x=>String(x.id)===sid),L);draw()});return;
     }
@@ -951,55 +953,97 @@ const psave=(ids,fn)=>{
   S.set(DK,db);if(window.cloudSave)cloudSave(true);if(window.fresh)fresh('f-mgmt');
 };
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const addD=(d,n)=>{const [y,m,k]=String(d).split('-').map(Number);const x=new Date(y,(m||1)-1,(k||1)+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 window.openPlan=function(sid0){
   if(!sess||sess.role!=='teacher')return;
   const o=mkOv('plan',null,()=>draw());if(!o)return;
-  let sid=sid0?String(sid0):'',per='w',edit=false;
+  let sid=(typeof sid0==='string'||typeof sid0==='number')&&sid0!==''?String(sid0):'';
+  const SUG=()=>[Z('سبق','सबक़','Sabaq'),Z('دہرائی','दोहराई','Dohrai'),Z('یاد','याद','Yaad'),Z('گھر کا کام','घर का काम','Ghar ka kaam')];
+  const BS='flex:none;width:46px;padding:8px 0;margin:0';
+  const card=(x,td)=>{const late=!x.ok&&x.e&&x.e<td;
+    return `<div class="rc" style="border-inline-start:5px solid ${x.ok?'#15803d':late?'#b91c1c':'#c9a24a'}">
+    <div style="display:flex;gap:6px;align-items:center"><input class="rf" data-xn="${x.i}" value="${E(x.n||'')}" placeholder="${Z('ہدف کا نام','टारगेट का नाम','Target ka naam')}" style="flex:1;min-width:0;margin:0"><button type="button" class="btn ${x.ok?'':'alt'}" data-xo="${x.i}" style="${BS}">✅</button><button type="button" class="btn alt" data-xx="${x.i}" style="${BS}">🗑</button></div>
+    <div style="display:flex;gap:6px;margin-top:6px"><label style="flex:1;min-width:0"><small>${Z('سے','से','Se')}</small><input type="date" class="rf" data-xd="${x.i}" value="${E(x.d||'')}" style="margin:0"></label><label style="flex:1;min-width:0"><small>${Z('تک','तक','Tak')}</small><input type="date" class="rf" data-xe="${x.i}" value="${E(x.e||'')}" style="margin:0"></label></div>
+    <div style="display:flex;gap:6px;margin:6px 0">${[[7,Z('ہفتہ','हफ़्ता','Hafta')],[30,Z('مہینہ','महीना','Mahina')],[365,Z('سال','साल','Saal')]].map(([n,t])=>`<button type="button" class="btn alt" data-xp="${x.i}|${n}" style="flex:1;margin:0;padding:6px 0">+ ${t}</button>`).join('')}</div>
+    ${late?`<div style="color:#b91c1c;font-weight:700">⏰ ${Z('تاریخ نکل گئی','तारीख़ निकल गई','Tareekh nikal gayi')}</div>`:''}
+    ${(x.it||[]).map(t=>`<div style="margin-top:8px"><div style="display:flex;gap:6px;align-items:center"><input class="rf" data-in="${x.i}|${t.i}" value="${E(t.n||'')}" style="flex:1;min-width:0;margin:0;font-weight:700"><button type="button" class="btn ${t.ok?'':'alt'}" data-io="${x.i}|${t.i}" style="${BS}">✅</button><button type="button" class="btn alt" data-ix="${x.i}|${t.i}" style="${BS}">🗑</button></div><textarea class="rf" rows="1" data-iv="${x.i}|${t.i}" placeholder="${Z('کیا کرنا ہے','क्या करना है','Kya karna hai')}" style="width:100%;margin:4px 0 0">${E(t.v||'')}</textarea></div>`).join('')}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${SUG().map(n=>`<button type="button" class="btn alt" data-ia="${x.i}|${E(n)}" style="width:auto;margin:0;padding:6px 10px">➕ ${E(n)}</button>`).join('')}<button type="button" class="btn alt" data-ia="${x.i}|" style="width:auto;margin:0;padding:6px 10px">➕ ${Z('اور','और','Aur')}</button></div>
+    <button type="button" class="btn alt" data-xb="${x.i}" style="width:100%;margin-top:8px">👥 ${Z('پورے بیچ کو لگائیں','पूरे बैच को लगाएँ','Poore batch ko lagayein')}</button></div>`};
+  const old=(x,p)=>`<div class="rc"><div style="display:flex;gap:6px;align-items:center"><small style="flex:1">${x.t==='m'?Z('ماہانہ','महाना','Mahana'):Z('ہفتہ وار','हफ़्तावार','Hafta')}</small><input type="date" class="rf" data-rd="${x.i}" value="${E(x.d)}" style="flex:2;min-width:0;margin:0"><button type="button" class="btn ${x.ok?'':'alt'}" data-ok="${x.i}" style="${BS}">✅</button><button type="button" class="btn alt" data-rx="${x.i}" style="${BS}">🗑</button></div>
+    ${p.c.map(c=>`<label style="display:block"><small>${E(c.n)}</small><textarea class="rf" rows="1" data-v="${x.i}" data-c="${c.i}" style="width:100%">${E((x.v||{})[c.i]||'')}</textarea></label>`).join('')}</div>`;
   const draw=()=>{
     const db=DataSrc.get(),kids=db.students.filter(k=>k.active);
     if(!kids.some(k=>String(k.id)===sid))sid=String((kids[0]||{}).id||'');
+    window.__planSid=sid;
     const s=kids.find(k=>String(k.id)===sid);
     let h=hdr('✏️ '+Z('میرا پلان','मेरा प्लान','Mera plan'));
     if(s){
-      const p=planOf(s),rs=p.r.filter(x=>x.t===per).sort((a,b)=>b.d.localeCompare(a.d));
+      const p=planOf(s),td=today();
+      const rs=p.r.slice().sort((a,b)=>(a.ok?1:0)-(b.ok?1:0)||(a.ok?String(b.d).localeCompare(String(a.d)):String(a.e||a.d).localeCompare(String(b.e||b.d))));
       h+=`<select class="rf" id="ps">${kids.map(k=>`<option value="${E(k.id)}" ${String(k.id)===sid?'selected':''}>${E(k.name)}</option>`).join('')}</select>${send(s.id)}
-      <div style="display:flex;gap:6px">${[['w',Z('ہفتہ وار','हफ़्तावार','Hafta')],['m',Z('ماہانہ','महाना','Mahana')]].map(([k,n])=>`<button class="btn ${k===per?'':'alt'}" data-per="${k}" style="flex:1">${n}</button>`).join('')}<button class="btn ${edit?'':'alt'}" id="pe" aria-label="edit columns">✏️</button></div>`+
-      (edit?`<div class="rc">${p.c.map((c,i)=>`<div style="display:flex;gap:6px;margin:4px 0"><input class="rf" data-cn="${i}" value="${E(c.n)}" style="flex:1"><button class="btn alt" data-cd="${i}">🗑</button></div>`).join('')}
-        <button class="btn alt" id="pa">➕ ${Z('کالم','कॉलम','Column')}</button>
-        <button class="btn alt" id="pb">👥 ${Z('یہ کالم پورے بیچ کو','ये कॉलम पूरे बैच को','Poore batch ko')}</button></div>`:'')+
-      `<button class="btn" id="pn" style="width:100%;margin:6px 0">➕ ${per==='w'?Z('نیا ہفتہ','नया हफ़्ता','Naya hafta'):Z('نیا مہینہ','नया महीना','Naya mahina')}</button>`+
-      rs.map(x=>`<div class="rc"><div style="display:flex;gap:6px"><input type="date" class="rf" data-rd="${x.i}" value="${E(x.d)}" style="flex:1"><button class="btn ${x.ok?'':'alt'}" data-ok="${x.i}">✅</button><button class="btn alt" data-rx="${x.i}">🗑</button></div>
-        ${p.c.map(c=>`<label style="display:block"><small>${E(c.n)}</small><textarea class="rf" rows="1" data-v="${x.i}" data-c="${c.i}" style="width:100%">${E(x.v[c.i]||'')}</textarea></label>`).join('')}</div>`).join('');
+      <button type="button" class="btn" id="pn" style="width:100%;margin:6px 0">➕ ${Z('نیا ہدف','नया टारगेट','Naya target')}</button>`+
+      (rs.length?rs.map(x=>x.t==='x'?card(x,td):old(x,p)).join(''):`<div class="rc" style="text-align:center">${Z('پہلا ہدف بنانے کے لیے ➕ دبائیں','पहला टारगेट बनाने के लिए ➕ दबाएँ','Pehla target banane ke liye ➕ dabayein')}</div>`);
     }
     o.el.innerHTML=h;
     const q=c=>o.el.querySelector(c),on=(c,ev,f)=>o.el.querySelectorAll(c).forEach(e=>e[ev]=()=>f(e.dataset,e));
     q('.rx').onclick=o.close;if(!s)return;
-    const row=(p,id)=>p.r.find(x=>x.i===id),ch=fn=>{psave([sid],fn);draw()};
+    const row=(p,id)=>p.r.find(x=>x.i===id),ch=fn=>{psave([sid],fn);draw()},sp=v=>String(v).split('|'),item=(p,v)=>{const [a,b2]=sp(v),x=row(p,a);return x&&(x.it||[]).find(t=>t.i===b2)};
     q('#ps').onchange=e=>{sid=e.target.value;draw()};
-    on('[data-per]','onclick',d=>{per=d.per;draw()});
-    q('#pe').onclick=()=>{edit=!edit;draw()};
-    q('#pn').onclick=()=>ch(p=>{
-      /* नई लाइन में पिछली लाइन की बातें पहले से आ जाती हैं */
-      const last=p.r.filter(x=>x.t===per).sort((a,b)=>b.d.localeCompare(a.d))[0];
-      p.r.push({i:newId(),t:per,d:today(),v:last?{...last.v}:{}});
-    });
-    on('[data-v]','onchange',(d,e)=>psave([sid],p=>row(p,d.v).v[d.c]=e.value.trim()));
+    q('#pn').onclick=()=>ch(p=>p.r.push({i:newId(),t:'x',n:'',d:today(),e:addD(today(),7),it:[{i:newId(),n:SUG()[0],v:'',ok:false}],ok:false}));
+    on('[data-xn]','onchange',(d,e)=>psave([sid],p=>row(p,d.xn).n=e.value.trim()));
+    on('[data-xd]','onchange',(d,e)=>{if(e.value)ch(p=>{const x=row(p,d.xd);x.d=e.value;if(x.e&&x.e<x.d)x.e=x.d})});
+    on('[data-xe]','onchange',(d,e)=>{const x=row(planOf(s),d.xe);if(!e.value||(x&&e.value<x.d)){toast('⚠️ '+Z('تاریخ ٹھیک نہیں','तारीख़ ठीक नहीं','Tareekh theek nahi'));draw();return}ch(p=>row(p,d.xe).e=e.value)});
+    on('[data-xp]','onclick',d=>{const [id,n]=sp(d.xp);ch(p=>{const x=row(p,id);x.e=addD(x.d||today(),+n)})});
+    on('[data-xo]','onclick',d=>ch(p=>{const x=row(p,d.xo);x.ok=!x.ok}));
+    on('[data-xx]','onclick',d=>{if(confirm(Z('یہ ہدف مٹائیں؟','यह टारगेट मिटाएँ?','Yeh target mitayein?')))ch(p=>p.r=p.r.filter(x=>x.i!==d.xx))});
+    on('[data-in]','onchange',(d,e)=>psave([sid],p=>{const t=item(p,d.in);if(t)t.n=e.value.trim()}));
+    on('[data-iv]','onchange',(d,e)=>psave([sid],p=>{const t=item(p,d.iv);if(t)t.v=e.value.trim()}));
+    on('[data-io]','onclick',d=>ch(p=>{const t=item(p,d.io);if(t)t.ok=!t.ok}));
+    on('[data-ix]','onclick',d=>{if(confirm(Z('یہ بات ہٹائیں؟','यह बात हटाएँ?','Yeh baat hatayein?')))ch(p=>{const [a,b2]=sp(d.ix),x=row(p,a);if(x)x.it=(x.it||[]).filter(t=>t.i!==b2)})});
+    on('[data-ia]','onclick',d=>{const [a,...r]=sp(d.ia);ch(p=>{const x=row(p,a);if(x)(x.it=x.it||[]).push({i:newId(),n:r.join('|'),v:'',ok:false})})});
+    on('[data-xb]','onclick',d=>{
+      const me=db.students.find(k=>String(k.id)===sid),src=row(planOf(me),d.xb);
+      const ids=db.students.filter(k=>k.active&&String(k.bid)===String(me.bid)&&String(k.id)!==sid).map(k=>String(k.id));
+      if(!src||!ids.length)return toast('⚠️ '+Z('بیچ میں کوئی اور بچہ نہیں','बैच में कोई और बच्चा नहीं','Batch me koi aur bachcha nahi'));
+      if(!confirm(ids.length+' '+Z('اور بچوں کو یہی ہدف دیں؟','और बच्चों को यही टारगेट दें?','aur bachchon ko yahi target?')))return;
+      const cp=JSON.stringify({...src,ok:false,it:(src.it||[]).map(t=>({...t,ok:false}))});
+      psave(ids,p=>{if(!p.r.some(x=>x.i===src.i))p.r.push(JSON.parse(cp))});toast('✅ '+ids.length)});
+    /* पुरानी हफ़्ता/महीना लाइनें जैसी थीं वैसी चलती रहती हैं */
+    on('[data-v]','onchange',(d,e)=>psave([sid],p=>{const x=row(p,d.v);if(x){x.v=x.v||{};x.v[d.c]=e.value.trim()}}));
     on('[data-rd]','onchange',(d,e)=>{if(e.value)ch(p=>row(p,d.rd).d=e.value)});
     on('[data-ok]','onclick',d=>ch(p=>{const x=row(p,d.ok);x.ok=!x.ok}));
     on('[data-rx]','onclick',d=>{if(confirm(Z('یہ لائن مٹائیں؟','यह लाइन मिटाएँ?','Yeh line mitayen?')))ch(p=>p.r=p.r.filter(x=>x.i!==d.rx))});
-    on('[data-cn]','onchange',(d,e)=>{const n=e.value.trim();if(n)psave([sid],p=>p.c[d.cn].n=n)});
-    on('[data-cd]','onclick',d=>{if(confirm(Z('یہ کالم ہٹائیں؟','यह कॉलम हटाएँ?','Column hatayen?')))ch(p=>p.c.splice(+d.cd,1))});
-    if(edit){
-      q('#pa').onclick=()=>{const n=(prompt(Z('کالم کا نام','कॉलम का नाम','Column ka naam'))||'').trim();if(n)ch(p=>p.c.push({i:newId(),n}))};
-      q('#pb').onclick=()=>{
-        const ids=kids.filter(k=>s.bid&&k.bid===s.bid).map(k=>String(k.id));
-        if(!ids.length||!confirm(ids.length+' '+Z('بچوں کو یہی کالم دیں؟','बच्चों को यही कॉलम दें?','bachchon ko yahi column?')))return;
-        const cols=planOf(s).c;
-        /* हर बच्चे के पुराने कॉलम बने रहते हैं, सिर्फ़ नए जुड़ते हैं */
-        psave(ids,p=>cols.forEach(c=>{if(!p.c.some(x=>x.n===c.n))p.c.push({...c,i:p.c.some(x=>x.i===c.i)?newId():c.i})}));draw();
-      };
-    }
   };
+  draw();
+};
+/* स्टडी प्लान का पहला पन्ना: बैच + नाम सर्च, बच्चे पर सीधे 🎯 टारगेट / 🗂️ निसाब; पुराना फ़ॉर्म नीचे बंद डिब्बे में */
+window.__finder=function(el){
+  const h=el.querySelector('.rbar');
+  if(!h||!el.querySelector('#rr_st')||el.querySelector('.fp'))return;
+  const rest=[];for(let n=h.nextElementSibling;n;n=n.nextElementSibling)rest.push(n);
+  const det=document.createElement('details');det.className='rc';
+  det.innerHTML='<summary>📨 '+Z('پیرنٹ کو ہدف کا پیغام بھیجیں','पैरेंट को टारगेट का पैग़ाम भेजें','Parent ko target ka paigham bhejein')+'</summary>';
+  rest.forEach(n=>det.appendChild(n));
+  const box=document.createElement('div');box.className='fp';
+  h.after(box);box.after(det);
+  let bat='',qs='';
+  const db0=DataSrc.get();
+  box.innerHTML=`<button type="button" class="btn alt" id="fn" style="width:100%;margin-bottom:6px">🗂️ ${Z('سب بچوں کی نصاب ترقی','सब बच्चों की निसाब तरक़्क़ी','Sab bachchon ki nisab taraqqi')}</button>
+  <div style="display:flex;gap:6px;margin-bottom:6px"><select id="fb" class="rf" style="flex:1;min-width:0;margin:0"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db0.batches.map(b=>`<option value="${E(b.id)}">${E(b.name)}</option>`).join('')}</select><input id="fq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" style="flex:1.4;min-width:0;margin:0"></div><div id="fl"></div>`;
+  const draw=()=>{
+    const db=DataSrc.get(),td=today(),ql=qs.trim().toLowerCase();
+    const bn=id=>(db.batches.find(b=>String(b.id)===String(id))||{}).name||'';
+    let ks=db.students.filter(k=>k.active&&(!bat||String(k.bid)===bat||String(k.b2)===bat)&&(!ql||String(k.name).toLowerCase().includes(ql)))
+      .map(k=>({k,od:((k.plan&&k.plan.r)||[]).filter(x=>x.t==='x'&&!x.ok&&x.e&&x.e<td).length}))
+      .sort((a,b)=>b.od-a.od||String(a.k.name).localeCompare(String(b.k.name)));
+    const more=ks.length-40;ks=ks.slice(0,40);
+    box.querySelector('#fl').innerHTML=ks.map(({k,od})=>`<div class="rc" style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0"><b>${E(k.name)}</b><br><small>${E(bn(k.bid))}${od?` · <span style="color:#b91c1c">⏰ ${od} ${Z('باقی','बाक़ी','baaqi')}</span>`:''}</small></div><button type="button" class="btn" data-pk="${E(k.id)}" style="flex:none;width:auto;min-width:50px;margin:0;padding:8px 10px">🎯</button><button type="button" class="btn alt" data-nk="${E(k.id)}" style="flex:none;width:auto;min-width:50px;margin:0;padding:8px 10px">🗂️</button></div>`).join('')+(more>0?`<div class="rmu" style="text-align:center">+${more} · ${Z('نام لکھ کر ڈھونڈیں','नाम लिखकर खोजें','Naam likhkar khojein')}</div>`:'')||'<div class="rc" style="text-align:center">—</div>';
+    box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>openPlan(b.dataset.pk));
+    box.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>openNisab(b.dataset.nk));
+  };
+  box.querySelector('#fn').onclick=()=>openNisab();
+  box.querySelector('#fb').onchange=e=>{bat=e.target.value;draw()};
+  box.querySelector('#fq').oninput=e=>{qs=e.target.value;draw()};
   draw();
 };
 /* ---------- रिपोर्ट / PDF / WhatsApp / वालिदैन (चरण 3) ---------- */
@@ -1034,10 +1078,11 @@ const report=(s,db)=>{
   groups.push(Object.keys(mah).filter(k=>k[0]!=='u'&&mah[k]&&(mah[k].g||mah[k].c)).sort((a,b)=>ord(a)-ord(b)).map(k=>[E(((MN||{})[k]||{})[LG==='ur'?'ur':'hi']||k),got(dmy(mah[k].g))||'—',fin(dmy(mah[k].c))||'—','']));
   const les=groups.map((g,i)=>g.length?`<tr style="break-after:avoid;background:#e8f3e8"><td colspan="4" style="${td}"><b>${E(rows[i][0])} (${g.length})</b></td></tr>`+g.map(c=>tr(c)).join(''):'').join('');
   const P=planOf(s),plan=t=>P.r.filter(x=>x.t===t).sort((a,b)=>b.d.localeCompare(a.d)).map(x=>tr([fin(dmy(x.d))+(x.ok?' ✅':''),P.c.filter(c=>x.v[c.i]).map(c=>E(c.n)+': '+E(x.v[c.i])).join('<br>')])).join('');
+  const tg=P.r.filter(x=>x.t==='x').sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>tr([fin(dmy(x.d))+(x.e?' → '+fin(dmy(x.e)):'')+(x.ok?' ✅':''),(x.n?'<b>'+E(x.n)+'</b><br>':'')+(x.it||[]).filter(t=>t.n||t.v).map(t=>E(t.n||'')+(t.v?': '+E(t.v):'')+(t.ok?' ✅':'')).join('<br>')])).join('');
   const sec=(t,h,b)=>b?h4(t)+table(h,b):'';
   return head+sec(Z('طالب علم','तालिब-ए-इल्म','Student'),null,info.map(([k,v])=>tr([E(k),`<b>${E(v)}</b>`])).join(''))+sec(Z('ترقی','तरक़्क़ी','Progress'),null,prog)+
     sec(Z('سبق کی تفصیل','सबक़ की तफ़सील','Sabaq tafseel'),[Z('سبق','सबक़','Sabaq'),Z('سبق ملا','सबक़ मिला','Mila'),Z('مکمل ہوا','मुकम्मल हुआ','Mukammal'),Z('نوٹ','नोट','Note')],les)+
-    sec(Z('ہفتہ وار پلان','हफ़्तावार प्लान','Weekly plan'),null,plan('w'))+sec(Z('ماہانہ پلان','महाना प्लान','Monthly plan'),null,plan('m'));
+    sec(Z('ہدف','टारगेट','Targets'),null,tg)+sec(Z('ہفتہ وار پلان','हफ़्तावार प्लान','Weekly plan'),null,plan('w'))+sec(Z('ماہانہ پلان','महाना प्लान','Monthly plan'),null,plan('m'));
 };
 /* दो मोड: 📱 फ़ोन पर पढ़ने के लिए, 📄 A4 पर छापने के लिए */
 window.nisMode=m=>{const e=document.getElementById('nmode');if(!e)return;const p=m==='p';
@@ -1057,7 +1102,7 @@ window.nisWa=sid=>{
   const cur=[...L.q.flat(),...L.k.flat()].filter(x=>d[x.i]&&d[x.i][1]).sort((a,b)=>d[b.i][1].localeCompare(d[a.i][1])).slice(0,8);
   const txt=['*'+((db.set&&db.set.name)||'Al Noor Islamic Academy')+'*',s.name+' — '+today(),'',...rows.map(([n,v])=>n+': '+v+'%'),'',
     ...cur.map(x=>'• '+x.n+' — '+state(x.i,d[x.i][0],d[x.i][2])+(d[x.i][3]?' ('+d[x.i][3]+')':'')),
-    ...(last?['','📝 '+last.d,...P.c.filter(c=>last.v[c.i]).map(c=>c.n+': '+last.v[c.i])]:[]),'',
+    ...(last?(last.t==='x'?['','🎯 '+(last.n?last.n+' ':'')+last.d+(last.e?' → '+last.e:''),...(last.it||[]).filter(t=>t.n||t.v).map(t=>'• '+(t.n||'')+(t.v?': '+t.v:'')+(t.ok?' ✅':''))]:['','📝 '+last.d,...P.c.filter(c=>last.v&&last.v[c.i]).map(c=>c.n+': '+last.v[c.i])]):[]),'',
     Z('پوری تفصیل پیرنٹ لاگ اِن میں دیکھیں','पूरी तफ़सील पैरेंट लॉगिन में देखें','Poori tafseel parent login me dekhein')].join('\n');
   window.open(waLink(s.ph,txt),'_blank');
 };
@@ -1167,10 +1212,8 @@ const or0=window.openRec;
 window.openRec=function(t){
   or0.apply(this,arguments);
   if(t!=='p'||!sess||sess.role!=='teacher')return;
-  const el=[...document.querySelectorAll('.rcv')].pop(),h=el&&el.querySelector('.rbar');
-  if(h&&!el.querySelector('.nisb')){h.insertAdjacentHTML('afterend',`<button type="button" class="btn nisb" style="width:100%;margin-bottom:8px">🗂️ ${Z('نصاب کی ترقی','निसाब की तरक़्क़ी','Nisab progress')}</button>`);el.querySelector('.nisb').onclick=openNisab;
-    el.querySelector('.nisb').insertAdjacentHTML('afterend',`<button type="button" class="btn plnb" style="width:100%;margin-bottom:8px">✏️ ${Z('میرا پلان','मेरा प्लान','Mera plan')}</button>`);
-    el.querySelector('.plnb').onclick=()=>openPlan((el.querySelector('#rr_st')||{}).value)}
+  const el=[...document.querySelectorAll('.rcv')].pop();
+  if(el&&window.__finder)try{window.__finder(el)}catch(e){}
 };
 }
 })();
