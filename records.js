@@ -296,7 +296,7 @@ window.openMahfuzat=function(){
   const role=sess&&sess.role,teacher=role==='teacher',parent=role==='parent';
   const kids=DataSrc.get().students.filter(s=>s.active);
   let sid=teacher?(window.__mahSid&&kids.some(k=>String(k.id)===String(window.__mahSid))?window.__mahSid:(kids[0]||{}).id):parent?PV.sid:null;
-  let f=null,seen={d:'{}',u:'[]'},touched=false,iv=0,gen=0,wt0=0,why='';
+  let f=null,seen={d:'{}',u:'[]'},touched=false,iv=0,gen=0,wt0=0,why='',why0='',bu='';
   const tick=()=>{
     if(!teacher||!sid)return;
     const d=lsr('r1dates')||'{}',u=lsr('r1custom')||'[]';
@@ -304,7 +304,7 @@ window.openMahfuzat=function(){
   };
   const onSt=e=>{if(e.key==='r1dates'||e.key==='r1custom')tick()};
   const load=(tries=0)=>{
-    const my=++gen;clearTimeout(wt0);if(f)f.remove();
+    const my=++gen;clearTimeout(wt0);if(!tries)why0='';if(f)f.remove();if(bu){try{URL.revokeObjectURL(bu)}catch(e){}bu=''}
     if(sid){
       if(!lsr('alnoor_mah_old'))lsw('alnoor_mah_old',JSON.stringify({d:lsr('r1dates'),u:lsr('r1custom')}));
       const m=mahOf(sid);seen={d:JSON.stringify(m.d||{}),u:JSON.stringify(m.u||[])};lsw('r1dates',seen.d);lsw('r1custom',seen.u);
@@ -315,11 +315,11 @@ window.openMahfuzat=function(){
       pick:id=>{tick();sid=window.__mahSid=id;touched=false;load()}}:null;
     f=document.createElement('iframe');f.title='mahfuzat';f.style.cssText='flex:1;border:0;width:100%';
     let ld=false;
-    const chk=()=>{try{const d=f.contentDocument;if(!(d&&d.body))return[false,'nobody'];const n=d.documentElement.innerHTML.length;if(d.getElementById('shell'))return[false,'shell'];return[n>5000,'len'+n]}catch(e){return[false,'xorigin']}};
-    const bad=()=>{if(my!==gen)return;clearTimeout(wt0);if(f)f.remove();if(tries<1){f=null;setTimeout(()=>{if(my===gen)load(tries+1)},1500);return}const d=document.createElement('div');d.className='rc';d.style.cssText='text-align:center;padding:24px';
-      d.innerHTML='<p>'+Z('صفحہ نہیں کھلا (انٹرنیٹ سست ہے)','पन्ना नहीं खुल पाया (इंटरनेट धीमा है)','Panna nahi khul paya (internet dheema hai)','The page did not open (slow internet)')+'</p><button class="btn" type="button">🔄 '+Z('دوبارہ کوشش کریں','दोबारा कोशिश करें','Dobara koshish karein','Try again')+'</button><div style="opacity:.55;font-size:11px;margin-top:8px">'+why+'</div>';
+    const chk=()=>{try{const d=f.contentDocument;if(!(d&&d.body))return[false,'nobody'];const n=d.documentElement.innerHTML.length;if(d.getElementById('shell'))return[false,'shell'];const m=d.getElementById('m');if(!m||m.innerHTML.length<200)return[false,'blank'+(m?m.innerHTML.length:'-')];return[n>5000,'len'+n]}catch(e){return[false,'xorigin']}};
+    const bad=()=>{if(my!==gen)return;clearTimeout(wt0);if(f)f.remove();if(tries<1){why0=why;f=null;setTimeout(()=>{if(my===gen)load(tries+1)},1500);return}const d=document.createElement('div');d.className='rc';d.style.cssText='text-align:center;padding:24px';
+      d.innerHTML='<p>'+Z('صفحہ نہیں کھلا (انٹرنیٹ سست ہے)','पन्ना नहीं खुल पाया (इंटरनेट धीमा है)','Panna nahi khul paya (internet dheema hai)','The page did not open (slow internet)')+'</p><button class="btn" type="button">🔄 '+Z('دوبارہ کوشش کریں','दोबारा कोशिश करें','Dobara koshish karein','Try again')+'</button><div style="opacity:.55;font-size:11px;margin-top:8px">'+(why0?why0+' › ':'')+why+'</div>';
       d.querySelector('button').onclick=()=>load();o.el.appendChild(d);f=d};
-    const wt=wt0=setTimeout(()=>{if(ld||my!==gen)return;const [ok,wy]=chk();why=wy;if(ok)f.onload();else bad()},20000);   /* पन्ना आ चुका हो पर फ़ॉन्ट देर करें तो ग़लत एरर न दिखाओ; पुराने लोड का टाइमर नए पन्ने को न मारे */
+    const wt=wt0=setTimeout(()=>{if(ld||my!==gen)return;const [ok,wy]=chk();why=why&&wy==='nobody'?why:wy;if(ok)f.onload();else bad()},25000);   /* पन्ना आ चुका हो पर फ़ॉन्ट देर करें तो ग़लत एरर न दिखाओ; पुराने लोड का टाइमर नए पन्ने को न मारे */
     f.onload=()=>{
       if(ld||my!==gen)return;ld=true;clearTimeout(wt);
       {const [ok,wy]=chk();why=wy;if(!ok)return bad()}   /* ख़ाली/एरर पन्ना, या ग़लती से पूरा ऐप खुल जाए तो फिर कोशिश का बटन */
@@ -331,10 +331,23 @@ window.openMahfuzat=function(){
         if(parent){const d0=w.draw;w.draw=function(){d0.apply(this,arguments);fixParent(d)};w.V=1;w.draw()}   /* वालिदैन को "अभी का सबक़ / पिछले सबक़" वाला व्यू */
       }catch(e){}
     };
-    f.src='mahfuzat.html'+(tries?'?r='+Date.now():'')+'#'+LG;
-    o.el.appendChild(f);
+    /* पन्ना सीधे iframe के पते से नहीं, पहले fetch से मँगाकर खोलते हैं: नेविगेशन वाला रास्ता कई फ़ोन में फ़ेल हो रहा था */
+    if(tries){f.src='mahfuzat.html?r='+Date.now()+'#'+LG;o.el.appendChild(f);return}
+    (async()=>{
+      try{
+        const r=await fetch('mahfuzat.html');
+        if(!r.ok){why='http'+r.status;throw 0}
+        let t=await r.text();
+        if(my!==gen)return;
+        if(t.length<5000||t.indexOf('id=\"shell\"')>=0){why='len'+t.length;throw 0}
+        t=t.replace('href=\"mahfuzat-img.css\"','href=\"'+new URL('mahfuzat-img.css',location.href).href+'\"');
+        bu=URL.createObjectURL(new Blob([t],{type:'text/html'}));
+        f.src=bu+'#'+LG;
+        o.el.appendChild(f);
+      }catch(e){if(my===gen){why=why||('err '+((e&&e.message)||e));bad()}}
+    })();
   };
-  const o=mkOv('mah',()=>{tick();clearInterval(iv);removeEventListener('storage',onSt);lsw('r1dates');lsw('r1custom');if(typeof autoSync==='function')autoSync()},()=>{if(touched)return;if(f&&f.tagName==='IFRAME'){const m=sid?mahOf(sid):null;if(!sid||(JSON.stringify(m.d||{})===seen.d&&JSON.stringify(m.u||[])===seen.u))return}load()});
+  const o=mkOv('mah',()=>{if(bu){try{URL.revokeObjectURL(bu)}catch(e){}}tick();clearInterval(iv);removeEventListener('storage',onSt);lsw('r1dates');lsw('r1custom');if(typeof autoSync==='function')autoSync()},()=>{if(touched)return;if(f&&f.tagName==='IFRAME'){const m=sid?mahOf(sid):null;if(!sid||(JSON.stringify(m.d||{})===seen.d&&JSON.stringify(m.u||[])===seen.u))return}load()});
   if(!o)return;
   o.el.classList.add('rfull');
   o.el.innerHTML=hdr('📖 '+Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'));
