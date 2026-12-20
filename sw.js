@@ -1,12 +1,15 @@
 // Al Noor Islamic Academy - service worker
-const CACHE='alnoor-v53';
+const CACHE='alnoor-v54';
 const IMG='alnoor-img'; // तस्वीरें: ऐप अपडेट होने पर भी फ़ोन में रहें
 const SHELL=['./','index.html','fee.html','style.css','app.js','tasks.js','guide.js','records.js','mahfuzat.html','images.js','edu-src.js','mgmt-src.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // आइकन, ID card का QR और Excel की लाइब्रेरी भी पहले से रख लो
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 const LIBS=['font-awesome/6.4.0/css/all.min.css','font-awesome/6.4.0/webfonts/fa-solid-900.woff2','font-awesome/6.4.0/webfonts/fa-brands-400.woff2','font-awesome/6.4.0/webfonts/fa-regular-400.woff2','qrcodejs/1.0.0/qrcode.min.js','xlsx/0.18.5/xlsx.full.min.js'].map(u=>CDN+u);
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.concat(LIBS).map(u=>c.add(u)))).then(()=>self.skipWaiting()));
+  e.waitUntil((async()=>{const c=await caches.open(CACHE);
+    /* कोई फ़ाइल न आ पाए (धीमा नेट) तो पुरानी कॉपी साथ ले आओ, ताकि कोई पन्ना ख़ाली न रहे */
+    await Promise.allSettled(SHELL.concat(LIBS).map(async u=>{try{await c.add(u.startsWith('http')?u:new Request(u,{cache:'reload'}))}catch(_){const o=await caches.match(u);if(o)await c.put(u,o)}}));
+    await self.skipWaiting()})());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==IMG).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
@@ -31,7 +34,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return; // बाहरी (Firebase, YouTube वग़ैरह) को छुआ नहीं जाता
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
-    const hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'&&!new URL(r.url).pathname.endsWith('/fee.html')?await c.match('index.html'):undefined);
+    const hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'&&/(\/|\/index\.html)$/.test(new URL(r.url).pathname)?await c.match('index.html'):undefined); // सिर्फ़ मुख्य पन्ने के लिए index; mahfuzat/fee जैसे पन्ने के बदले ऐप न दिखे
     const net=fetch(r).then(async res=>{if(res&&res.ok)await c.put(r,res.clone());return res});
     if(!hit)return net;
     // इंटरनेट बंद या बहुत धीमा हो तो 3 सेकंड में फ़ोन में रखी फ़ाइल खोल दो

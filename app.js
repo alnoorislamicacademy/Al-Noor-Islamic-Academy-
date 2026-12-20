@@ -622,12 +622,13 @@ async function cloudParent(){const m=$('pm').value.replace(/\D/g,'').slice(-10),
   if(await pBlocked(j.localId,j.idToken))return lm(pBlockMsg());
   S.set('alnoor_prt',j.refreshToken);PERR=0;if(!await pFetch(m,j.idToken))return lm(t('eNoKid')+(PERR?' (Cloud '+PERR+')':''));plog(m,j.idToken,'lg');enter('parent',m)}catch(e){lm('❌ Internet?')}}
 async function pFetch(m,tok){const r=await fetch(FS.slice(0,-1)+':runQuery',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'students'}],where:{fieldFilter:{field:{fieldPath:'mobile'},op:'EQUAL',value:{stringValue:m}}}}})});
- if(!r.ok){PERR=r.status;return false}const db=blankDB();let HJ=null,SG='';
- for(const x of await r.json()){if(!x.document)continue;const d=JSON.parse(x.document.fields.j.stringValue);if(typeof d.g==='string'&&d.g)SG=d.g;db.students.push(d.s);if(typeof d.h==='number')HJ=d.h;db.fees.push(...d.f);if(d.b&&!db.batches.some(b=>b.id==d.b.id))db.batches.push(d.b);for(const k in d.a)(db.att[k]=db.att[k]||{})[d.s.id]=d.a[k]}
- if(!db.students.length)return false;if(SG)S.set('alnoor_psign',SG);S.set(DK,db);if(HJ!==null)S.set('alnoor_hadj',HJ);return true}
+ if(!r.ok){PERR=r.status;return false}const db=blankDB(),RR={};let HJ=null,SG='';
+ for(const x of await r.json()){if(!x.document)continue;const d=JSON.parse(x.document.fields.j.stringValue);if(typeof d.g==='string'&&d.g)SG=d.g;db.students.push(d.s);RR[d.s.id]=d.r||{};if(typeof d.h==='number')HJ=d.h;db.fees.push(...d.f);if(d.b&&!db.batches.some(b=>b.id==d.b.id))db.batches.push(d.b);for(const k in d.a)(db.att[k]=db.att[k]||{})[d.s.id]=d.a[k]}
+ if(!db.students.length)return false;if(SG)S.set('alnoor_psign',SG);S.set(DK,db);if(HJ!==null)S.set('alnoor_hadj',HJ);try{window.onParentRecs&&onParentRecs(RR)}catch(e){}return true}
+let PBL=0;   /* "खाता बंद तो नहीं" की जाँच 5 मिनट में एक बार (रीड बचाने को) */
 async function pRefresh(){const rt=S.get('alnoor_prt','');if(!rt||!sess||sess.role!=='parent'||S.get('alnoor_rt',''))return;
  try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});
-  if(r.ok){const T=await r.json();if(await pBlocked(T.user_id,T.id_token))return pKick();
+  if(r.ok){const T=await r.json();if(Date.now()-PBL>3e5){PBL=Date.now();if(await pBlocked(T.user_id,T.id_token))return pKick()}
    const b0=JSON.stringify(S.get(DK,null)),a0=S.get('alnoor_hadj',0);if(await pFetch(sess.mobile,T.id_token)){plog(sess.mobile,T.id_token,'op');if(S.get('alnoor_hadj',0)!==a0)go(curTab,true);else if(JSON.stringify(S.get(DK,null))!==b0)renderPar()}}}catch(e){}}
 /* पैरेंट का खाता Cloud में बनाता है; लौटाता है दिखाने वाला संदेश */
 async function makeParent(m,pin){
@@ -872,8 +873,8 @@ function renderAcc(){
  ${msgCard()}<div class="cd"><h3>☁️ क्लाउड-तैयार डेटा</h3><p class="mu">"1 बच्चा + 1 महीना" ढाँचा: Firestore में हाज़िरी की हर एंट्री अलग लिखने की जगह एक महीने का एक दस्तावेज़ बनता है।</p><button class="btn alt" onclick="expCloud()">⬇️ महीनेवार JSON डाउनलोड</button></div>
  <div class="cd"><h3>🔐 टीचर PIN</h3><input id="op" type="password" inputmode="numeric" placeholder="मौजूदा PIN"><input id="np" type="password" inputmode="numeric" placeholder="नया PIN (4+ अंक)"><button class="btn alt" onclick="chgT()">टीचर PIN बदलें</button></div></div>`}
 let AMSG='';
-function msgCard(){const adj=+S.get('alnoor_hadj',0)||0;return `<div class="cd"><h3>💬 पैरेंट्स के लिए संदेश</h3><p class="mu">यह संदेश पैरेंट के पन्ने पर दिखेगा (अभी इसी डिवाइस पर; क्लाउड जुड़ने पर सब फ़ोन पर)।</p><textarea id="pmsg" rows="3" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:10px;font:inherit">${E(S.get('alnoor_msg',''))}</textarea><button class="btn sm" onclick="saveMsg()">सेव करें</button></div><div class="cd"><h3>🌙 हिजरी तारीख़ में फ़र्क</h3><select onchange="S.set('alnoor_hadj',+this.value);AMSG='✅ सेव';renderAcc();autoSync()">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${adj===n?'selected':''}>${n>0?'+':''}${n} दिन</option>`).join('')}</select><p class="mu">भारत में चाँद दिखने के हिसाब से तारीख़ सऊदी (उम्म-उल-क़ुरा) कैलेंडर से 1 दिन आगे-पीछे हो सकती है।</p></div>`}
-function saveMsg(){S.set('alnoor_msg',$('pmsg').value.trim());AMSG='✅ संदेश सेव हो गया';renderAcc()}
+function msgCard(){const adj=+S.get('alnoor_hadj',0)||0;return `<div class="cd"><h3>💬 पैरेंट्स के लिए संदेश</h3><p class="mu">यह संदेश सेव दबाते ही सब पैरेंट्स के फ़ोन पर पहुँच जाएगा (कुछ मिनट में)।</p><textarea id="pmsg" rows="3" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:10px;font:inherit">${E(S.get('alnoor_msg',''))}</textarea><button class="btn sm" onclick="saveMsg()">सेव करें</button></div><div class="cd"><h3>🌙 हिजरी तारीख़ में फ़र्क</h3><select onchange="S.set('alnoor_hadj',+this.value);AMSG='✅ सेव';renderAcc();autoSync()">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${adj===n?'selected':''}>${n>0?'+':''}${n} दिन</option>`).join('')}</select><p class="mu">भारत में चाँद दिखने के हिसाब से तारीख़ सऊदी (उम्म-उल-क़ुरा) कैलेंडर से 1 दिन आगे-पीछे हो सकती है।</p></div>`}
+function saveMsg(){S.set('alnoor_msg',$('pmsg').value.trim());AMSG='✅ संदेश सेव हो गया और सब पैरेंट्स को जा रहा है';try{window.pubMsg&&pubMsg()}catch(e){}renderAcc()}
 async function setPin(m){const p=(($('pin-'+m)||{}).value||'').trim();
  if(fbOn())AMSG=await makeParent(m,p);
  else if(p.length<4)AMSG='⚠️ PIN कम से कम 4 अंक का लिखें';
