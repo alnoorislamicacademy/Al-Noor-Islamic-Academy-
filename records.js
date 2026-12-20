@@ -296,7 +296,7 @@ window.openMahfuzat=function(){
   const role=sess&&sess.role,teacher=role==='teacher',parent=role==='parent';
   const kids=DataSrc.get().students.filter(s=>s.active);
   let sid=teacher?(window.__mahSid&&kids.some(k=>String(k.id)===String(window.__mahSid))?window.__mahSid:(kids[0]||{}).id):parent?PV.sid:null;
-  let f=null,seen={d:'{}',u:'[]'},touched=false,iv=0,gen=0,wt0=0,why='',why0='',bu='';
+  let f=null,seen={d:'{}',u:'[]'},touched=false,iv=0,gen=0,wt0=0,why='',why0='',bu='',lw=null;
   const tick=()=>{
     if(!teacher||!sid)return;
     const d=lsr('r1dates')||'{}',u=lsr('r1custom')||'[]';
@@ -304,7 +304,7 @@ window.openMahfuzat=function(){
   };
   const onSt=e=>{if(e.key==='r1dates'||e.key==='r1custom')tick()};
   const load=(tries=0)=>{
-    const my=++gen;clearTimeout(wt0);if(!tries)why0='';if(f)f.remove();if(bu){try{URL.revokeObjectURL(bu)}catch(e){}bu=''}
+    const my=++gen;clearTimeout(wt0);if(lw){lw.remove();lw=null}if(!tries)why0='';if(f)f.remove();if(bu){try{URL.revokeObjectURL(bu)}catch(e){}bu=''}
     if(sid){
       if(!lsr('alnoor_mah_old'))lsw('alnoor_mah_old',JSON.stringify({d:lsr('r1dates'),u:lsr('r1custom')}));
       const m=mahOf(sid);seen={d:JSON.stringify(m.d||{}),u:JSON.stringify(m.u||[])};lsw('r1dates',seen.d);lsw('r1custom',seen.u);
@@ -314,14 +314,15 @@ window.openMahfuzat=function(){
       put:(id,d)=>{mahPut(id,d,mahOf(id).u||[]);touched=true;if(String(id)===String(sid)){seen.d=JSON.stringify(d);lsw('r1dates',seen.d)}},
       pick:id=>{tick();sid=window.__mahSid=id;touched=false;load()}}:null;
     f=document.createElement('iframe');f.title='mahfuzat';f.style.cssText='flex:1;border:0;width:100%';
+    lw=document.createElement('div');lw.style.cssText='text-align:center;padding:24px;opacity:.7';lw.textContent='⏳ '+Z('کھل رہا ہے…','खुल रहा है…','Khul raha hai…','Loading…');o.el.appendChild(lw);
     let ld=false;
     const chk=()=>{try{const d=f.contentDocument;if(!(d&&d.body))return[false,'nobody'];const n=d.documentElement.innerHTML.length;if(d.getElementById('shell'))return[false,'shell'];const m=d.getElementById('m');if(!m||m.innerHTML.length<200)return[false,'blank'+(m?m.innerHTML.length:'-')];return[n>5000,'len'+n]}catch(e){return[false,'xorigin']}};
-    const bad=()=>{if(my!==gen)return;clearTimeout(wt0);if(f)f.remove();if(tries<1){why0=why;f=null;setTimeout(()=>{if(my===gen)load(tries+1)},1500);return}const d=document.createElement('div');d.className='rc';d.style.cssText='text-align:center;padding:24px';
+    const bad=()=>{if(my!==gen)return;clearTimeout(wt0);if(lw){lw.remove();lw=null}if(f)f.remove();if(tries<1){why0=why;f=null;setTimeout(()=>{if(my===gen)load(tries+1)},1500);return}const d=document.createElement('div');d.className='rc';d.style.cssText='text-align:center;padding:24px';
       d.innerHTML='<p>'+Z('صفحہ نہیں کھلا (انٹرنیٹ سست ہے)','पन्ना नहीं खुल पाया (इंटरनेट धीमा है)','Panna nahi khul paya (internet dheema hai)','The page did not open (slow internet)')+'</p><button class="btn" type="button">🔄 '+Z('دوبارہ کوشش کریں','दोबारा कोशिश करें','Dobara koshish karein','Try again')+'</button><div style="opacity:.55;font-size:11px;margin-top:8px">'+(why0?why0+' › ':'')+why+'</div>';
       d.querySelector('button').onclick=()=>load();o.el.appendChild(d);f=d};
-    const wt=wt0=setTimeout(()=>{if(ld||my!==gen)return;const [ok,wy]=chk();why=why&&wy==='nobody'?why:wy;if(ok)f.onload();else bad()},25000);   /* पन्ना आ चुका हो पर फ़ॉन्ट देर करें तो ग़लत एरर न दिखाओ; पुराने लोड का टाइमर नए पन्ने को न मारे */
+    const wt=wt0=setTimeout(()=>{if(ld||my!==gen)return;const [ok,wy]=chk();why=why&&wy==='nobody'?why:wy;if(ok)f.onload();else bad()},18000);   /* पन्ना आ चुका हो पर फ़ॉन्ट देर करें तो ग़लत एरर न दिखाओ; पुराने लोड का टाइमर नए पन्ने को न मारे */
     f.onload=()=>{
-      if(ld||my!==gen)return;ld=true;clearTimeout(wt);
+      if(ld||my!==gen)return;ld=true;clearTimeout(wt);if(lw){lw.remove();lw=null}
       {const [ok,wy]=chk();why=wy;if(!ok)return bad()}   /* ख़ाली/एरर पन्ना, या ग़लती से पूरा ऐप खुल जाए तो फिर कोशिश का बटन */
       if(teacher)return;
       try{

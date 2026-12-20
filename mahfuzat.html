@@ -166,7 +166,7 @@ function put(k,v){if(AL&&k=='r1sdone'){targets().forEach(function(i){AL.put(i,v[
 var S=get('r1stu',[]),SD=get('r1sdone',{}),ED=get('r1edit',{}),CL=get('r1dates',{}),sid='',batch='',hist=0,
 lang=get('r1lang',null)||(L?'hi':'ur'),baseDraw=draw,baseClick=m.onclick;
 function $(i){return document.getElementById(i)}
-var cur='';if(AL){S=AL.kids;SD={};S.forEach(function(s){SD[s.id]=JSON.parse(JSON.stringify(AL.d(s.id)))});sid=cur=AL.sid||''}
+var cur='',curN='';if(AL){S=AL.kids;SD={};S.forEach(function(s){SD[s.id]=JSON.parse(JSON.stringify(AL.d(s.id)))});sid=cur=AL.sid||''}
 function item(k){var p=k.split('.');return p[0]=='u'?null:N[p[0]][p[1]][2][p[2]]}
 function apply(k){var e=ED[k],x=item(k);if(!e||!x)return;if(e.hi)x[0]=e.hi;if(e.ur)x[1]=e.ur;
  var c=(C[k]||C[x[0]]||'||').split('|'),br=function(v){return esc(v).replace(/\n/g,'<br>')};
@@ -214,7 +214,7 @@ m.onclick=function(ev){var t=ev.target.closest('button');if(!t)return;var q=t.da
 var bar=document.createElement('div');bar.id='bar';m.parentNode.insertBefore(bar,m);
 bar.innerHTML='<input id="q" placeholder="🔍 नाम / نام"><select id="bt"></select><select id="lg"><option value="ur">اردو</option><option value="hi">हिंदी</option><option value="rm">Roman</option><option value="en">English</option></select><button id="hb" title="history">📜</button><button id="st" title="settings">⚙️</button><div id="hits"></div><div id="pan"></div>';
 function TX(u,h,r,e){return {ur:u,hi:h,rm:r,en:e}[lang]}
-function batches(){$('q').placeholder='🔍 '+TX('نام','नाम','Naam','Name');$('bt').innerHTML='<option value="">'+TX('سب بیچ','सब बैच','Sab batch','All')+'</option>'+S.map(function(s){return s.b}).filter(function(b,i,a){return b&&a.indexOf(b)==i}).map(function(b){return '<option>'+esc(b)+'</option>'}).join('');$('bt').value=batch}
+function batches(){$('q').placeholder='🔍 '+(curN||TX('نام','नाम','Naam','Name'));$('bt').innerHTML='<option value="">'+TX('سب بیچ','सब बैच','Sab batch','All')+'</option>'+S.map(function(s){return s.b}).filter(function(b,i,a){return b&&a.indexOf(b)==i}).map(function(b){return '<option>'+esc(b)+'</option>'}).join('');$('bt').value=batch}
 function hits(){var v=$('q').value.trim().toLowerCase();$('hits').innerHTML=!v?'':S.filter(function(s){return(!batch||s.b==batch)&&s.n.toLowerCase().includes(v)}).map(function(s){return '<button data-id="'+s.id+'">'+esc(s.n)+' · '+esc(s.b)+'</button>'}).join('')||'<small>नाम नहीं मिला — ⚙️ से जोड़ें</small>'}
 $('q').oninput=function(){if(!this.value){sid=cur;hist=0;draw()}hits()};
 $('bt').onchange=function(){batch=this.value;sid=batch?'':cur;hist=0;$('q').value='';hits();draw()};
@@ -236,7 +236,7 @@ function follow(force){var v='';try{v=localStorage.getItem('alnoor_lang')||''}ca
  var c=/^"?ur/i.test(v)?'ur':/^"?hi/i.test(v)?'hi':/^"?(ro|rm)/i.test(v)?'rm':/^"?en/i.test(v)?'en':'';
  if(c&&c!=lang){var y=window.pageYOffset||document.documentElement.scrollTop||0;lang=c;put('r1lang',c);put('r1seen',v);$('lg').value=c;batches();draw();window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)})}else if(c){put('r1seen',v)}}
 window.addEventListener('storage',function(e){if(e.key=='alnoor_lang')follow()});window.addEventListener('hashchange',function(){follow(1)});
-if(AL){$('lg').style.display='none';if(cur){var me=S.find(function(s){return s.id==cur});if(me)$('q').value=me.n}
+if(AL){$('lg').style.display='none';if(cur){var me=S.find(function(s){return s.id==cur});if(me)curN=me.n}
  $('st').addEventListener('click',function(){['nb','nn','ad','rm','bk','rs'].forEach(function(i){var e=$(i);if(e){e.style.display='none';if(i=='rs')e.previousSibling.style.display='none'}})})}
 batches();draw();follow(!!AL);
 })();
