@@ -554,13 +554,8 @@ function hintOnce(key,k){S.set(key,true);setTimeout(()=>{const h=$('hint');if(h)
 /* ---------- ⚙️ सेटिंग: भाषा, होम-स्क्रीन पर जोड़ना, बाहर ---------- */
 function openSet(){renderSet();$('set').hidden=false;guard()}
 function closeSet(){$('set').hidden=true}
-function syncCard(){let i={};try{i=JSON.parse(localStorage.getItem('alnoor_syncinfo'))||{}}catch(e){}
- const db=DataSrc.get(),fm=ts=>{if(!ts)return '—';const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};let m;
- if(!db.set.sheet)m='<span class="bad">⚠️ Google Sheet जुड़ी नहीं है — डेटा सिर्फ़ इसी फ़ोन में है।</span>';
- else if(i.ok===false)m='<span class="bad">⚠️ सिंक अटका है: '+E(i.msg||'')+'</span><br>आख़िरी कामयाब सिंक: '+fm(i.lastOk);
- else if(i.lastOk)m='<span class="ok">✅ सिंक ठीक चल रहा है</span><br>आख़िरी कामयाब सिंक: '+fm(i.lastOk);
- else m='आख़िरी सिंक की जानकारी अभी नहीं है। Account खोलकर Sync Now दबाएँ।';
- return `<div class="cd"><h3>☁️ Google Sheet सिंक</h3><p style="margin:6px 0">${m}</p><button class="btn alt" onclick="closeSet();go('macc')">🔄 Account खोलें / Sync Now</button></div>`}
+function syncCard(){
+ return `<div class="cd"><h3>☁️ Cloud और Google Sheet</h3><p style="margin:6px 0"><span class="ok">मुख्य डेटा Cloud (Firebase) में है।</span><br>Google Sheet अब ऐप से नहीं जुड़ती। वह रोज़ रात ख़ुद Cloud से कॉपी लेती है, सिर्फ़ देखने और बचाव के लिए।</p></div>`}
 function shareApp(){const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'Al Noor Islamic Academy',url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent('Al Noor Islamic Academy\n'+u))}
 function renderSet(){
  const r={teacher:'rTea',parent:'rPar',student:'rStu'}[sess.role];
@@ -579,6 +574,8 @@ const FS='https://firestore.googleapis.com/v1/projects/al-noor-islamic-academy-f
 async function fsHead(){const rt=S.get('alnoor_rt','');if(!rt)throw Error('पहले लॉग-आउट करके ईमेल से दोबारा लॉग-इन करें');
  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});
  if(!r.ok)throw Error('दोबारा लॉग-इन करें');return {Authorization:'Bearer '+(await r.json()).id_token,'Content-Type':'application/json'}}
+/* मिटाए गए बच्चे का रिकॉर्ड Cloud से मिटाते नहीं: सिर्फ़ मोबाइल ख़ाली करते हैं, ताकि पैरेंट को न दिखे पर डेटा बचा रहे */
+async function fsHide(h,path){const r=await fetch(FS+path+'?updateMask.fieldPaths=mobile&currentDocument.exists=true',{method:'PATCH',headers:h,body:JSON.stringify({fields:{mobile:{stringValue:''}}})});if(!r.ok&&r.status!==404&&r.status!==400)throw Error('Cloud error '+r.status)}
 async function fsPut(h,path,mobile,obj){const r=await fetch(FS+path,{method:'PATCH',headers:h,body:JSON.stringify({fields:{mobile:{stringValue:mobile},j:{stringValue:JSON.stringify(obj)}}})});if(!r.ok)throw Error('Cloud error '+r.status)}
 const HSC=new Map();
 const hsh=x=>{if(x.length>4000){let v=HSC.get(x);if(v===undefined){let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;v=x.length+':'+h;if(HSC.size>300)HSC.clear();HSC.set(x,v)}return v}
@@ -586,16 +583,23 @@ const hsh=x=>{if(x.length>4000){let v=HSC.get(x);if(v===undefined){let h=0;for(l
 async function cloudSave(auto){const db=DataSrc.get();if(!db.students.length)return auto||alert('इस फ़ोन में डेटा नहीं है, कुछ नहीं भेजा।');
  const sent=S.get('alnoor_sent',{});let n=0;
  try{const h=await fsHead(),{students,att,fees,...core}=db,ids=new Set(students.map(x=>x.id));
-  const put=async(path,m,o)=>{const k=hsh(m+JSON.stringify(o));if(sent[path]===k)return;await fsPut(h,path,m,o);sent[path]=k;n++};
+  const put=async(path,m,o)=>{const k=hsh(m+JSON.stringify(o));if(auto&&sent[path]===k)return; /* बटन दबाने पर सब दोबारा भेजो */await fsPut(h,path,m,o);sent[path]=k;n++};
+  const two={};
   for(const st of students){const a={};for(const k in att)if(att[k][st.id]!==undefined)a[k]=att[k][st.id];
-   await put('students/'+st.id,String(st.ph||'').replace(/\D/g,'').slice(-10),{b:db.batches.find(b=>b.id==st.bid)||null,s:st,a,f:fees.filter(f=>f.sid===st.id),h:+S.get('alnoor_hadj',0)||0,g:(S.get('alnoor_sign','')||'').length<300000?S.get('alnoor_sign',''):''})}
-  const ph=KPH();for(const st of students)if(ph[st.id])await put('photos/'+st.id,mob(st),ph[st.id]);
+   const m1=L10(st.ph),m2=L10(st.ph2),rec={b:db.batches.find(b=>b.id==st.bid)||null,s:st,a,f:fees.filter(f=>f.sid===st.id),h:+S.get('alnoor_hadj',0)||0,g:(S.get('alnoor_sign','')||'').length<300000?S.get('alnoor_sign',''):''};
+   await put('students/'+st.id,m1,rec);
+   /* दूसरे नंबर के लिए उसी रिकॉर्ड की दूसरी कॉपी */
+   if(m2.length===10&&m2!==m1){two[st.id]=m2;await put('students/'+st.id+'_2',m2,rec)}}
+  const ph=KPH();for(const st of students)if(ph[st.id]){await put('photos/'+st.id,mob(st),ph[st.id]);if(two[st.id])await put('photos/'+st.id+'_2',two[st.id],ph[st.id])}
   const sg=S.get('alnoor_sign','');if(sg)await put('private/sign','',sg);
   await put('private/core','',{...core,ids:[...ids],other:fees.filter(f=>!ids.has(f.sid))});
+  for(const p of Object.keys(sent)){const q=/^(students|photos)\/(\d+)$/.exec(p);if(q&&!ids.has(+q[2])){await fsHide(h,p);delete sent[p];n++}}
+  for(const p of Object.keys(sent)){const q=/^(students|photos)\/(\d+)_2$/.exec(p);if(q&&!two[q[2]]){await fsHide(h,p);delete sent[p]}}
+  await gSync(h,students,sent);
   cloudWarn('');auto||alert('✅ सब सेव हो गया ('+n+' रिकॉर्ड)')}
  catch(e){cloudWarn(e.message);auto||alert('❌ पूरा सेव नहीं हुआ: '+e.message)}finally{S.set('alnoor_sent',sent)}}
 function cloudWarn(m){let d=$('cwarn');if(!m||!navigator.onLine)return d&&d.remove();if(!d){d=document.createElement('div');d.id='cwarn';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:#b00020;color:#fff;padding:6px;text-align:center;font-size:13px';document.body.appendChild(d)}d.textContent='⚠️ Cloud में सेव नहीं हो रहा: '+m}
-async function cloudLoad(){if(!confirm('Cloud का डेटा इस फ़ोन के डेटा की जगह ले लेगा। जारी रखें?'))return;
+async function cloudLoad(){if(!confirm('⚠️ ध्यान: Cloud का डेटा इस फ़ोन के पूरे डेटा की जगह ले लेगा। फ़ोन में जो नया काम Cloud तक नहीं पहुँचा, वह हट जाएगा (उसकी बैकअप फ़ाइल पहले उतरेगी)। क्या सच में जारी रखें?'))return;
  try{const h=await fsHead(),get=async p=>{const r=await fetch(FS+p,{headers:h});if(!r.ok)throw Error('Cloud error '+r.status);return r.json()};
   const {ids,other,...core}=JSON.parse((await get('private/core')).fields.j.stringValue),db={...core,students:[],att:{},fees:[...other]},got={};let tk='';
   do{const p=await get('students?pageSize=300'+(tk?'&pageToken='+tk:''));for(const d of p.documents||[])got[d.name.split('/').pop()]=JSON.parse(d.fields.j.stringValue);tk=p.nextPageToken}while(tk);
@@ -791,7 +795,7 @@ function scanBatch(db,k){const c=[k.bid];if(k.b2&&k.b2!==k.bid&&db.batches.some(
 function mark(v){const m=/^ALN:(\d+)$/.exec(v);if(!m)return;const db=DataSrc.get(),k=db.students.find(x=>x.id===+m[1]&&x.active);if(!k)return;const bid=scanBatch(db,k),key=today()+'|'+bid;(db.att[key]=db.att[key]||{})[k.id]='Present';S.set(DK,db);SEEN.add(bid);if($('sm'))$('sm').textContent='✅ '+k.name;fresh('f-mgmt')}
 function restAbsent(){if(!SEEN.size)return alert('पहले कम से कम एक कार्ड स्कैन करें');if(!confirm('स्कैन वाले बैच के बाक़ी बच्चे Absent करें?'))return;const db=DataSrc.get();for(const b of SEEN){const a=db.att[today()+'|'+b];for(const k of db.students)if(k.active&&(k.bid===b||k.b2===b)&&(!k.start||k.start<=today())&&!a[k.id]&&scanBatch(db,k)===b)a[k.id]='Absent'}S.set(DK,db);fresh('f-mgmt');alert('✅')}
 async function pPhoto(tr){tr=tr||0;if(!sess||sess.role!=='parent')return;const n=document.querySelector('#p-par .kname');if(!n||!PV.sid)return;let u=KPH()[PV.sid];const rt=S.get('alnoor_prt','');
- if(!u&&rt)try{const t=await(await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)})).json(),r=await fetch(FS+'photos/'+PV.sid,{headers:{Authorization:'Bearer '+t.id_token}});if(r.ok){u=JSON.parse((await r.json()).fields.j.stringValue);const p=KPH();p[PV.sid]=u;S.set('alnoor_ph',p)}}catch(e){}
+ if(!u&&rt)try{const t=await(await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)})).json(),H={headers:{Authorization:'Bearer '+t.id_token}};let r=await fetch(FS+'photos/'+PV.sid,H);if(!r.ok)r=await fetch(FS+'photos/'+PV.sid+'_2',H);if(r.ok){u=JSON.parse((await r.json()).fields.j.stringValue);const p=KPH();p[PV.sid]=u;S.set('alnoor_ph',p)}}catch(e){}
  if(u&&!n.querySelector('img'))n.insertAdjacentHTML('afterbegin',`<img src="${u}" decoding="async" style="width:90px;height:110px;object-fit:cover;border-radius:10px;display:block;margin:auto">`);
  if(!u&&tr<3)setTimeout(()=>{const n2=document.querySelector('#p-par .kname');if(n2&&!n2.querySelector('img'))pPhoto(tr+1)},4000*(tr+1))}
 new MutationObserver(()=>{const kn=document.querySelector('#p-par .kname:not([data-p])');if(kn&&PV.sid){kn.dataset.p=1;pPhoto(0)}}).observe(document.body,{childList:true,subtree:true});
@@ -827,9 +831,9 @@ function csvParse(x){const rows=[];let r=[],c='',q=false;for(let i=0;i<x.length;
  if(c||r.length){r.push(c);rows.push(r)}const h=(rows.shift()||[]).map(v=>v.trim());return rows.filter(a=>a.some(v=>v!=='')).map(a=>Object.fromEntries(h.map((k,i)=>[k,a[i]??''])))}
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel लाइब्रेरी लोड नहीं हुई (इंटरनेट जाँचें) — या CSV/JSON चुनें'));document.head.appendChild(s)})}
 function fromDrive(x){const V=d=>JSON.parse(d.fields.j.stringValue),id=d=>d.name.split('/').pop(),by=a=>Object.fromEntries((a||[]).map(d=>[id(d),d])),P=by(x.private),St=by(x.students);
- if(!P.core)throw Error('Drive बैकअप अधूरा है');const{ids,other,...core}=V(P.core),db={...core,students:[],att:{},fees:[...other]};
- for(const i of ids){if(!St[i])throw Error('Drive बैकअप में बच्चा '+i+' नहीं मिला');const r=V(St[i]);db.students.push(r.s);db.fees.push(...r.f);for(const k in r.a)(db.att[k]=db.att[k]||{})[i]=r.a[k]}
- db._ph={};for(const d of x.photos||[])if(ids.includes(+id(d)))db._ph[id(d)]=V(d);if(P.sign)db._sign=V(P.sign);return db}
+ if(!P.core)throw Error('Drive बैकअप अधूरा है');const{ids,other,...core}=V(P.core),db={...core,students:[],att:{},fees:[...other],rec:{},_drive:1};
+ for(const i of ids){if(!St[i])throw Error('Drive बैकअप में बच्चा '+i+' नहीं मिला');const r=V(St[i]);db.students.push(r.s);db.fees.push(...r.f);if(r.r)db.rec[i]=r.r;for(const k in r.a)(db.att[k]=db.att[k]||{})[i]=r.a[k]}
+ if((x.photos||[]).length){db._ph={};for(const d of x.photos)if(ids.includes(+id(d)))db._ph[id(d)]=V(d)}if(P.sign)db._sign=V(P.sign);return db}
 async function pick(ev){
  const msg=$('imsg');msg.textContent='पढ़ रहा हूँ…';
  try{for(const f of ev.target.files){const n=f.name.toLowerCase();
@@ -860,7 +864,7 @@ let IC=false;
 function applyImp(){if(!PEND)return;const old=S.get(DK,null),has=old&&((old.students||[]).length||(old.fees||[]).length);
  if(has&&!IC){IC=true;$('imsg').innerHTML='⚠️ मौजूदा डेटा की जगह यह डेटा आएगा ('+PEND.db.students.length+' बच्चे); पुराने का बैकअप अपने-आप उतरेगा। पक्का हो तो "लोड करें" फिर दबाएँ।';return}
  IC=false;if(has)dlJSON(old,'AlNoor_BeforeImport_'+today()+'.json');
- const{_ph,_sign,...nd}=PEND.db;PEND.db=nd;if(_ph){S.set('alnoor_ph',_ph);if(_sign)S.set('alnoor_sign',_sign);S.set('alnoor_sent',{'private/core':'x'})}
+ const{_ph,_sign,_drive,...nd}=PEND.db;PEND.db=nd;if(_sign)S.set('alnoor_sign',_sign);if(_ph)S.set('alnoor_ph',_ph);if(_drive)S.set('alnoor_sent',{'private/core':'x'});
  PEND.db.lastBackup=new Date().toISOString();S.set(DK,PEND.db);dlJSON(PEND.db,'AlNoor_AfterImport_'+today()+'.json');reloadMgmt();clearImp();$('imsg').innerHTML='<span class="ok">✅ इम्पोर्ट हो गया और नए डेटा का बैकअप भी उतर गया — मैनेजमेंट टैब में देखें।</span>'}
 
 /* ---------- खाते (पैरेंट PIN) + क्लाउड-तैयार एक्सपोर्ट ---------- */
@@ -951,7 +955,7 @@ const FZT={
  bad:['10 ہندسوں کا نمبر اور 6 ہندسوں کا PIN لکھیں۔','10 अंक का नंबर और 6 अंक का PIN लिखें।','10 digit ka number aur 6 digit ka PIN likhein.','Enter a 10-digit number and a 6-digit PIN.'],
  go:['پوری رپورٹ دیکھیں','पूरी रिपोर्ट देखें','Poori report dekhein','View full report'],
  ld:['ریکارڈ کھل رہا ہے…','रिकॉर्ड खुल रहा है…','Record khul raha hai…','Opening record…'],
- off:['یہ لنک بند کر دیا گیا ہے۔ نیا لنک پانے کے لیے اپنے استاد سے رابطہ کریں۔','यह लिंक बंद कर दिया गया है। नया लिंक पाने के लिए अपने उस्ताद से राबता करें।','Yeh link band kar diya gaya hai. Naya link ke liye Ustad se rabta karein.','This link has been turned off. Ask the Ustad for a new link.'],
+ off:['یہ لنک ابھی بند ہے۔ اپنے استاد سے رابطہ کریں۔','यह लिंक अभी बंद है। अपने उस्ताद से राबता करें।','Yeh link abhi band hai. Apne Ustad se rabta karein.','This link is turned off right now. Please contact the Ustad.'],
  err:['ریکارڈ نہیں کھلا۔ انٹرنیٹ دیکھ کر دوبارہ لنک دبائیں۔','रिकॉर्ड नहीं खुला। इंटरनेट देखकर दोबारा लिंक दबाएँ, या उस्ताद से नया मैसेज मँगवाएँ।','Record nahi khula. Internet dekhkar link dobara dabayein.','Could not open the record. Check your internet and open the link again.'],
  pdf:['⬇️ PDF ڈاؤن لوڈ','⬇️ PDF डाउनलोड','⬇️ PDF Download','⬇️ Download PDF'],
  cls:['✖ بند کریں','✖ बंद करें','✖ Band karein','✖ Close'],
@@ -1142,7 +1146,9 @@ async function resetParent(m,pin){
   const w=(p,f,mask)=>fetch(FS+p+(mask?'?'+mask:''),{method:'PATCH',headers:h,body:JSON.stringify({fields:f})}).then(r=>{if(!r.ok)throw Error('Cloud '+r.status)});
   await w('parents/'+j.localId,{mobile:{stringValue:m},j:{stringValue:'{}'},v:{integerValue:String(nv)}});
   await w('pv/'+m,{v:{integerValue:String(nv)}});
-  for(const o of old)await w('parents/'+o.uid,{blocked:{booleanValue:true}},'updateMask.fieldPaths=blocked');
+  for(const o of old){const g=await fetch(FS+'parents/'+o.uid,{headers:h,cache:'no-store'});if(!g.ok)throw Error('Cloud '+g.status);
+    if((((await g.json()).fields||{}).j||{}).stringValue==='{"g":1}')continue; /* Google वाला लॉग-इन चालू रहे */
+    await w('parents/'+o.uid,{blocked:{booleanValue:true}},'updateMask.fieldPaths=blocked')}
   await Auth.setParentPin(m,pin);
   return '✅ नंबर '+m+' का नया PIN: '+pin+' (पुराना PIN और पुराने फ़ोन बंद)'}
  catch(e){return '❌ '+e.message}}
@@ -1176,9 +1182,8 @@ const FLSENT=new Map();
 function feeShort(sid,data){
  if(!S.get('alnoor_rt','')){toast('❌ Fee link के लिए टीचर ईमेल से लॉग-इन करें');return ''}
  const map=S.get('alnoor_flk',{});
- if(map._off)return '';
  let id=map[sid];
- if(id==='')return '';
+ if(id===''||(id&&id[0]==='-'))return '';
  if(!id){id=flkNew();map[sid]=id;S.set('alnoor_flk',map);clearTimeout(FLT);FLT=setTimeout(pullFlk,1500)}
  const j=JSON.stringify(data);
  if(FLSENT.get(id)!==j){FLSENT.set(id,j);
@@ -1221,13 +1226,14 @@ function pullFlk(){return FLQ=FLQ.then(async()=>{
  if(!r.ok&&r.status!==404)return;
  const cl=r.ok?JSON.parse((await r.json()).fields.j.stringValue):{};
  const all={...S.get('alnoor_flk',{}),...cl};S.set('alnoor_flk',all);
- if(Object.keys(all).some(k=>!(k in cl)))await fsPut(h,'private/feecodes','',all);
+ const was=!!all._off;if(was){for(const k in all)if(k[0]!=='_'&&all[k]&&all[k][0]!=='-')all[k]='-'+all[k]}delete all._off;if(was)S.set('alnoor_flk',all);
+ if(was||Object.keys(all).some(k=>!(k in cl)))await fsPut(h,'private/feecodes','',all);
 }).catch(()=>{})}
 setTimeout(pullFlk,3000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)pullFlk()});
 addEventListener('online',pullFlk);
 
-/* 🔗 फ़ीस लिंक पर टीचर का कंट्रोल: बच्चे का लिंक बदलो / बंद करो, या सारे लिंक बंद-चालू करो */
+/* 🔗 फ़ीस लिंक पर टीचर का कंट्रोल: बच्चे का लिंक बदलो / बंद करो, या वही लिंक फिर चालू करो */
 const flkNew=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
 const fsDel=async(h,url)=>{const r=await fetch(url,{method:'DELETE',headers:h});if(!r.ok&&r.status!==404)throw Error('Cloud '+r.status)};
 const flkPut=async(map,h)=>{await fsPut(h,'private/feecodes','',map);S.set('alnoor_flk',map)};
@@ -1235,47 +1241,36 @@ const flkUrl=id=>new URL('fee.html',location.href).href.split('#')[0]+'#'+id;
 function flkNeed(){if(!S.get('alnoor_rt',''))throw Error('टीचर ईमेल से लॉग-इन करें');if(!navigator.onLine)throw Error('इंटरनेट चालू करें')}
 async function feeRotate(sid,data){
  flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})};
- if(map._off)throw Error('सब लिंक बंद हैं। पहले "सब लिंक चालू करें" दबाएँ');
  const old=map[sid],id=flkNew();
  await fsPut(h,'feeLinks/'+id,'',data);
  map[sid]=id;await flkPut(map,h);FLSENT.set(id,JSON.stringify(data));
  if(old){await fsDel(h,FS+'feeLinks/'+old);FLSENT.delete(old)}
  return flkUrl(id)}
-async function feeOff(sid){
- flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})},old=map[sid];
- map[sid]='';await flkPut(map,h);
- if(old){await fsDel(h,FS+'feeLinks/'+old);FLSENT.delete(old)}}
-async function feeAllOff(){
- flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})};
- map._off=1;await flkPut(map,h);
- for(let g=0;g<300;g++){
-  const r=await fetch(FS+'feeLinks?pageSize=100',{headers:h,cache:'no-store'});if(!r.ok)throw Error('Cloud '+r.status);
-  const ds=(await r.json()).documents||[];if(!ds.length)break;
-  for(const d of ds)await fsDel(h,'https://firestore.googleapis.com/v1/'+d.name)}
- FLSENT.clear()}
-async function feeAllOn(){
- flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})};
- for(const k of Object.keys(map)){if(k[0]!=='_'&&map[k])map[k]=flkNew()}
- map._off=0;await flkPut(map,h);FLSENT.clear()}
+const feeSaved=async(h,sid)=>{const r=await fetch(FS+'private/feeoff_'+sid,{headers:h,cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw Error('Cloud '+r.status);return JSON.parse((await r.json()).fields.j.stringValue)};
+async function feeOff(sid){ /* लिंक बंद, पर कोड और रिकॉर्ड याद रहें */
+ flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})},old=map[sid]||'';
+ if(!old||old[0]==='-'){map[sid]=old;return flkPut(map,h)}
+ const r=await fetch(FS+'feeLinks/'+old,{headers:h,cache:'no-store'});if(!r.ok&&r.status!==404)throw Error('Cloud '+r.status);
+ if(r.ok)await fsPut(h,'private/feeoff_'+sid,'',JSON.parse((await r.json()).fields.j.stringValue));
+ await fsDel(h,FS+'feeLinks/'+old);FLSENT.delete(old);map[sid]='-'+old;await flkPut(map,h)}
 
-/* 🔗 "खाते" (Accounts) पन्ने में: हर बच्चे के फ़ीस लिंक पर टीचर का कंट्रोल (नया लिंक / बंद / चालू) + सारे लिंक बंद-चालू */
+/* 🔗 "खाते" (Accounts) पन्ने में: हर बच्चे के फ़ीस लिंक पर टीचर का कंट्रोल (नया लिंक / बंद / चालू) */
 let FQ='';
 const flkHeads=()=>{const d=DataSrc.get(),by={};d.students.forEach(s=>by[s.id]=s);
  return d.students.filter(s=>s.active&&!(s.par&&by[s.par])).map(s=>({s,kids:d.students.filter(k=>k.active&&k.par==s.id).map(k=>k.name)}))};
 async function feeRotateKeep(sid){ /* पुराना रिकॉर्ड नए कोड पर कॉपी, फिर पुराना लिंक मिटाना */
  flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})};
- if(map._off)throw Error('सब लिंक बंद हैं। पहले "सब लिंक चालू करें" दबाएँ');
  const old=map[sid],id=flkNew();let data=null;
- if(old){const r=await fetch(FS+'feeLinks/'+old,{headers:h,cache:'no-store'});if(r.ok)try{data=JSON.parse((await r.json()).fields.j.stringValue)}catch(e){}}
+ if(old&&old[0]==='-')data=await feeSaved(h,sid);else if(old){const r=await fetch(FS+'feeLinks/'+old,{headers:h,cache:'no-store'});if(r.ok)try{data=JSON.parse((await r.json()).fields.j.stringValue)}catch(e){}}
  if(data)await fsPut(h,'feeLinks/'+id,'',data);
  map[sid]=id;await flkPut(map,h);
  if(data)FLSENT.set(id,JSON.stringify(data));
  if(old){await fsDel(h,FS+'feeLinks/'+old);FLSENT.delete(old)}
  return{u:flkUrl(id),ok:!!data}}
-async function feeOnAgain(sid){ /* बंद बच्चे का लिंक फिर चालू: नया कोड, पुराना वापस नहीं आता */
- flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})};
- if(map._off)throw Error('सब लिंक बंद हैं। पहले "सब लिंक चालू करें" दबाएँ');
- map[sid]=flkNew();await flkPut(map,h)}
+async function feeOnAgain(sid){ /* वही पुराना लिंक फिर चालू */
+ flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})},old=map[sid]||'',id=old[0]==='-'?old.slice(1):flkNew(),data=await feeSaved(h,sid);
+ if(data){await fsPut(h,'feeLinks/'+id,'',data);FLSENT.set(id,JSON.stringify(data))}
+ map[sid]=id;await flkPut(map,h)}
 function flkShow(nm,u,ph,ok){const d=document.createElement('div');d.id='flkd';
  d.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
  d.innerHTML=`<div style="background:#fff;border-radius:18px;padding:18px;width:100%;max-width:380px"><h3 style="margin:0 0 6px">✅ नया लिंक तैयार</h3><b>${E(nm)}</b><p style="word-break:break-all;user-select:all;direction:ltr;text-align:left;background:#f3f6f0;border-radius:10px;padding:10px">${E(u)}</p>${ok?'':'<p class="mu">रिकॉर्ड कुछ देर में भरेगा। अगर लिंक "बंद" दिखे तो Management खोलकर या अगला reminder भेजकर देखें।</p>'}<p class="mu">पुराना लिंक अब नहीं खुलेगा।</p><button class="btn" id="flkc">📋 कॉपी करें</button>${ph?`<a class="btn alt" style="display:block;text-align:center;text-decoration:none" target="_blank" href="${E(waLink(ph,'Fee record: '+u))}">WhatsApp पर भेजें</a>`:''}<button class="btn alt" onclick="document.getElementById('flkd').remove()">बंद करें</button></div>`;
@@ -1286,25 +1281,21 @@ async function flkAct(k,sid){
  try{
   if(k==='new'){if(!confirm(nm+' का नया लिंक बनाएँ? पुराना लिंक तुरंत बंद हो जाएगा।'))return;toast('⏳ लिंक बन रहा है…');
    const r=await feeRotateKeep(String(sid));renderAcc();flkShow(nm,r.u,ph,r.ok);return}
-  if(k==='off'){if(!confirm(nm+' का फ़ीस लिंक बंद करें? जिसके पास भी लिंक है, वह खुलना बंद हो जाएगा।'))return;
+  if(k==='off'){if(!confirm(nm+' का फ़ीस लिंक बंद करें? बाद में वही लिंक फिर चालू कर सकते हैं।'))return;
    await feeOff(String(sid));toast('✅ बंद हो गया');return renderAcc()}
-  if(k==='on'){if(!confirm(nm+' का लिंक फिर चालू करें? नया लिंक बनेगा, पुराना वापस नहीं आएगा।'))return;
-   await feeOnAgain(String(sid));try{$('f-mgmt').contentWindow.feeSyncAll()}catch(e){}toast('✅ चालू हो गया। अब reminder भेजने पर नया लिंक जाएगा');return renderAcc()}
-  if(k==='allOff'){if(!confirm('सारे बच्चों के फ़ीस लिंक बंद कर दें? कोई भी लिंक से नहीं देख पाएगा।'))return;toast('⏳ सब लिंक बंद हो रहे हैं…');
-   await feeAllOff();toast('✅ सारे लिंक बंद हो गए');return renderAcc()}
-  if(k==='allOn'){if(!confirm('सारे लिंक फिर चालू करें? सबके नए लिंक बनेंगे, पुराने लिंक दोबारा नहीं खुलेंगे।'))return;toast('⏳ लिंक चालू हो रहे हैं…');
-   await feeAllOn();try{$('f-mgmt').contentWindow.feeSyncAll()}catch(e){}toast('✅ चालू हो गए। अब reminder भेजने पर नया लिंक जाएगा');return renderAcc()}
+  if(k==='on'){if(!confirm(nm+' का वही लिंक फिर चालू करें?'))return;
+   await feeOnAgain(String(sid));try{$('f-mgmt').contentWindow.feeSyncAll()}catch(e){}toast('✅ वही लिंक फिर चालू हो गया');return renderAcc()}
  }catch(e){alert('❌ '+e.message)}}
 function flkCard(){
- const m=S.get('alnoor_flk',{}),off=!!m._off,q=FQ.trim().toLowerCase(),
+ const m=S.get('alnoor_flk',{}),q=FQ.trim().toLowerCase(),
  all=flkHeads().filter(x=>!q||x.s.name.toLowerCase().includes(q)||x.kids.some(n=>n.toLowerCase().includes(q))||String(x.s.id)===q),
  bt=c=>`border:0;border-radius:10px;padding:8px 10px;margin:3px 2px;font-size:14px;font-weight:700;color:#fff;background:${c}`,
- stt=s=>off?'⛔ सब बंद':m[s.id]?'🟢 चालू':m[s.id]===''?'🔴 बंद':'⚪ अभी बना नहीं (reminder भेजने पर बनेगा)';
+ shut=s=>m[s.id]===''||(m[s.id]||'')[0]==='-',
+ stt=s=>shut(s)?'🔴 बंद':m[s.id]?'🟢 चालू':'⚪ अभी बना नहीं (reminder भेजने पर बनेगा)';
  if(!S.get('alnoor_rt',''))return `<div class="cd"><h3>🔗 फ़ीस लिंक कंट्रोल</h3><p class="mu">लिंक बदलने/बंद करने के लिए टीचर ईमेल से लॉग-इन करें।</p></div>`;
- return `<div class="cd"><h3>🔗 फ़ीस लिंक कंट्रोल</h3><p class="mu">फ़ीस reminder के साथ जो लिंक जाता है उसका कंट्रोल। "नया लिंक" दबाते ही उस बच्चे का पुराना लिंक बंद हो जाता है और नया लिंक उसी रिकॉर्ड के साथ चालू। लिंक अभी ${off?'<b class="rd">सब बंद हैं</b>':'<b class="ok">चालू हैं</b>'}।</p>
- <div style="margin:6px 0">${off?`<button style="${bt('#14532d')}" onclick="flkAct('allOn')">✅ सब लिंक चालू करें</button>`:`<button style="${bt('#c62828')}" onclick="flkAct('allOff')">⛔ सब लिंक बंद करें</button>`}</div>
+ return `<div class="cd"><h3>🔗 फ़ीस लिंक कंट्रोल</h3><p class="mu">फ़ीस reminder के साथ जो लिंक जाता है उसका कंट्रोल। "नया लिंक" दबाते ही उस बच्चे का पुराना लिंक बंद हो जाता है और नया लिंक उसी रिकॉर्ड के साथ चालू।</p>
  <input placeholder="बच्चे का नाम खोजें" value="${E(FQ)}" onchange="FQ=this.value;renderAcc()">
- <div style="max-height:420px;overflow:auto">${all.slice(0,80).map(({s,kids})=>`<div style="border-top:1px solid #ddd;padding:8px 0"><b>${E(s.name)}</b>${kids.length?` <small>+ ${E(kids.join(', '))}</small>`:''}<br><small>${stt(s)}</small><div>${off?'':m[s.id]==='' ?`<button style="${bt('#14532d')}" onclick="flkAct('on',${s.id})">✅ चालू करें</button>`:`<button style="${bt('#1d7a43')}" onclick="flkAct('new',${s.id})">🔄 नया लिंक</button><button style="${bt('#c62828')}" onclick="flkAct('off',${s.id})">⛔ बंद</button>`}</div></div>`).join('')||'<p class="mu">कोई बच्चा नहीं मिला।</p>'}</div>
+ <div style="max-height:420px;overflow:auto">${all.slice(0,80).map(({s,kids})=>`<div style="border-top:1px solid #ddd;padding:8px 0"><b>${E(s.name)}</b>${kids.length?` <small>+ ${E(kids.join(', '))}</small>`:''}<br><small>${stt(s)}</small><div>${shut(s)?`<button style="${bt('#14532d')}" onclick="flkAct('on',${s.id})">✅ चालू करें</button><button style="${bt('#1d7a43')}" onclick="flkAct('new',${s.id})">🔄 नया लिंक</button>`:`<button style="${bt('#1d7a43')}" onclick="flkAct('new',${s.id})">🔄 नया लिंक</button><button style="${bt('#c62828')}" onclick="flkAct('off',${s.id})">⛔ बंद</button>`}</div></div>`).join('')||'<p class="mu">कोई बच्चा नहीं मिला।</p>'}</div>
  <p class="mu">${all.length} बच्चे${all.length>80?' (पहले 80 दिख रहे, खोज से घटाएँ)':''}। भाई-बहन का एक ही लिंक होता है।</p></div>`}
 {const oldRenderAcc=renderAcc;renderAcc=()=>{oldRenderAcc();const pg=$('p-acc').firstElementChild,c=pg&&pg.querySelector('.cd');if(c)c.insertAdjacentHTML('afterend',flkCard())}}
 
@@ -1394,3 +1385,28 @@ function ppFull(){const db=DataSrc.get(),kid=childrenOf(db,sess.mobile).find(x=>
 showRcp=function(fid){const db=DataSrc.get(),f=db.fees.find(x=>x.id===fid);if(f)ppOpen(db,[f],'rec')};
 showRcps=function(ids,kind){const db=DataSrc.get();ppOpen(db,ids.map(id=>db.fees.find(x=>x.id===id)).filter(Boolean),kind||'rec')};
 ppPdf=function(kind){const db=DataSrc.get(),ids=(PV.sel||[]).filter(id=>db.fees.some(f=>f.id===id));if(!ids.length)return alert(W('پہلے رسیدیں چنیں۔','पहले रसीदें चुनें।','Pehle raseedein chunein.'));showRcps(ids,kind)};
+
+/* ---------- Google से लॉग-इन (उस्ताद और पैरेंट) ---------- */
+async function gSync(h,students,sent){const want={};
+ for(const s of students){const e=String(s.em||'').trim().toLowerCase(),m=L10(s.ph);
+  if(m&&/^[^\s\/?#@]+@[^\s\/?#@]+\.[^\s\/?#@]+$/.test(e)&&!mine(e)&&!e.endsWith('@alnoor-backup.app'))want[e]=m}
+ for(const e in want){const p='emails/'+e;if(sent[p]!==want[e]){await fsPut(h,p,want[e],{});sent[p]=want[e]}}
+ for(const p of Object.keys(sent))if(p.startsWith('emails/')&&!want[p.slice(7)]){const r=await fetch(FS+p,{method:'DELETE',headers:h});if(!r.ok)throw Error('Cloud '+r.status);delete sent[p]}}
+let GA=null;
+const gLoad=()=>GA||(GA=(async()=>{const V='https://www.gstatic.com/firebasejs/10.12.2/',A=await import(V+'firebase-app.js'),B=await import(V+'firebase-auth.js');
+ const auth=B.getAuth(A.initializeApp({apiKey:FB.apiKey,authDomain:'al-noor-islamic-academy-f9820.firebaseapp.com',projectId:'al-noor-islamic-academy-f9820'},'g'));
+ return{B,auth}})().catch(e=>{GA=null;throw e}));
+const gBtn=()=>`<button class="btn" onclick="gLogin()">🔵 ${W('گوگل سے لاگ اِن','Google से लॉग-इन','Login with Google')}</button>`;
+async function gLogin(){try{const{B,auth}=await gLoad(),pr=new B.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  const u=(await B.signInWithPopup(auth,pr)).user,tok=await u.getIdToken(),e=u.email.toLowerCase(),rt=u.refreshToken;
+  if(mine(e)){S.set('alnoor_rt',rt);S.set('alnoor_tea',true);return enter('teacher')}
+  const no=W('یہ ای میل داخلہ میں درج نہیں۔','यह ईमेल दाख़िले में दर्ज नहीं है।','This email is not registered.'),h={Authorization:'Bearer '+tok,'Content-Type':'application/json'};
+  const q=await fetch(FS+'emails/'+e,{headers:h,cache:'no-store'});if(!q.ok)return lm(no);
+  const m=(await q.json()).fields.mobile.stringValue,url=FS+'parents/'+u.uid,g=await fetch(url,{headers:h,cache:'no-store'});
+  if(g.status===404){const w=await fetch(url,{method:'PATCH',headers:h,body:JSON.stringify({fields:{mobile:{stringValue:m},j:{stringValue:'{"g":1}'}}})});if(!w.ok)return lm(no+' ('+w.status+')')}
+  if(await pBlocked(u.uid,tok))return lm(pBlockMsg());
+  S.set('alnoor_prt',rt);if(!await pFetch(m,tok))return lm(t('eNoKid'));plog(m,tok,'lg');enter('parent',m)
+ }catch(x){lm('❌ '+(x.code||x.message))}}
+emailForm=()=>{gLoad().catch(()=>{});$('lform').innerHTML=`<div class="fm">${gBtn()}<div class="msg" id="lm"></div></div>`};
+const gOldForm=showForm;
+showForm=k=>{gOldForm(k);if(k==='parent'&&fbOn()){gLoad().catch(()=>{});$('lform').querySelector('.fm').insertAdjacentHTML('beforeend',gBtn()+`<p class="mu">${W('گوگل سے لاگ اِن کے لیے پہلے اپنا Gmail استاد کو بھیج کر داخلہ فارم میں درج کروا لیں۔ ای میل نہ ہو تو موبائل نمبر اور PIN سے لاگ اِن کریں۔','Google से लॉग-इन के लिए पहले अपना Gmail उस्ताज़ को भेजकर दाख़िला फ़ॉर्म में दर्ज करवा लें। ईमेल न हो तो मोबाइल नंबर और PIN से लॉग-इन करें।','Google se login ke liye pehle apna Gmail Ustaz ko bhej kar daakhila form mein darj karwa lein. Email na ho to mobile number aur PIN se login karein.')}</p>`)}};

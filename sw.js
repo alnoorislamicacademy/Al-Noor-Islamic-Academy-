@@ -1,5 +1,5 @@
 // Al Noor Islamic Academy - service worker
-const CACHE='alnoor-v55';
+const CACHE='alnoor-v60';
 const IMG='alnoor-img'; // तस्वीरें: ऐप अपडेट होने पर भी फ़ोन में रहें
 const SHELL=['./','index.html','fee.html','style.css','app.js','tasks.js','guide.js','records.js','mahfuzat.html','mahfuzat-img.css','images.js','edu-src.js','mgmt-src.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // आइकन, ID card का QR और Excel की लाइब्रेरी भी पहले से रख लो
@@ -34,11 +34,13 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return; // बाहरी (Firebase, YouTube वग़ैरह) को छुआ नहीं जाता
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
-    const hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'&&/(\/|\/index\.html)$/.test(new URL(r.url).pathname)?await c.match('index.html'):undefined); // सिर्फ़ मुख्य पन्ने के लिए index; mahfuzat/fee जैसे पन्ने के बदले ऐप न दिखे
+    let hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'&&/(\/|\/index\.html)$/.test(new URL(r.url).pathname)?await c.match('index.html'):undefined); // सिर्फ़ मुख्य पन्ने के लिए index; mahfuzat/fee जैसे पन्ने के बदले ऐप न दिखे
+    /* redirect होकर आई फ़ाइल पन्ना खोलने पर Chrome ठुकरा देता है (ERR_FAILED), इसलिए नई साफ़ कॉपी दो */
+    if(hit&&hit.redirected)hit=new Response(hit.body,{status:hit.status,statusText:hit.statusText,headers:hit.headers});
     const net=fetch(r).then(async res=>{if(res&&res.ok)await c.put(r,res.clone());return res});
     if(!hit)return net;
     // इंटरनेट बंद या बहुत धीमा हो तो 3 सेकंड में फ़ोन में रखी फ़ाइल खोल दो
-    const fresh=net.then(res=>res.ok?res:hit).catch(()=>hit);
+    const fresh=net.then(res=>res.ok||res.type==='opaqueredirect'?res:hit).catch(()=>hit);
     e.waitUntil(fresh);
     return Promise.race([fresh,new Promise(ok=>setTimeout(()=>ok(hit),3000))]);
   })());

@@ -117,12 +117,14 @@ const LB='alnoor_lb',LS='alnoor_live_seen';
 const st8=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 /* तीन-तरफ़ा मेल: इस फ़ोन ने जो बदला वह रहे, बाक़ी Cloud वाला */
 const m3=(b={},l={},c={})=>{const o={};new Set([...Object.keys(l),...Object.keys(c)]).forEach(k=>{const v=st8(l[k])===st8(b[k])?c[k]:l[k];if(v!==undefined)o[k]=v});return o};
+/* इस फ़ोन के कार्ड में कोई बड़ी चीज़ (plan, nis…) दिखे ही नहीं जबकि Cloud में है, तो उसे मिटाना नहीं, Cloud वाली रखनी है */
+const keep=(m,l,c)=>{if(!c||!l)return m;const o={...m};for(const k in c)if(l[k]===undefined&&o[k]===undefined&&c[k]&&typeof c[k]==='object')o[k]=c[k];return o};
 const byId=f=>Object.fromEntries((f||[]).map(x=>[x.id,x]));
 const local=(db,id)=>{const s=db.students.find(x=>String(x.id)===id),a={};for(const k in db.att)if(db.att[k][id]!==undefined)a[k]=db.att[k][id];return{s,a,f:db.fees.filter(x=>String(x.sid)===id)}};
 /* Cloud वाले को इस फ़ोन के डेटा में जोड़ता है और जुड़ा हुआ लौटाता है */
 const join=(id,cl)=>{
   const db=DataSrc.get(),B=S.get(LB,{}),b=B[id]||{},l=local(db,id),before=st8(l);
-  const s=m3(b.s,l.s,cl.s),a=m3(b.a,l.a,cl.a),f=Object.values(m3(byId(b.f),byId(l.f),byId(cl.f)));
+  const s=keep(m3(b.s,l.s,cl.s),l.s,cl.s),a=m3(b.a,l.a,cl.a),f=Object.values(m3(byId(b.f),byId(l.f),byId(cl.f)));
   const i=db.students.findIndex(x=>String(x.id)===id);if(i<0)db.students.push(s);else db.students[i]=s;
   if(db.cnt&&db.cnt.s<=+id)db.cnt.s=+id+1;
   for(const k in l.a)if(!(k in a))delete db.att[k][id];
