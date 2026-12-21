@@ -1428,3 +1428,15 @@ function tcPick(inp){const f=inp.files[0];if(!f)return;const u=URL.createObjectU
 function tcReset(){try{localStorage.removeItem('alnoor_tbanner')}catch(e){}tcShow();renderAcc()}
 {const prev=renderAcc;renderAcc=(...a)=>{const r=prev(...a);if(!sess||sess.role!=='teacher')return r;const w={ur:['بینر بدلیں','اصل بینر'],hi:['बैनर बदलें','असली बैनर'],ro:['Banner badlein','Asli banner'],en:['Change banner','Original banner']}[LG];
  const pg=$('p-acc').querySelector('.pg');if(pg)pg.insertAdjacentHTML('afterbegin',`<div class="cd" id="tcb"><label class="btn alt" style="display:block;text-align:center">🖼️ ${w[0]} (1600×400)<input type="file" accept="image/*" hidden onchange="tcPick(this)"></label>${tcBanner()?`<button class="btn alt" onclick="tcReset()">↩️ ${w[1]}</button>`:''}</div>`);return r}}
+
+/* टीचर: हेडर, तारीख़ और निचली पट्टी हर ज़ुबान में */
+{const NM={ur:'النور اسلامک اکیڈمی',hi:'अल नूर इस्लामिक अकादमी',ro:'Al Noor Islamic Academy',en:'Al Noor Islamic Academy'},
+NV={ur:['ہوم','تعلیم','حاضری QR','مزید'],hi:['होम','तालीम','हाज़िरी QR','और'],ro:['Home','Taleem','Hazri QR','Aur'],en:['Home','Learning','QR Scan','More']};
+const cal=document.createElement('button');cal.id='tcal';cal.type='button';cal.setAttribute('aria-label','Calendar');cal.onclick=()=>openCal();$('lgb').before(cal);
+const paint=()=>{if(typeof sess==='undefined'||!sess||sess.role!=='teacher')return;
+ ['home','edu','qr','more'].forEach((k,i)=>{const b=$('n-'+k);if(b&&b.lastChild.nodeType===3)b.lastChild.textContent=NV[LG][i]});
+ let h='',g='';const tmp=document.createElement('div');tmp.innerHTML=dates();
+ h=((tmp.firstElementChild||tmp).textContent.match(/\d+\s[^\d]+?\s\d{4}/)||[''])[0];
+ g=new Intl.DateTimeFormat({ur:'ur-IN',hi:'hi-IN',ro:'en-GB',en:'en-GB'}[LG],{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+ $('hb').innerHTML=`<span class="tnm">${NM[LG]}</span><small dir="${LG==='ur'?'rtl':'ltr'}">${h?h+' · ':''}${g}</small>`};
+const prev=go;go=(tab,f)=>{prev(tab,f);paint()};paint()}
