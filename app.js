@@ -1410,3 +1410,21 @@ async function gLogin(){try{const{B,auth}=await gLoad(),pr=new B.GoogleAuthProvi
 emailForm=()=>{gLoad().catch(()=>{});$('lform').innerHTML=`<div class="fm">${gBtn()}<div class="msg" id="lm"></div></div>`};
 const gOldForm=showForm;
 showForm=k=>{gOldForm(k);if(k==='parent'&&fbOn()){gLoad().catch(()=>{});$('lform').querySelector('.fm').insertAdjacentHTML('beforeend',gBtn()+`<p class="mu">${W('گوگل سے لاگ اِن کے لیے پہلے اپنا Gmail استاد کو بھیج کر داخلہ فارم میں درج کروا لیں۔ ای میل نہ ہو تو موبائل نمبر اور PIN سے لاگ اِن کریں۔','Google से लॉग-इन के लिए पहले अपना Gmail उस्ताज़ को भेजकर दाख़िला फ़ॉर्म में दर्ज करवा लें। ईमेल न हो तो मोबाइल नंबर और PIN से लॉग-इन करें।','Google se login ke liye pehle apna Gmail Ustaz ko bhej kar daakhila form mein darj karwa lein. Email na ho to mobile number aur PIN se login karein.')}</p>`)}};
+
+/* टीचर होम: हेडर का रंग बैनर से अपने आप मिले */
+window.tcHd=im=>{try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,3).data,m=[0,1,2].map(k=>{const a=[];for(let i=k;i<d.length;i+=4)a.push(d[i]);return a.sort((p,q)=>p-q)[a.length>>1]});document.body.style.setProperty('--thd','rgb('+m+')');document.body.classList.toggle('tlt',.21*m[0]+.72*m[1]+.07*m[2]>140)}catch(e){}};
+{const prev=go;go=(tab,f)=>{prev(tab,f);document.body.classList.toggle('thome',!!sess&&sess.role==='teacher'&&curTab==='home')};
+if(typeof sess!=='undefined'&&sess)document.body.classList.toggle('thome',sess.role==='teacher'&&curTab==='home')}
+
+/* होम से सीधे टास्क सेव (Tasks का अपना रास्ता, फिर Cloud सिंक) */
+window.tcAdd=v=>{try{const ok=Tasks.importData([{id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:v}]);taskSoon();return ok}catch(e){return false}};
+/* टीचर होम का बैनर: सेटिंग से बदलें */
+window.tcBanner=()=>{try{return localStorage.getItem('alnoor_tbanner')||''}catch(e){return''}};
+const tcShow=()=>{try{const im=$('f-mgmt').contentDocument.querySelector('.th-b');if(im)im.src=tcBanner()||'banner.jpg'}catch(e){}};
+function tcPick(inp){const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const w=Math.min(1600,im.width),c=document.createElement('canvas');c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  try{localStorage.setItem('alnoor_tbanner',c.toDataURL('image/jpeg',.82));tcShow();renderAcc();toast('✅')}catch(e){toast('❌ फ़ोटो सेव नहीं हुई')}};
+ im.onerror=()=>toast('❌ यह फ़ोटो नहीं खुली');im.src=u}
+function tcReset(){try{localStorage.removeItem('alnoor_tbanner')}catch(e){}tcShow();renderAcc()}
+{const prev=renderAcc;renderAcc=(...a)=>{const r=prev(...a);if(!sess||sess.role!=='teacher')return r;const w={ur:['بینر بدلیں','اصل بینر'],hi:['बैनर बदलें','असली बैनर'],ro:['Banner badlein','Asli banner'],en:['Change banner','Original banner']}[LG];
+ const pg=$('p-acc').querySelector('.pg');if(pg)pg.insertAdjacentHTML('afterbegin',`<div class="cd" id="tcb"><label class="btn alt" style="display:block;text-align:center">🖼️ ${w[0]} (1600×400)<input type="file" accept="image/*" hidden onchange="tcPick(this)"></label>${tcBanner()?`<button class="btn alt" onclick="tcReset()">↩️ ${w[1]}</button>`:''}</div>`);return r}}

@@ -359,3 +359,7 @@ body.prl #hd #hb .ht,body.prl #hd #hb .hdt{width:100%;max-width:100%;text-align:
 body.prl #hd #lgb{width:34px!important;min-width:34px!important;height:34px!important;font-size:0!important;margin-inline-start:0!important}
 body.prl #hd #lgb svg{display:none!important}
 body.prl #hd #lgb::after{content:"\1F310"!important;display:block!important;width:auto!important;height:auto!important;background:none!important;-webkit-mask:none!important;mask:none!important;font-size:19px!important;line-height:1!important}
+
+body.thome #hd{background:var(--thd,#17532e)}
+body.thome.tlt #hd,body.thome.tlt #hd #gear{color:#10251a}
+body.thome #hd{border-bottom:0!important;box-shadow:none!important}
