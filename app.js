@@ -383,7 +383,7 @@ function phoneBack(){goBack()}
 let skip=false;
 addEventListener('popstate',()=>{if(skip){skip=false;return}if(!sess||goBack())return;
  toast(t('backExit'));const d=depth();if(d){skip=true;history.go(-d)}});
-function showLogin(k){$('shell').hidden=true;$('login').hidden=false;renderLogin();if(k)showForm(k);guard()}
+function showLogin(k){TAPS=0;$('shell').hidden=true;$('login').hidden=false;renderLogin();if(k)showForm(k);guard()}
 
 /* ---------- H: बिना लॉग-इन वाला खुला पन्ना ---------- */
 const PT={k:['nEdu','nLg','nAc','nAca'],
@@ -891,9 +891,10 @@ function expCloud(){const db=DataSrc.get(),A=agg(db),st={};db.students.forEach(s
 /* ===== Firebase: ये दो ख़ाने भरें। ख़ाली रहें तो पुराना PIN लॉग-इन चलेगा ===== */
 const FB={apiKey:'AIzaSyDEd8zmwv7xTFR7aCThj9oYNu9KitieZIU',teacherEmail:'alnoorislamicacademy0@gmail.com'};
 function fbOn(){return !!(FB.apiKey&&FB.teacherEmail)}
-let TAPS=0;
-function teaOn(){return location.hash==='#teacher'||TAPS>=5||!!S.get('alnoor_tea',false)||Auth.hasTeacher()}
-$('t-title').addEventListener('click',()=>{if(++TAPS===5)renderLogin()});
+let TAPS=0,TAP0=0;
+function teaOn(){return location.hash==='#teacher'||TAPS>=5}
+/* नाम पर 3 सेकंड में 5 टैप = टीचर लॉग-इन */
+$('t-title').addEventListener('click',()=>{if(Date.now()-TAP0>3000){TAP0=Date.now();if(TAPS<5)TAPS=0}if(++TAPS===5){renderLogin();showForm('teacher')}});
 const W=(u,h,e)=>({ur:u,hi:h}[LG]||e);
 function emailForm(){$('lform').innerHTML=`<div class="fm"><label>${W('ای میل','ईमेल','Email')}</label><input id="em" type="email" dir="ltr" autocomplete="username"><label>${W('پاس ورڈ','पासवर्ड','Password')}</label><input id="ep" type="password" dir="ltr" autocomplete="current-password"><div class="msg" id="lm"></div><button class="btn" onclick="doEmail()">${t('login')}</button><button class="btn alt" onclick="resetEmail()">${W('پاس ورڈ بھول گئے؟','पासवर्ड भूल गए?','Forgot password?')}</button></div>`;$('lform').scrollIntoView({behavior:'smooth'})}
 const fbPost=(m,b)=>fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
@@ -922,7 +923,6 @@ go=(tab,f)=>{oldGo(tab,f);if(!sess)return;if(sess.role==='teacher')$('hb').inner
  if(sess.role==='parent'){const dd=document.createElement('div');dd.innerHTML=dates();$('hb').innerHTML='<span class="ht">'+E(t('title'))+'</span><span class="hdt">'+E([...dd.children].map(x=>x.textContent.replace('🌙','').trim()).filter(Boolean).join(' · '))+'</span>';}$('lgb').textContent='🌐';
  let p=$('plb');if(!p){p=document.createElement('button');p.id='plb';p.onclick=()=>showLogin('parent');$('hd').appendChild(p)}p.textContent={ur:'لاگ اِن',hi:'लॉग-इन'}[LG]||'Login';p.hidden=sess.role!=='guest';
  if(!$('plbcss')){const st=document.createElement('style');st.id='plbcss';st.textContent='#plb{flex:none!important;white-space:nowrap!important;font-size:13px!important;padding:7px 10px!important;margin-inline-start:6px!important;max-width:30vw;overflow:hidden;text-overflow:ellipsis}#hd #hb{min-width:0;flex:1 1 auto}#hd{flex-wrap:nowrap}';document.head.appendChild(st)}};
-teaOn=()=>true;
 const oldLogin=renderLogin;
 renderLogin=()=>{oldLogin();$('t-sub').textContent='بٹلا ہاؤس، اوکھلا، نئی دہلی';let b=$('blurb');if(!b){b=document.createElement('div');b.id='blurb';b.className='blurb';$('lbtns').after(b)}b.textContent='لاگ اِن کر کے اپنے بچے کی حاضری، فیس کی ادائیگی، پڑھائی کی کارکردگی اور ماہانہ پیش رفت وغیرہ گھر بیٹھے دیکھیں۔';showForm('parent')};
 /* ---------- फ़ीस लिंक से पूरा ऐप: होम = फ़ीस रिकॉर्ड, तालीम = मुफ़्त तालीम ----------
