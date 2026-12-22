@@ -1443,3 +1443,64 @@ const paint=()=>{if(typeof sess==='undefined'||!sess||sess.role!=='teacher')retu
  g=new Intl.DateTimeFormat({ur:'ur-IN',hi:'hi-IN',ro:'en-GB',en:'en-GB'}[LG],{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
  $('hb').innerHTML=`<span class="tnm">${NM[LG]}</span><small dir="${LG==='ur'?'rtl':'ltr'}">${h?h+' · ':''}${g}</small>`};
 const prev=go;go=(tab,f)=>{prev(tab,f);paint()};paint()}
+
+/* ===== महीना/क्लास/बच्चे की रिपोर्ट (#rcp) का असली PDF डाउनलोड: window.print() की जगह ===== */
+const rpRGB=s=>{const m=String(s).match(/[\d.]+/g);return m?{l:(.299*m[0]+.587*m[1]+.114*m[2])/255,a:m[3]===undefined?1:+m[3]}:{l:0,a:0}};
+async function rpSheet(el){
+  const doc=el.ownerDocument,W=600,S2=PGW/(W+40),box=doc.createElement('div'),cl=el.cloneNode(true);
+  box.id='rcp';box.dir=el.closest('[dir]')?.dir||doc.documentElement.dir||'ltr';
+  box.style.cssText='position:absolute;left:-10000px;top:0;right:auto;bottom:auto;width:'+W+'px;height:auto;overflow:visible;background:#fff;padding:0;z-index:-1';
+  cl.style.cssText+=';width:'+W+'px;max-width:'+W+'px;margin:0;box-shadow:none';
+  cl.querySelectorAll('.np,button').forEach(n=>n.remove());cl.querySelectorAll('details').forEach(d=>d.open=true);
+  box.appendChild(cl);doc.body.appendChild(box);
+  try{
+    await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    if(doc.fonts)await doc.fonts.ready;
+    const o=box.getBoundingClientRect(),H=Math.ceil(o.height)+10,c=document.createElement('canvas');
+    c.width=Math.round(W*S2);c.height=Math.round(H*S2);const x=c.getContext('2d'),keep=[];
+    x.scale(S2,S2);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+    const walk=n=>{
+      if(n.nodeType===3){
+        const p=n.parentElement,cs=getComputedStyle(p);if(cs.visibility==='hidden')return;
+        const col=rpRGB(cs.color);let dark=false;for(let a=p;a&&a!==box;a=a.parentElement){const b=rpRGB(getComputedStyle(a).backgroundColor);if(b.a>.5){dark=b.l<.5&&a.offsetWidth<W*.6;break}}
+        x.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;x.fillStyle=col.l>.6&&!dark?'#111':cs.color;x.textBaseline='middle';x.textAlign='left';
+        const re=/\S+/g;let m;while((m=re.exec(n.data))){const r=doc.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getClientRects()[0];if(!q||!q.width)continue;
+          x.direction=/[\u0590-\u08FF\uFB50-\uFEFF]/.test(m[0])?'rtl':'ltr';x.textAlign='center';
+          x.fillText(m[0],q.left-o.left+q.width/2,q.top-o.top+q.height/2,q.width+2);keep.push([q.top-o.top,q.bottom-o.top])}
+        return}
+      if(n.nodeType!==1||n.tagName==='STYLE'||n.tagName==='SCRIPT')return;
+      const cs=getComputedStyle(n),q=n.getBoundingClientRect(),X=q.left-o.left,Y=q.top-o.top;
+      if(cs.display==='none')return;
+      const bg=rpRGB(cs.backgroundColor);if(bg.a&&!(bg.l<.3&&q.width>W*.6)){x.fillStyle=cs.backgroundColor;x.fillRect(X,Y,q.width,q.height)}
+      [['Top',X,Y,q.width,0],['Bottom',X,Y+q.height,q.width,0],['Left',X,Y,0,q.height],['Right',X+q.width,Y,0,q.height]].forEach(([k,a,b,w,h])=>{const t=parseFloat(cs['border'+k+'Width']);if(t&&cs['border'+k+'Style']!=='none'){x.fillStyle=cs['border'+k+'Color'];x.fillRect(a,b,w||t,h||t)}});
+      if(n.tagName==='IMG'){if(n.naturalWidth){x.drawImage(n,X,Y,q.width,q.height);keep.push([Y,Y+q.height])}return}
+      if(n.tagName==='INPUT'||n.tagName==='TEXTAREA'||n.tagName==='SELECT'){x.font=cs.fontSize+' '+cs.fontFamily;x.fillStyle='#111';x.textAlign='left';x.textBaseline='middle';x.fillText(n.type==='checkbox'?(n.checked?'✓':''):n.value,X+4,Y+q.height/2);return}
+      n.childNodes.forEach(walk)};
+    walk(cl);
+    return {c,keep:keep.map(a=>[a[0]*S2,a[1]*S2])};
+  }finally{box.remove()}
+}
+/* लंबी शीट को A4 पन्नों में बाँटो, कोई लाइन बीच से न कटे */
+function rpPages({c,keep}){
+  const out=[],m=50,room=PGH-2*m;let y=0;
+  while(y<c.height){
+    let end=Math.min(y+room,c.height);
+    if(end<c.height){let e=end,hit;while((hit=keep.find(k=>k[0]<e&&k[1]>e))&&hit[0]>y+room/2)e=hit[0]-2;end=e}
+    const p=document.createElement('canvas');p.width=PGW;p.height=PGH;const x=p.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PGW,PGH);
+    x.drawImage(c,0,y,c.width,end-y,0,m,c.width,end-y);out.push(pgBytes(p));p.width=p.height=0;y=end;
+    if(c.height-y<20)break}
+  return out}
+async function rpDl(btn){
+  const doc=btn.ownerDocument,root=doc.getElementById('rcp')||doc.getElementById('dc');if(!root||btn.disabled)return;const old=btn.textContent;btn.disabled=true;btn.textContent='⏳';
+  try{const jp=[];for(const s of root.id==='dc'?[root]:root.querySelectorAll('.sheet')){jp.push(...rpPages(await rpSheet(s)));await new Promise(r=>setTimeout(r,0))}
+    if(!jp.length)throw new Error('empty');
+    const u=URL.createObjectURL(pdfFromJpegs(jp));let h=doc.getElementById('rpout');
+    if(!h){h=doc.createElement('div');h.id='rpout';h.className='np';h.style.cssText='max-width:420px;margin:8px auto;display:flex;gap:6px';btn.parentNode.after(h)}
+    h.innerHTML='<a class="btn" download="AlNoor_report.pdf" href="'+u+'">⬇️ PDF सेव करें</a><a class="btn alt" target="_blank" rel="noopener" href="'+u+'">👁️ PDF खोलें</a>';
+    h.scrollIntoView({block:'nearest'});h.firstChild.click()}
+  catch(e){alert('❌ PDF नहीं बनी: '+(e&&e.message||e))}
+  finally{btn.disabled=false;btn.textContent=old}}
+const rpHook=doc=>doc.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rcp button[onclick="window.print()"],#dlg button[onclick="window.print()"]');if(!b)return;e.preventDefault();e.stopPropagation();rpDl(b)},true);
+rpHook(document);
+/* टीचर का मैनेजमेंट हिस्सा iframe में खुलता है, वहाँ भी यही */
+document.addEventListener('load',e=>{if(e.target.id==='f-mgmt')try{rpHook(e.target.contentDocument)}catch(_){}},true);

@@ -883,11 +883,12 @@ let SG='';
 const stamp=(s,db)=>{const x=db.set||{};s.nis=s.nis||{};if(x.name)s.nis.org={name:x.name,phone:x.phone||'',addr:x.addr||''};if(SG&&SG.length<30000)s.nis.sg=SG};
 const save=(sid,fn)=>{
   const db=DataSrc.get(),s=db.students.find(x=>String(x.id)===String(sid));if(!s)return;
-  s.nis=s.nis||{};s.nis.d=s.nis.d||{};const was=JSON.stringify(s.nis.d),old=JSON.parse(was);fn(s,db);
+  s.nis=s.nis||{};s.nis.d=s.nis.d||{};const was=JSON.stringify(s.nis.d),old=JSON.parse(was),hz0=hifz(s.nis.x||{}).all.size;fn(s,db);
+  const hz1=hifz(s.nis.x||{}).all.size;if(hz1!==hz0){const H=s.nis.hh||[['',hz0]];s.nis.hh=H.filter(x=>x[0]!==today()).concat([[today(),hz1]])}
   const T=s.nis.t=s.nis.t||{};Object.entries(s.nis.d).forEach(([id,v])=>{if(!v[1]||JSON.stringify(v)===JSON.stringify(old[id]))return;
     if(!v[0]&&!v[2]){delete T[id];return}const e=T[id]||['',''];T[id]=[e[0]||today(),v[0]===3?e[1]||today():'']});
   /* हर बदलाव की तारीख़-वार हिस्ट्री (एक दिन में एक आइटम की एक ही लाइन) */
-  const t=today();Object.entries(s.nis.d).forEach(([id,v])=>{if(v[1]&&JSON.stringify(v)!==JSON.stringify(old[id])){s.nis.h=(s.nis.h||[]).filter(x=>!(x[0]===t&&x[1]===id));s.nis.h.push([t,id,v[0],v[2]||0,v[3]||''])}});
+  const t=today();Object.entries(s.nis.d).forEach(([id,v])=>{if(v[1]&&JSON.stringify(v)!==JSON.stringify(old[id])){s.nis.h=(s.nis.h||[]).filter(x=>!(x[0]===t&&x[1]===id));const o0=old[id];if(o0&&(o0[0]||o0[2])&&!s.nis.h.some(x=>x[1]===id))s.nis.h.push(['',id,o0[0],o0[2]||0,'']);s.nis.h.push([t,id,v[0],v[2]||0,v[3]||''])}});
   if(db.set&&db.set.nis)s.nis.L=db.set.nis;stamp(s,db);S.set(DK,db);
   if(window.cloudSave)cloudSave(true);if(window.fresh)fresh('f-mgmt');
 };
@@ -992,6 +993,66 @@ window.openNisab=function(sid0){
   };
   draw();
 };
+/* ---------- 📈 ماہانہ ترقی: تاریخ وار ہسٹری سے خود حساب ---------- */
+const iso=x=>{const p=String(x||'').split('-');return p.length!==3?'':(p[0].length===4?p:p.reverse()).map(n=>n.padStart(2,'0')).join('-')};
+const prevM=m=>{const[y,n]=m.split('-').map(Number);return n>1?y+'-'+String(n-1).padStart(2,'0'):(y-1)+'-12'};
+/* ek mahine me kitna aage: ruku wali cheez ke ruku, baaqi mukammal hone par 1 */
+const mProg=(s,L,m,bk)=>{
+  const end=m+'-31',start=prevM(m)+'-31',H=(s.nis&&s.nis.h)||[],out=[];
+  const sets={n:L.q[0],q:[...L.q[1],...L.q[2]],k:L.k.flat()};
+  for(const g of ['n','q','k']){if(bk&&bk!==g)continue;
+    for(const x of sets[g]){const h=H.filter(e=>e[1]===x.i).sort((a,b)=>a[0].localeCompare(b[0]));
+      const at_=d=>{const e=h.filter(e=>e[0]<=d).pop(),N=rukus(x.i);return!e?0:N?(e[2]===3?N:e[3]||0):e[2]===3?1:0};
+      if(!h.some(e=>e[0]>start&&e[0]<=end))continue;
+      const a=at_(start),b=at_(end),N=rukus(x.i);
+      if(b>a)out.push({n:b-a,t:tn(x.n)+(N?': '+Z('رکوع','रुकू','Ruku')+' '+a+' → '+b:' ✅'),u:N?'r':'s'})}}
+  if(!bk||bk==='h'){const h=(s.nis&&s.nis.hh)||[],at_=d=>{const e=h.filter(e=>e[0]<=d).pop();return e?e[1]:h.length?h[0][1]:0},a=at_(start),b=at_(end);
+    if(b>a)out.push({n:b-a,t:Z('حفظ','हिफ़्ज़','Hifz')+': '+Z('رکوع','रुकू','Ruku')+' '+a+' → '+b,u:'r'})}
+  if(!bk||bk==='m'){const d=((all()[s.id]||{}).mah||{}).d||{},c=Object.keys(d).filter(k=>k[0]!=='u'&&d[k]&&d[k].c&&iso(d[k].c).startsWith(m)).length;
+    if(c)out.push({n:c,t:Z('محفوظات','महफ़ूज़ात','Mahfuzat')+': '+c,u:'s'})}
+  return out;
+};
+const mAtt=(s,db,m)=>{let p=0,t=0;Object.keys(db.att||{}).forEach(k=>{const v=db.att[k][s.id];if(k.startsWith(m)&&v&&v!=='Holiday'){t++;if(v==='Present')p++}});return[p,t]};
+const mBlock=(s,db,m)=>{
+  const it=mProg(s,(s.nis&&s.nis.L)||lists(db),m,''),[p,t]=mAtt(s,db,m),w={w:Z('کمزور','कमज़ोर','Kamzor'),s:Z('بیمار','बीमार','Bimar'),l:Z('چھٹی پر','छुट्टी पर','Chhutti par')}[((s.nis||{}).why||{})[m]];
+  return `<div style="margin:6px 0;break-inside:avoid"><b dir="ltr">${m.split('-').reverse().join('-')}</b> · ${Z('حاضری','हाज़िरी','Hazri')}: ${t?p+'/'+t:'—'}<br>${it.length?it.map(x=>'• '+E(x.t)).join('<br>'):Z('سبق آگے نہیں بڑھا','सबक़ आगे नहीं बढ़ा','Sabaq aage nahi badha')+(w?' ('+w+')':'')}</div>`;
+};
+const mCard=host=>{const s=find(PV.sid),o=host.querySelector('#mtc');if(o)o.remove();if(!s||PV.tab!=='sum')return;
+  const db=DataSrc.get(),m=today().slice(0,7);
+  host.insertAdjacentHTML('beforeend',`<div class="rc" id="mtc"><b>📈 ${Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi')}</b>${mBlock(s,db,m)}${mBlock(s,db,prevM(m))}</div>`);
+};
+window.openMonthly=function(){
+  if(!sess||sess.role!=='teacher')return;
+  const o=mkOv('monthly',null,()=>draw());if(!o)return;
+  let m=today().slice(0,7),bat='',bk='',shown='';
+  const WHY=()=>[['w',Z('کمزور','कमज़ोर','Kamzor')],['s',Z('بیمار','बीमार','Bimar')],['l',Z('چھٹی پر','छुट्टी पर','Chhutti par')]];
+  const draw=()=>{
+    const db=DataSrc.get(),L=lists(db);
+    const rs=db.students.filter(k=>k.active&&(!bat||String(k.bid)===bat||String(k.b2)===bat)&&(!k.start||k.start.slice(0,7)<=m)).map(k=>{const it=mProg(k,L,m,bk),sm=u=>it.filter(x=>x.u===u).reduce((a,x)=>a+x.n,0);return{k,it,r:sm('r'),s:sm('s')}})
+      .sort((a,b)=>(a.r+a.s)-(b.r+b.s)||String(a.k.name).localeCompare(String(b.k.name)));
+    const stuck=rs.filter(x=>!x.it.length).length;
+    const opt=(v,t,c)=>`<option value="${E(v)}" ${v===c?'selected':''}>${E(t)}</option>`;
+    const cnt=x=>[x.r?x.r+' '+Z('رکوع','रुकू','Ruku'):'',x.s?x.s+' '+Z('سبق','सबक़','Sabaq'):''].filter(Boolean).join(' + ')+' '+Z('آگے','आगे','aage');
+    const msg=({k,it,r,s})=>{const[p,t]=mAtt(k,db,m),w=WHY().find(y=>y[0]===((k.nis||{}).why||{})[m]);
+      return[Z('السلام علیکم','अस्सलामु अलैकुम','Assalamu alaikum'),k.name+' — '+m,...(it.length?it.map(x=>'• '+x.t):[Z('اس مہینے سبق آگے نہیں بڑھا','इस महीने सबक़ आगे नहीं बढ़ा','Is mahine sabaq aage nahi badha')]),t?Z('حاضری','हाज़िरी','Hazri')+': '+p+'/'+t:'',!it.length&&w?Z('وجہ','वजह','Wajah')+': '+w[1]:''].filter(Boolean).join('\n')};
+    o.el.innerHTML=hdr('📈 '+Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi'))+
+      `<input type="month" class="rf" id="mm" value="${m}" max="${today().slice(0,7)}"><div style="display:flex;gap:6px"><select class="rf" id="mb" style="flex:1;min-width:0">${opt('',Z('سب بیچ','सब बैच','Sab batch'),bat)}${db.batches.map(b=>opt(String(b.id),b.name,bat)).join('')}</select><select class="rf" id="mk" style="flex:1;min-width:0">${[['',Z('سب کتابیں','सब किताबें','Sab kitabein')],['n',Z('نورانی قاعدہ','नूरानी क़ायदा','Noorani Qaida')],['q',Z('قرآن','क़ुरआन','Quran')],['h',Z('حفظ','हिफ़्ज़','Hifz')],['k',Z('اردو و دینی کتابیں','उर्दू व दीनी किताबें','Urdu/Deeni')],['m',Z('محفوظات','महफ़ूज़ात','Mahfuzat')]].map(a=>opt(a[0],a[1],bk)).join('')}</select></div>
+      <p><b>${Z('رکے ہوئے بچے','रुके हुए बच्चे','Ruke hue bachche')}: ${stuck}</b></p>`+
+      rs.map(x=>{const{k,it}=x,[p,t]=mAtt(k,db,m),w=((k.nis||{}).why||{})[m],id=E(k.id);
+        return`<div class="rc" style="border-inline-start:6px solid ${it.length?'#15803d':'#b91c1c'}"><b>${E(k.name)}</b> · <b style="color:${it.length?'#15803d':'#b91c1c'}">${it.length?cnt(x):Z('رکا ہوا','रुका हुआ','Ruka hua')}</b>
+        ${it.map(y=>`<br><small>${E(y.t)}</small>`).join('')}<br><small>${Z('حاضری','हाज़िरी','Hazri')}: ${t?p+'/'+t:'—'}</small>
+        ${it.length?'':`<div style="display:flex;gap:6px">${WHY().map(y=>`<button type="button" class="btn ${w===y[0]?'':'alt'}" data-w="${y[0]}" data-i="${id}" style="flex:1">${y[1]}</button>`).join('')}</div>`}
+        <div style="display:flex;gap:6px"><button type="button" class="btn alt" data-n="${id}" style="flex:1">🗂️ ${Z('سبق لکھیں','सबक़ लिखें','Sabaq likhein')}</button><button type="button" class="btn alt" data-f="${id}" style="flex:none;width:auto">📄 PDF</button><button type="button" class="btn" data-g="${id}" style="flex:1">🟢 ${Z('سرپرست کو رپورٹ','सरपरस्त को रिपोर्ट','Report')}</button></div></div>`}).join('');
+    const q=c=>o.el.querySelector(c),each=(c,f)=>o.el.querySelectorAll(c).forEach(e=>e.onclick=()=>f(e.dataset));
+    q('.rx').onclick=o.close;
+    q('#mm').onchange=e=>{m=e.target.value||m;draw()};q('#mb').onchange=e=>{bat=e.target.value;draw()};q('#mk').onchange=e=>{bk=e.target.value;draw()};
+    each('[data-w]',d=>{save(d.i,k=>{const W=k.nis.why=k.nis.why||{};if(W[m]===d.w)delete W[m];else W[m]=d.w});draw()});
+    each('[data-n]',d=>openNisab(d.i));
+    each('[data-f]',d=>nisPdf(d.i,m));
+    each('[data-g]',d=>{const x=rs.find(x=>String(x.k.id)===d.i);if(!x.k.ph)return toast('⚠️ '+Z('موبائل نمبر نہیں','मोबाइल नंबर नहीं है','Mobile number nahi'));window.open(waLink(x.k.ph,msg(x)),'_blank')});
+  };
+  draw();
+};
 /* ---------- ✏️ मेरा प्लान (चरण 2): s.plan={c:[कॉलम],r:[लाइनें]} — निसाब से अलग ---------- */
 const P0=()=>[Z('سبق','सबक़','Sabaq'),Z('دہرائی','दोहराई','Dohrai'),Z('یاد','याद','Yaad'),Z('گھر کا کام','घर का काम','Ghar ka kaam')].map((n,i)=>({i:'c'+i,n}));
 const planOf=s=>({c:(s.plan&&s.plan.c)||P0(),r:(s.plan&&s.plan.r)||[]});
@@ -1077,6 +1138,7 @@ window.__finder=function(el){
   let bat='',qs='';
   const db0=DataSrc.get();
   box.innerHTML=`<button type="button" class="btn alt" id="fn" style="width:100%;margin-bottom:6px">🗂️ ${Z('سب بچوں کی نصاب ترقی','सब बच्चों की निसाब तरक़्क़ी','Sab bachchon ki nisab taraqqi')}</button>
+  <button type="button" class="btn" id="fm" style="width:100%;margin-bottom:6px">📈 ${Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi')}</button>
   <div style="display:flex;gap:6px;margin-bottom:6px"><select id="fb" class="rf" style="flex:1;min-width:0;margin:0"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db0.batches.map(b=>`<option value="${E(b.id)}">${E(b.name)}</option>`).join('')}</select><input id="fq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" style="flex:1.4;min-width:0;margin:0"></div><div id="fl"></div>`;
   const draw=()=>{
     const db=DataSrc.get(),td=today(),ql=qs.trim().toLowerCase();
@@ -1090,6 +1152,7 @@ window.__finder=function(el){
     box.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>openNisab(b.dataset.nk));
   };
   box.querySelector('#fn').onclick=()=>openNisab();
+  box.querySelector('#fm').onclick=()=>openMonthly();
   box.querySelector('#fb').onchange=e=>{bat=e.target.value;draw()};
   box.querySelector('#fq').oninput=e=>{qs=e.target.value;draw()};
   draw();
@@ -1104,7 +1167,7 @@ const loadMN=async()=>{if(MN)return;try{const t=await(await fetch('mahfuzat.html
 /* उर्दू ज़ुबान में तय नाम उर्दू में */
 const tn=n=>LG!=='ur'?n:[['नूरानी उर्दू क़ायदा','نورانی اردو قاعدہ'],['नूरानी क़ायदा तख़्ती','نورانی قاعدہ تختی'],['अम्म पारा','عمّ پارہ'],['पारा','پارہ'],['तालीमुद्दीन','تعلیم الدین']].reduce((a,[h,u])=>a.replace(h,u),String(n));
 const dmy=x=>{const p=String(x||'').split('-');return p.length!==3?'':(p[0].length===4?p.reverse():p).map(n=>n.padStart(2,'0')).join('-')};
-const report=(s,db)=>{
+const report=(s,db,rm)=>{rm=rm||today().slice(0,7);
   const{L,rows}=sum(s,db),nm={};[...L.q.flat(),...L.k.flat()].forEach(x=>nm[x.i]=tn(x.n));
   const td='border:1px solid #b7c4b7;padding:5px 6px;vertical-align:top;';
   const h4=t=>`<h4 style="margin:14px 0 5px;color:#14532d;break-after:avoid">${t}</h4>`;
@@ -1129,6 +1192,7 @@ const report=(s,db)=>{
   const tg=P.r.filter(x=>x.t==='x').sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>tr([fin(dmy(x.d))+(x.e?' → '+fin(dmy(x.e)):'')+(x.ok?' ✅':''),(x.n?'<b>'+E(x.n)+'</b><br>':'')+(x.it||[]).filter(t=>t.n||t.v).map(t=>E(t.n||'')+(t.v?': '+E(t.v):'')+(t.ok?' ✅':'')).join('<br>')])).join('');
   const sec=(t,h,b)=>b?h4(t)+table(h,b):'';
   return head+sec(Z('طالب علم','तालिब-ए-इल्म','Student'),null,info.map(([k,v])=>tr([E(k),`<b>${E(v)}</b>`])).join(''))+sec(Z('ترقی','तरक़्क़ी','Progress'),null,prog)+
+    h4(Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi'))+mBlock(s,db,rm)+mBlock(s,db,prevM(rm))+
     sec(Z('سبق کی تفصیل','सबक़ की तफ़सील','Sabaq tafseel'),[Z('سبق','सबक़','Sabaq'),Z('سبق ملا','सबक़ मिला','Mila'),Z('مکمل ہوا','मुकम्मल हुआ','Mukammal'),Z('نوٹ','नोट','Note')],les)+
     sec(Z('ہدف','टारगेट','Targets'),null,tg)+sec(Z('ہفتہ وار پلان','हफ़्तावार प्लान','Weekly plan'),null,plan('w'))+sec(Z('ماہانہ پلان','महाना प्लान','Monthly plan'),null,plan('m'));
 };
@@ -1137,10 +1201,10 @@ window.nisMode=m=>{const e=document.getElementById('nmode');if(!e)return;const p
   e.textContent=`#rcp .sheet{width:100%!important;max-width:${p?'480px':'794px'}!important;box-sizing:border-box;margin:0 auto!important;font-size:${p?'15px':'13px'};overflow-wrap:anywhere}#rcp .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{@page{size:${p?'105mm 186mm':'A4'};margin:${p?'4mm':'10mm'}}html,body{margin:0!important;padding:0!important;height:auto!important}#rcp{position:absolute!important;left:0;top:0;width:100%!important;height:auto!important;padding:0!important;overflow:visible!important}#rcp .sheet{max-width:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:${p?'12px':'12.5px'}}#rcp thead{display:table-header-group}#rcp .np{display:none!important}}`};
 const find=sid=>DataSrc.get().students.find(x=>String(x.id)===String(sid));
-window.nisPdf=async sid=>{
+window.nisPdf=async(sid,rm)=>{
   await loadMN();const s=find(sid);if(!s)return;const d=document.createElement('div');d.id='rcp';d.style.zIndex='10050';
   d.dir=LG==='ur'?'rtl':'ltr';
-  d.innerHTML=`<style id="nmode"></style><div class="np" style="max-width:480px;margin:8px auto;display:flex;gap:6px"><button class="btn alt" type="button" onclick="nisMode('p')">📱 ${Z('فون','फ़ोन','Phone')}</button><button class="btn alt" type="button" onclick="nisMode('a')">📄 A4</button></div><div class="sheet">${report(s,DataSrc.get())}<div class="nsign" style="margin:28px 8px 0;padding-top:16px;display:flex;justify-content:flex-end;break-inside:avoid"><div style="width:220px;text-align:center">${(sess.role==='teacher'&&S.get('alnoor_sign',''))||(s.nis&&s.nis.sg)?`<img src="${E((sess.role==='teacher'&&S.get('alnoor_sign',''))||s.nis.sg)}" style="display:block;margin:0 auto -8px;height:64px;max-width:200px;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.8);mix-blend-mode:multiply">`:'<div style="height:56px"></div>'}<div style="border-top:1.5px solid #333;padding-top:4px">${Z('دستخط استاد','दस्तख़त उस्ताद','Dastkhat Ustad')}</div></div></div></div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()">🖨️ PDF</button><button class="btn alt" type="button" onclick="document.getElementById('rcp').remove()">✕</button></div>`;
+  d.innerHTML=`<style id="nmode"></style><div class="np" style="max-width:480px;margin:8px auto;display:flex;gap:6px"><button class="btn alt" type="button" onclick="nisMode('p')">📱 ${Z('فون','फ़ोन','Phone')}</button><button class="btn alt" type="button" onclick="nisMode('a')">📄 A4</button></div><div class="sheet">${report(s,DataSrc.get(),rm)}<div class="nsign" style="margin:28px 8px 0;padding-top:16px;display:flex;justify-content:flex-end;break-inside:avoid"><div style="width:220px;text-align:center">${(sess.role==='teacher'&&S.get('alnoor_sign',''))||(s.nis&&s.nis.sg)?`<img src="${E((sess.role==='teacher'&&S.get('alnoor_sign',''))||s.nis.sg)}" style="display:block;margin:0 auto -8px;height:64px;max-width:200px;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.8);mix-blend-mode:multiply">`:'<div style="height:56px"></div>'}<div style="border-top:1.5px solid #333;padding-top:4px">${Z('دستخط استاد','दस्तख़त उस्ताद','Dastkhat Ustad')}</div></div></div></div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()">🖨️ PDF</button><button class="btn alt" type="button" onclick="document.getElementById('rcp').remove()">✕</button></div>`;
   document.body.appendChild(d);nisMode('p');d.querySelectorAll('.lg-img').forEach(i=>{try{i.src=LOGO}catch(e){}});
 };
 window.nisWa=sid=>{
@@ -1253,7 +1317,7 @@ window.renderPar=function(){
   const nsc=`<div class="rc" id="nsc"><b>🗂️ ${Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi')}</b>${sum(s,DataSrc.get()).rows.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([n,v])=>`<div class="rrow"><span>${n}</span><span>${v}%</span></div><progress value="${v}" max="100" style="width:100%"></progress>`).join('')}${send(s.id)}</div>`,
    tm=host.querySelector('#ptm');
   tm?tm.insertAdjacentHTML('afterend',nsc):host.insertAdjacentHTML('beforeend',nsc);
-  mahCard(host);phome(host);
+  mahCard(host);phome(host);mCard(host);
 };
 if(sess&&sess.role==='parent')window.renderPar();
 const or0=window.openRec;
