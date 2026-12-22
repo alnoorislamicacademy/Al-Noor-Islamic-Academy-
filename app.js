@@ -394,9 +394,12 @@ const P=k=>(PT[LG]||PT.ro)[k];
 const AG=[['v-courses','🎓','ہمارے کورسز','हमारे कोर्सेज़','Hamare Courses'],['v-rules','📜','مکتب کے اصول','मकतब के उसूल','Maktab Ke Usool'],['v-time','🕒','اوقات و داخلہ','औक़ात व दाख़िला','Auqaat o Dakhila'],['v-fee','🧾','فیس کی ادائیگی','फ़ीस की अदायगी','Fees Ki Adaigi'],['v-sabaq','🧠','سبق یاد کرنے کا طریقہ','सबक़ याद करने का तरीक़ा','Sabaq Yaad Karne Ka Tareeqa'],['v-nisab','🗂️','تین سالہ نصاب','तीन साला निसाब','Teen Sala Nisab'],['v-modes','🏠','ہوم ٹیوشن و آن لائن','होम ट्यूशन व ऑनलाइन','Home Tuition o Online'],['v-free','📖','مفت آن لائن تعلیم','मुफ़्त ऑनलाइन तालीम','Muft Online Taleem'],['v-books','📚','کتابیں','किताबें','Kitabein'],['v-videos','▶️','ویڈیوز','वीडियो','Videos'],['v-faq','❓','سوال و جواب','सवाल-जवाब','Sawal Jawab'],['v-fb','💡','مشورہ و رائے','मशवरा व राय','Mashwara o Raay']];
 const acaGrid=()=>`<div class="pgrid">${AG.map(x=>`<button onclick="openEdu('${x[0]}')"><i>${x[1]}</i>${x[{ur:2,hi:3}[LG]||4]}</button>`).join('')}</div>`;
 const REP=()=>({ur:'بچے کی پوری رپورٹ',hi:'बच्चे की पूरी रिपोर्ट'}[LG]||'Bachche Ki Poori Report');
+/* receipt ka purana baki tabhi dikhe jab us mahine ka baki abhi bhi ho */
+function liveBal(f){if(!f.bal)return 0;const l=DataSrc.get().fees.filter(x=>x.sid==f.sid&&x.from==f.from&&x.to==f.to&&(x.chg!=null||!x.amount)),c=l.filter(x=>x.chg!=null);
+ return c.length?Math.min(f.bal,Math.max(0,Math.max(...c.map(x=>x.chg))-l.reduce((a,x)=>a+x.paid+x.dis,0))):f.bal}
 /* ---------- रसीद ---------- */
 function showRcp(fid){const db=DataSrc.get(),f=db.fees.find(x=>x.id===fid);if(!f)return;const s=db.students.find(x=>x.id===f.sid)||{},bn=(db.batches.find(b=>b.id==f.bid)||{}).name||'';
- const rows=[[t('nm'),s.name||f.name],[t('bat'),bn],[t('per'),fdd(f.from)+' – '+fdd(f.to)],[t('fPaid'),inr(f.paid)],[t('ds'),inr(f.dis)],[t('fDue'),inr(f.bal||0)],[t('md'),f.mode||'—'],[t('dt'),fdd(f.date)]];
+ const rows=[[t('nm'),s.name||f.name],[t('bat'),bn],[t('per'),fdd(f.from)+' – '+fdd(f.to)],[t('fPaid'),inr(f.paid)],[t('ds'),inr(f.dis)],[t('fDue'),inr(liveBal(f))],[t('md'),f.mode||'—'],[t('dt'),fdd(f.date)]];
  const txt=db.set.name+'\n'+t('recT')+' #'+f.id+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n');
  const d=document.createElement('div');d.id='rcp';
  d.innerHTML=`<div class="sheet"><img class="logo lg-img" style="width:76px;height:76px" alt=""><h3 style="text-align:center;color:var(--p)">${E(db.set.name)}</h3><p class="mu" style="text-align:center">${E(db.set.addr)}</p><h3 style="margin:8px 0">${t('recT')} #${f.id}</h3>${rows.map(r=>`<div class="row2"><span class="mu">${r[0]}</span><b>${E(r[1])}</b></div>`).join('')}<p class="mu" style="margin-top:10px;text-align:center">${t('thanks')}</p><div class="np"><button class="btn" onclick="window.print()">🖨️ ${t('print')}</button><button class="btn alt" id="rshare">↗️ ${t('share')}</button><button class="btn alt" onclick="document.getElementById('rcp').remove()">${t('close')}</button></div></div>`;
@@ -437,7 +440,7 @@ function ppSelAll(ids){const e=$('ppfl');PV.fs=e?e.scrollTop:0;const a=PV.sel||[
 function ppPdf(){const db=DataSrc.get(),ids=(PV.sel||[]).filter(id=>db.fees.some(f=>f.id===id));if(!ids.length)return alert(W('پہلے رسیدیں چنیں۔','पहले रसीदें चुनें।','Pehle raseedein chunein.'));showRcps(ids)}
 function showRcps(ids){const db=DataSrc.get(),fs=ids.map(id=>db.fees.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>a.from.localeCompare(b.from));if(!fs.length)return;
  const sheet=f=>{const s=db.students.find(x=>x.id===f.sid)||{},bn=(db.batches.find(b=>b.id==f.bid)||{}).name||'';
-  const rows=[[t('nm'),s.name||f.name],[t('bat'),bn],[t('per'),fdd(f.from)+' – '+fdd(f.to)],[t('fPaid'),inr(f.paid)],[t('ds'),inr(f.dis)],[t('fDue'),inr(f.bal||0)],[t('md'),f.mode||'—'],[t('dt'),fdd(f.date)]];
+  const rows=[[t('nm'),s.name||f.name],[t('bat'),bn],[t('per'),fdd(f.from)+' – '+fdd(f.to)],[t('fPaid'),inr(f.paid)],[t('ds'),inr(f.dis)],[t('fDue'),inr(liveBal(f))],[t('md'),f.mode||'—'],[t('dt'),fdd(f.date)]];
   return `<div class="sheet"><img class="logo lg-img" style="width:76px;height:76px" alt=""><h3 style="text-align:center;color:var(--p)">${E(db.set.name)}</h3><p class="mu" style="text-align:center">${E(db.set.addr)}</p><h3 style="margin:8px 0">${t('recT')} #${f.id}</h3>${rows.map(r=>`<div class="row2"><span class="mu">${r[0]}</span><b>${E(r[1])}</b></div>`).join('')}<p class="mu" style="margin-top:10px;text-align:center">${t('thanks')}</p></div>`};
  const d=document.createElement('div');d.id='rcp';
  d.innerHTML=fs.map(sheet).join('')+`<div class="np" style="max-width:420px;margin:12px auto"><button class="btn" onclick="window.print()">🖨️ ${t('print')}</button><button class="btn alt" onclick="document.getElementById('rcp').remove()">${t('close')}</button></div>`;
@@ -486,7 +489,7 @@ function renderPar(){
   ${payBlk}
   <div class="pp-l" style="text-align:center">${t('bat')} ${E(bn)} · ${t('adm')} ${fdd(k.start)} · ${t('mf')} ${inr(k.fee)}</div>
   <div class="pp-c" style="padding:6px 8px"><div class="pp-selrow" onclick="ppSelAll([${ids.join(',')}])"><span class="pp-ck ${allOn?'on':''}"></span> <span>${W('سب رسیدیں چنیں','सब रसीदें चुनें','Sab raseedein chunein')}</span><span style="color:#888">${nsel} ${W('چنی ہوئی','चुनी हुई','chuni hui')}</span></div>
-  <div id="ppfl" style="max-height:150px;overflow:auto"><table class="pp-t"><tr><th></th><th>${t('per')}${oneY?' ('+[...yrs][0]+')':''}</th><th>${t('fPaid')}</th><th>${t('ds')}</th><th>${t('rc')}</th></tr>${fees.map(f=>`<tr><td onclick="ppSel(${f.id})"><span class="pp-ck ${sel.includes(f.id)?'on':''}"></span></td><td dir="ltr" style="font-size:11px">${sp(f.from)} – ${sp(f.to)}</td><td>${inr(f.paid)}${f.bal>0?`<div class="pp-l bad">${t('fDue')} ${inr(f.bal)}</div>`:''}</td><td>${inr(f.dis)}</td><td><button onclick="showRcp(${f.id})">${t('rc')} ⬇</button></td></tr>`).join('')||`<tr><td colspan="5">${t('noFee')}</td></tr>`}</table></div></div>
+  <div id="ppfl" style="max-height:150px;overflow:auto"><table class="pp-t"><tr><th></th><th>${t('per')}${oneY?' ('+[...yrs][0]+')':''}</th><th>${t('fPaid')}</th><th>${t('ds')}</th><th>${t('rc')}</th></tr>${fees.map(f=>`<tr><td onclick="ppSel(${f.id})"><span class="pp-ck ${sel.includes(f.id)?'on':''}"></span></td><td dir="ltr" style="font-size:11px">${sp(f.from)} – ${sp(f.to)}</td><td>${inr(f.paid)}${liveBal(f)>0?`<div class="pp-l bad">${t('fDue')} ${inr(liveBal(f))}</div>`:''}</td><td>${inr(f.dis)}</td><td><button onclick="showRcp(${f.id})">${t('rc')} ⬇</button></td></tr>`).join('')||`<tr><td colspan="5">${t('noFee')}</td></tr>`}</table></div></div>
   <button class="pp-b pri" onclick="ppPdf('rec')">${W('چنی ہوئی رسیدیں (ہر رسید الگ صفحہ)','चुनी हुई रसीदें (हर रसीद अलग पेज)','Chuni hui raseedein (har raseed alag page)')}</button><button class="pp-b" onclick="ppPdf('stm')">${W('📄 چنے ہوئے مہینے — ایک اسٹیٹمنٹ (کم صفحات)','📄 चुने हुए महीने — एक स्टेटमेंट (कम पेज)','📄 Chune hue mahine — ek statement (kam page)')}</button><button class="pp-b pri" onclick="ppFull()">${W('📚 مکمل اسٹیٹمنٹ (شروع سے آخر تک)','📚 पूरा स्टेटमेंट (A से Z सारा रिकॉर्ड)','📚 Poora statement (A se Z sara record)')}</button>`;
  }else{
   const rec=ngPar(k,wa,'rec');
@@ -509,7 +512,7 @@ const iso=d=>d.getFullYear()+"-"+P2(d.getMonth()+1)+"-"+P2(d.getDate())
 function addM(i,k,d){let[y,m]=i.split("-").map(Number),m0=m-1+k;y+=Math.floor(m0/12);m=m0%12+1;return y+"-"+P2(m)+"-"+P2(Math.min(d,new Date(y,m,0).getDate()))}
 function addD(i,k){const[y,m,d]=i.split("-").map(Number);return iso(new Date(y,m-1,d+k))}
 function mk(f,s){const sd=+s.start.slice(8),y=+f.slice(0,4),m=+f.slice(5,7),fdy=+f.slice(8),d=fdy==Math.min(sd,new Date(y,m,0).getDate())?sd:fdy;return{f,t:addD(addM(f,1,d),-1)}}
-function bal(sid,f,t){const l=db.fees.filter(x=>x.sid==sid&&x.from==f&&x.to==t&&x.chg!=null);return l.length?Math.max(0,Math.max(...l.map(x=>x.chg))-l.reduce((a,x)=>a+x.paid+x.dis,0)):0}
+function bal(sid,f,t){const l=db.fees.filter(x=>x.sid==sid&&x.from==f&&x.to==t&&(x.chg!=null||!x.amount));return l.some(x=>x.chg!=null)?Math.max(0,Math.max(...l.map(x=>x.chg||0))-l.reduce((a,x)=>a+x.paid+x.dis,0)):0}
 function pers(s,asOf,n){const R=db.fees.filter(f=>f.sid==s.id&&f.to>=s.start),N=R.filter(f=>f.chg!=null).sort((a,b)=>a.from.localeCompare(b.from));
  let c=s.start;R.forEach(f=>{if(f.chg==null&&f.to>=c)c=addD(f.to,1)});
  const o=[],seen={};N.forEach(f=>{const k=f.from+f.to;if(seen[k]||f.from<s.start)return;seen[k]=1;const a=bal(s.id,f.from,f.to);if(a>0&&(n||f.from<=asOf))o.push({f:f.from,t:f.to,a,chg:f.chg,part:1})});
@@ -1377,7 +1380,7 @@ async function fzDl(){const j=FZ.job;if(!j)return;const b=$('fzpp'),old=b.textCo
 /* लॉग-इन वाला पैरेंट: वही रसीद/स्टेटमेंट डिज़ाइन */
 const pgQ=d=>String(d||'').replace(/-/g,'').slice(2);
 function ppX(db,k){const dl=dueList(db).find(x=>x.s.id===k.id);return {a:db.set.name,ad:db.set.addr||'',ph:db.set.phone||'',n:k.name,sid:k.id,sg:S.get('alnoor_sign','')||S.get('alnoor_psign','')||'',t:pgQ(today()),d:dl?dl.amt:0}}
-const ppR=f=>({from:pgQ(f.from),to:pgQ(f.to),paid:f.paid,date:pgQ(f.date),no:f.id,bal:f.bal||0,dis:f.dis||0,mode:f.mode||'',rem:f.rem||''});
+const ppR=f=>({from:pgQ(f.from),to:pgQ(f.to),paid:f.paid,date:pgQ(f.date),no:f.id,bal:liveBal(f),dis:f.dis||0,mode:f.mode||'',rem:f.rem||''});
 function ppOpen(db,fs,kind){fs=fs.slice().sort((a,b)=>a.from.localeCompare(b.from));if(!fs.length)return;
  const s=db.students.find(x=>x.id===fs[0].sid)||{id:fs[0].sid,name:fs[0].name},X=ppX(db,s),l=fs.map(ppR);
  fzOpen(kind==='stm'?fzStmt(l,X):l.map(r=>fzRec(r,X)).join(''),{kind,list:l,X})}
