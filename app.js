@@ -1497,6 +1497,8 @@ async function rpDl(btn){
     const u=URL.createObjectURL(pdfFromJpegs(jp));let h=doc.getElementById('rpout');
     if(!h){h=doc.createElement('div');h.id='rpout';h.className='np';h.style.cssText='max-width:420px;margin:8px auto;display:flex;gap:6px';btn.parentNode.after(h)}
     h.innerHTML='<a class="btn" download="AlNoor_report.pdf" href="'+u+'">⬇️ PDF सेव करें</a><a class="btn alt" target="_blank" rel="noopener" href="'+u+'">👁️ PDF खोलें</a>';
+    const file=new File([await(await fetch(u)).blob()],'AlNoor_report.pdf',{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){const sh=doc.createElement('button');sh.type='button';sh.className='btn';sh.textContent='📤 PDF भेजें';sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{});h.appendChild(sh);h.style.flexWrap='wrap'}
     h.scrollIntoView({block:'nearest'});h.firstChild.click()}
   catch(e){alert('❌ PDF नहीं बनी: '+(e&&e.message||e))}
   finally{btn.disabled=false;btn.textContent=old}}

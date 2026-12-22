@@ -920,11 +920,12 @@ window.openNisab=function(sid0){
       ${sel?`<span style="font-size:18px">${E(sel[1])}: <b>${sel[2](k)}%</b></span></div>`:`${books(k,L).map(b=>b[1]+' '+b[2]+'%').join(' · ')}<br><span style="color:${col(x.g)}">${x.g===null?Z('داخلہ تاریخ نہیں','दाख़िला तारीख़ नहीं','Date nahi'):x.g>0?x.g+'% '+Z('پیچھے','पीछे','peeche'):Z('وقت پر','वक़्त पर','Waqt par')}</span>${k.nis&&k.nis.base&&x.all!==null?`<br><small>${Z('داخلہ سے','दाख़िले से','Dakhile se')}: ${Math.max(0,x.all)}% ${Z('پیچھے','पीछे','peeche')}</small>`:''}</div>`}`).join('');
     }else{
       const S3=ST(),am=tr==='a',Q=L.q,G=tr==='n'?[[0,Q[0]]]:am?[[1,Q.flat().filter(x=>x.i==='q2-0')]]:tr==='q'?[[1,Q[1].filter(x=>x.i!=='q2-0')],[2,Q[2]]]:L.k.map((a,n)=>[n,a]);
-      const row=x=>{const v=(s.nis&&s.nis.d||{})[x.i]||[0],N=rukus(x.i),dn=v[0]===3?N:v[2]||0;
-        return`<div class="rc"><div style="display:flex;gap:6px;align-items:center"><span style="flex:1">${E(tn(x.n))}<br><small>${v[3]?'📍 '+E(v[3])+' · ':''}${E(v[1]||'')}</small></span>
-        ${N?`<button class="btn ${dn===N?'':'alt'}" data-o="${x.i}">${Z('رکوع','रुकू','Ruku')} ${dn}/${N}</button>`:`<button class="btn ${v[0]===3?'':'alt'}" data-c="${x.i}">${S3[v[0]]}</button>`}<button class="btn alt" data-p="${x.i}" aria-label="page">📍</button><button class="btn alt" data-u="${x.i}" aria-label="done till here">⏮✓</button></div>
-        ${N&&(am||open===x.i)?`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px">${Array.from({length:N},(_,i)=>`<button class="btn ${i<dn?'':'alt'}" data-r="${i+1}" data-id="${x.i}" style="padding:8px 0;margin:0">${i+1}</button>`).join('')}</div>`:''}</div>`};
+      const row=x=>{const v=(s.nis&&s.nis.d||{})[x.i]||[0],N=rukus(x.i),dn=v[0]===3?N:v[2]||0,M=today().slice(0,7),b0=Math.min(mBase(s,x.i,N,N?dn:(v[0]===3?1:0),M),N?dn:1);
+        return`<div class="rc"><div style="display:flex;gap:6px;align-items:center"><span style="flex:1">${E(tn(x.n))}<br><small>${v[3]?'📍 '+E(v[3])+' · ':''}${E(v[1]||'')}${N&&dn?'<br>'+Z('پچھلے مہینے تک','पिछले महीने तक','Pichhle mahine tak')+': '+b0+' · '+Z('اس مہینے','इस महीने','Is mahine')+': '+(dn-b0):''}</small></span>
+        ${N?`<button class="btn ${dn===N?'':'alt'}" data-o="${x.i}">${Z('رکوع','रुकू','Ruku')} ${dn}/${N}</button>`:`<button class="btn ${v[0]===3?'':'alt'}" data-c="${x.i}" style="${v[0]===3?(b0?GRN:GLD):''}">${S3[v[0]]}</button>`}<button class="btn alt" data-p="${x.i}" aria-label="page">📍</button><button class="btn alt" data-u="${x.i}" aria-label="done till here">⏮✓</button></div>
+        ${N&&(am||open===x.i)?`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px">${Array.from({length:N},(_,i)=>`<button class="btn ${i<dn?'':'alt'}" data-r="${i+1}" data-id="${x.i}" style="padding:8px 0;margin:0;${i<b0?GRN:i<dn?GLD:''}">${i+1}</button>`).join('')}</div>`:''}</div>`};
       h+=`<button class="btn alt" id="bk">⬅ ${Z('سب بچے','सब बच्चे','Sab bachche')}</button> <b>${E(s.name)}</b> <button class="btn alt" id="pl" aria-label="plan">✏️</button>${send(s.id)}
+      <small style="display:block">🟩 ${Z('پچھلے مہینے تک','पिछले महीने तक','Pichhle mahine tak')} · 🟨 ${Z('اس مہینے','इस महीने','Is mahine')}</small>
       <small>${Z('بچہ کس سال میں ہے (جماعت دبائیں)','बच्चा किस साल में है (जमात दबाएँ)','Bachcha kis saal me hai')}</small>
       <div style="display:flex;gap:6px">${[1,2,3].map(n=>`<button class="btn ${jam(s,L)===n?'':'alt'}" data-j="${n}" style="flex:1">${Z('جماعت','जमात','Jamaat')} ${n}<br><small>${yp(s,L,n)}%</small></button>`).join('')}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">${books(s,L).map(([k,n,p])=>`<button class="btn ${k===tr?'':'alt'}" data-t="${k}" style="margin:0">${n} ${p}%</button>`).join('')}</div>`+
@@ -973,7 +974,7 @@ window.openNisab=function(sid0){
     each('[data-o]',d=>{open=open===d.o?'':d.o;draw()});
     /* रुकू 5 दबाया = 1 से 5 तक हो गए; वही दोबारा दबाएँ तो एक रुकू कम */
     each('[data-r]',d=>{const id=d.id,N=rukus(id);save(sid,k=>{const v=k.nis.d[id]||[0],was=v[0]===3?N:v[2]||0,n=+d.r===was?was-1:+d.r;
-      k.nis.d[id]=[n===N?3:n?1:0,today(),n,v[3]||'']});draw()});
+      k.nis.d[id]=[n===N?3:n?1:0,today(),n,v[3]||'']});draw();toast('✅ '+Z('محفوظ ہو گیا','सेव हो गया','Save ho gaya'))});
     each('[data-p]',d=>{const id=d.p,v=(s.nis&&s.nis.d||{})[id]||[0];const p=prompt(Z('صفحہ / نوٹ','सफ़्हा / नोट','Safha / note'),v[3]||'');if(p===null)return;
       save(sid,k=>k.nis.d[id]=[v[0]||1,today(),v[2]||0,p.trim()]);draw()});
     each('[data-u]',d=>{if(!confirm(Z('یہاں تک سب مکمل مانیں؟','यहाँ तक सब हो चुका मानें?','Yahan tak sab ho chuka?')))return;
@@ -996,6 +997,11 @@ window.openNisab=function(sid0){
 /* ---------- 📈 ماہانہ ترقی: تاریخ وار ہسٹری سے خود حساب ---------- */
 const iso=x=>{const p=String(x||'').split('-');return p.length!==3?'':(p[0].length===4?p:p.reverse()).map(n=>n.padStart(2,'0')).join('-')};
 const prevM=m=>{const[y,n]=m.split('-').map(Number);return n>1?y+'-'+String(n-1).padStart(2,'0'):(y-1)+'-12'};
+/* महीना शुरू होने से पहले कहाँ तक था (हिस्ट्री न हो तो पुराना ही माना जाए) */
+const mBase=(s,id,N,cur,m)=>{const h=((s.nis&&s.nis.h)||[]).filter(e=>e[1]===id).sort((a,b)=>a[0].localeCompare(b[0]));if(!h.length)return cur;const e=h.filter(e=>e[0]<=prevM(m)+'-31').pop();return!e?0:N?(e[2]===3?N:e[3]||0):e[2]===3?1:0};
+const GRN='background:#15803d!important;color:#fff!important;border-color:#15803d!important;',GLD='background:#b8860b!important;color:#fff!important;border-color:#b8860b!important;';
+/* हरा = पिछले महीने तक, सुनहरा = इस महीने */
+const mBar=y=>y.T?`<div dir="ltr" style="display:flex;height:8px;background:#8884;border-radius:4px;overflow:hidden;margin:3px 0"><i style="width:${y.a/y.T*100}%;background:#15803d"></i><i style="width:${(y.b-y.a)/y.T*100}%;background:#b8860b"></i></div>`:'';
 /* ek mahine me kitna aage: ruku wali cheez ke ruku, baaqi mukammal hone par 1 */
 const mProg=(s,L,m,bk)=>{
   const end=m+'-31',start=prevM(m)+'-31',H=(s.nis&&s.nis.h)||[],out=[];
@@ -1005,9 +1011,9 @@ const mProg=(s,L,m,bk)=>{
       const at_=d=>{const e=h.filter(e=>e[0]<=d).pop(),N=rukus(x.i);return!e?0:N?(e[2]===3?N:e[3]||0):e[2]===3?1:0};
       if(!h.some(e=>e[0]>start&&e[0]<=end))continue;
       const a=at_(start),b=at_(end),N=rukus(x.i);
-      if(b>a)out.push({n:b-a,t:tn(x.n)+(N?': '+Z('رکوع','रुकू','Ruku')+' '+a+' → '+b:' ✅'),u:N?'r':'s'})}}
+      if(b>a)out.push({n:b-a,t:tn(x.n)+(N?': '+Z('رکوع','रुकू','Ruku')+' '+a+' → '+b:' ✅'),u:N?'r':'s',...(N?{a,b,T:N}:{})})}}
   if(!bk||bk==='h'){const h=(s.nis&&s.nis.hh)||[],at_=d=>{const e=h.filter(e=>e[0]<=d).pop();return e?e[1]:h.length?h[0][1]:0},a=at_(start),b=at_(end);
-    if(b>a)out.push({n:b-a,t:Z('حفظ','हिफ़्ज़','Hifz')+': '+Z('رکوع','रुकू','Ruku')+' '+a+' → '+b,u:'r'})}
+    if(b>a)out.push({n:b-a,t:Z('حفظ','हिफ़्ज़','Hifz')+': '+Z('رکوع','रुकू','Ruku')+' '+a+' → '+b,u:'r',a,b,T:558})}
   if(!bk||bk==='m'){const d=((all()[s.id]||{}).mah||{}).d||{},c=Object.keys(d).filter(k=>k[0]!=='u'&&d[k]&&d[k].c&&iso(d[k].c).startsWith(m)).length;
     if(c)out.push({n:c,t:Z('محفوظات','महफ़ूज़ात','Mahfuzat')+': '+c,u:'s'})}
   return out;
@@ -1015,7 +1021,7 @@ const mProg=(s,L,m,bk)=>{
 const mAtt=(s,db,m)=>{let p=0,t=0;Object.keys(db.att||{}).forEach(k=>{const v=db.att[k][s.id];if(k.startsWith(m)&&v&&v!=='Holiday'){t++;if(v==='Present')p++}});return[p,t]};
 const mBlock=(s,db,m)=>{
   const it=mProg(s,(s.nis&&s.nis.L)||lists(db),m,''),[p,t]=mAtt(s,db,m),w={w:Z('کمزور','कमज़ोर','Kamzor'),s:Z('بیمار','बीमार','Bimar'),l:Z('چھٹی پر','छुट्टी पर','Chhutti par')}[((s.nis||{}).why||{})[m]];
-  return `<div style="margin:6px 0;break-inside:avoid"><b dir="ltr">${m.split('-').reverse().join('-')}</b> · ${Z('حاضری','हाज़िरी','Hazri')}: ${t?p+'/'+t:'—'}<br>${it.length?it.map(x=>'• '+E(x.t)).join('<br>'):Z('سبق آگے نہیں بڑھا','सबक़ आगे नहीं बढ़ा','Sabaq aage nahi badha')+(w?' ('+w+')':'')}</div>`;
+  return `<div style="margin:6px 0;break-inside:avoid"><b dir="ltr">${m.split('-').reverse().join('-')}</b> · ${Z('حاضری','हाज़िरी','Hazri')}: ${t?p+'/'+t:'—'}<br>${it.length?it.map(x=>'• '+E(x.t)+(x.T?' / '+x.T:'')+mBar(x)).join('<br>'):Z('سبق آگے نہیں بڑھا','सबक़ आगे नहीं बढ़ा','Sabaq aage nahi badha')+(w?' ('+w+')':'')}</div>`;
 };
 const mCard=host=>{const s=find(PV.sid),o=host.querySelector('#mtc');if(o)o.remove();if(!s||PV.tab!=='sum')return;
   const db=DataSrc.get(),m=today().slice(0,7);
@@ -1034,21 +1040,23 @@ window.openMonthly=function(){
     const opt=(v,t,c)=>`<option value="${E(v)}" ${v===c?'selected':''}>${E(t)}</option>`;
     const cnt=x=>[x.r?x.r+' '+Z('رکوع','रुकू','Ruku'):'',x.s?x.s+' '+Z('سبق','सबक़','Sabaq'):''].filter(Boolean).join(' + ')+' '+Z('آگے','आगे','aage');
     const msg=({k,it,r,s})=>{const[p,t]=mAtt(k,db,m),w=WHY().find(y=>y[0]===((k.nis||{}).why||{})[m]);
-      return[Z('السلام علیکم','अस्सलामु अलैकुम','Assalamu alaikum'),k.name+' — '+m,...(it.length?it.map(x=>'• '+x.t):[Z('اس مہینے سبق آگے نہیں بڑھا','इस महीने सबक़ आगे नहीं बढ़ा','Is mahine sabaq aage nahi badha')]),t?Z('حاضری','हाज़िरी','Hazri')+': '+p+'/'+t:'',!it.length&&w?Z('وجہ','वजह','Wajah')+': '+w[1]:''].filter(Boolean).join('\n')};
+      return[Z('السلام علیکم','अस्सलामु अलैकुम','Assalamu alaikum'),'*'+((db.set&&db.set.name)||'Al Noor Islamic Academy')+'*',k.name+' — '+m,...(it.length?it.map(x=>'• '+x.t+(x.T?' / '+x.T:'')):[Z('اس مہینے سبق آگے نہیں بڑھا','इस महीने सबक़ आगे नहीं बढ़ा','Is mahine sabaq aage nahi badha')]),t?Z('حاضری','हाज़िरी','Hazri')+': '+p+'/'+t:'',!it.length&&w?Z('وجہ','वजह','Wajah')+': '+w[1]:''].filter(Boolean).join('\n')};
     o.el.innerHTML=hdr('📈 '+Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi'))+
       `<input type="month" class="rf" id="mm" value="${m}" max="${today().slice(0,7)}"><div style="display:flex;gap:6px"><select class="rf" id="mb" style="flex:1;min-width:0">${opt('',Z('سب بیچ','सब बैच','Sab batch'),bat)}${db.batches.map(b=>opt(String(b.id),b.name,bat)).join('')}</select><select class="rf" id="mk" style="flex:1;min-width:0">${[['',Z('سب کتابیں','सब किताबें','Sab kitabein')],['n',Z('نورانی قاعدہ','नूरानी क़ायदा','Noorani Qaida')],['q',Z('قرآن','क़ुरआन','Quran')],['h',Z('حفظ','हिफ़्ज़','Hifz')],['k',Z('اردو و دینی کتابیں','उर्दू व दीनी किताबें','Urdu/Deeni')],['m',Z('محفوظات','महफ़ूज़ात','Mahfuzat')]].map(a=>opt(a[0],a[1],bk)).join('')}</select></div>
       <p><b>${Z('رکے ہوئے بچے','रुके हुए बच्चे','Ruke hue bachche')}: ${stuck}</b></p>`+
       rs.map(x=>{const{k,it}=x,[p,t]=mAtt(k,db,m),w=((k.nis||{}).why||{})[m],id=E(k.id);
-        return`<div class="rc" style="border-inline-start:6px solid ${it.length?'#15803d':'#b91c1c'}"><b>${E(k.name)}</b> · <b style="color:${it.length?'#15803d':'#b91c1c'}">${it.length?cnt(x):Z('رکا ہوا','रुका हुआ','Ruka hua')}</b>
-        ${it.map(y=>`<br><small>${E(y.t)}</small>`).join('')}<br><small>${Z('حاضری','हाज़िरी','Hazri')}: ${t?p+'/'+t:'—'}</small>
+        return`<div class="rc" style="border-inline-start:6px solid ${it.length?'#15803d':'#b91c1c'}${it.length?'':';background:#b91c1c1a'}"><b>${E(k.name)}</b> · <b style="color:${it.length?'#15803d':'#b91c1c'}">${it.length?cnt(x):Z('رکا ہوا','रुका हुआ','Ruka hua')}</b>
+        ${it.map(y=>`<br><small>${E(y.t)}${y.T?' · '+Z('کل','कुल','Kul')+' '+y.T:''}</small>${mBar(y)}`).join('')}<br><small>${Z('حاضری','हाज़िरी','Hazri')}: ${t?p+'/'+t:'—'}</small>
         ${it.length?'':`<div style="display:flex;gap:6px">${WHY().map(y=>`<button type="button" class="btn ${w===y[0]?'':'alt'}" data-w="${y[0]}" data-i="${id}" style="flex:1">${y[1]}</button>`).join('')}</div>`}
-        <div style="display:flex;gap:6px"><button type="button" class="btn alt" data-n="${id}" style="flex:1">🗂️ ${Z('سبق لکھیں','सबक़ लिखें','Sabaq likhein')}</button><button type="button" class="btn alt" data-f="${id}" style="flex:none;width:auto">📄 PDF</button><button type="button" class="btn" data-g="${id}" style="flex:1">🟢 ${Z('سرپرست کو رپورٹ','सरपरस्त को रिपोर्ट','Report')}</button></div></div>`}).join('');
+        <div style="display:flex;gap:6px"><button type="button" class="btn alt" data-n="${id}" style="flex:1">🗂️ ${Z('سبق لکھیں','सबक़ लिखें','Sabaq likhein')}</button><button type="button" class="btn alt" data-f="${id}" style="flex:none;width:auto">📄 PDF</button><button type="button" class="btn" data-s2="${id}" style="flex:none;width:auto" aria-label="share">📤</button><button type="button" class="btn" data-g="${id}" style="flex:1">🟢 ${Z('سرپرست کو رپورٹ','सरपरस्त को रिपोर्ट','Report')}</button></div></div>`}).join('');
     const q=c=>o.el.querySelector(c),each=(c,f)=>o.el.querySelectorAll(c).forEach(e=>e.onclick=()=>f(e.dataset));
     q('.rx').onclick=o.close;
     q('#mm').onchange=e=>{m=e.target.value||m;draw()};q('#mb').onchange=e=>{bat=e.target.value;draw()};q('#mk').onchange=e=>{bk=e.target.value;draw()};
     each('[data-w]',d=>{save(d.i,k=>{const W=k.nis.why=k.nis.why||{};if(W[m]===d.w)delete W[m];else W[m]=d.w});draw()});
     each('[data-n]',d=>openNisab(d.i));
     each('[data-f]',d=>nisPdf(d.i,m));
+    /* 📤 किसी को भी भेजें: WhatsApp में ख़ुद चुनें */
+    each('[data-s2]',d=>{const x=rs.find(x=>String(x.k.id)===d.s2);if(x)window.open('https://wa.me/?text='+encodeURIComponent(msg(x)),'_blank')});
     each('[data-g]',d=>{const x=rs.find(x=>String(x.k.id)===d.i);if(!x.k.ph)return toast('⚠️ '+Z('موبائل نمبر نہیں','मोबाइल नंबर नहीं है','Mobile number nahi'));window.open(waLink(x.k.ph,msg(x)),'_blank')});
   };
   draw();
