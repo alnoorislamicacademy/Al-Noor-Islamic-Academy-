@@ -894,10 +894,11 @@ const save=(sid,fn)=>{
 const saveSet=fn=>{const db=DataSrc.get();db.set.nis=lists(db);fn(db);db.students.forEach(s=>{if(s.nis)s.nis.L=db.set.nis});S.set(DK,db);if(window.cloudSave)cloudSave(true);if(window.fresh)fresh('f-mgmt')};
 const col=g=>g===null?'#888':g>20?'#b91c1c':g>8?'#b45309':'#15803d';
 
+const SURAH='الفاتحہ البقرہ آل‌عمران النساء المائدہ الانعام الاعراف الانفال التوبہ یونس ہود یوسف الرعد ابراہیم الحجر النحل الاسراء الکہف مریم طٰہٰ الانبیاء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنکبوت الروم لقمان السجدہ الاحزاب سبا فاطر یٰسین الصافات ص الزمر المؤمن حٰم‌السجدہ الشوریٰ الزخرف الدخان الجاثیہ الاحقاف محمد الفتح الحجرات ق الذاریات الطور النجم القمر الرحمٰن الواقعہ الحدید المجادلہ الحشر الممتحنہ الصف الجمعہ المنافقون التغابن الطلاق التحریم الملک القلم الحاقہ المعارج نوح الجن المزمل المدثر القیامہ الدھر المرسلات النبا النازعات عبس التکویر الانفطار المطففین الانشقاق البروج الطارق الاعلیٰ الغاشیہ الفجر البلد الشمس اللیل الضحیٰ الانشراح التین العلق القدر البینہ الزلزال العادیات القارعہ التکاثر العصر الھمزہ الفیل قریش الماعون الکوثر الکافرون النصر اللھب الاخلاص الفلق الناس'.split(' ').map(n=>n.replace('\u200c',' '));
 window.openNisab=function(sid0){
   if(!sess||sess.role!=='teacher')return;
   const o=mkOv('nis',null,()=>draw());if(!o)return;
-  let sid=(typeof sid0==='string'||typeof sid0==='number')&&sid0!==''?String(sid0):null,open='',tr='n',j=1,bat='',from='',to='',nq='';
+  let sid=(typeof sid0==='string'||typeof sid0==='number')&&sid0!==''?String(sid0):null,open='',tr='n',j=1,xt='',po=0,undo=null,bat='',from='',to='',nq='';
   const draw=()=>{
     window.__nisSid=sid;
     const db=DataSrc.get(),L=lists(db),s=db.students.find(x=>String(x.id)===String(sid));
@@ -922,7 +923,22 @@ window.openNisab=function(sid0){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">${books(s,L).map(([k,n,p])=>`<button class="btn ${k===tr?'':'alt'}" data-t="${k}" style="margin:0">${n} ${p}%</button>`).join('')}</div>`+
       G.map(([g,a])=>`<div style="display:flex;justify-content:space-between;align-items:center"><b>${Z('جماعت','जमात','Jamaat')} ${g+1}</b>${am?'':`<button class="btn alt" data-e="${g}" style="width:auto">✏️</button>`}</div>`+a.map(row).join('')).join('');
     }
-    o.el.innerHTML=h;
+    if(s){
+      const X=(s.nis&&s.nis.x)||{},hz=X.hz||{},su=X.su||{},ra=X.ra||{},RT=RK30.reduce((a,b)=>a+b,0);
+      const tab=(k,n)=>`<button class="btn ${xt===k?'':'alt'}" data-x="${k}" style="margin:0">${n}</button>`;
+      const tabs=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${tab('hz',Z('حفظ','हिफ़्ज़','Hifz')+' '+Math.round(100*Object.values(hz).reduce((a,b)=>a+b,0)/RT)+'%')}${tab('ra',Z('رحمتِ عالم','रहमते आलम','Rahmat-e-Aalam')+' '+Object.keys(ra).length+'/35')}</div>`;
+      const allB=`<div style="display:flex;gap:6px"><button class="btn" id="xall" style="flex:1">✅ ${Z('یہ سب مکمل','यह सब मुकम्मल','Yeh sab mukammal')}</button>${undo&&undo.sid===sid?`<button class="btn alt" id="xun">↩️ ${Z('واپس','वापस','Wapas')}</button>`:''}</div>`;
+      if(!xt){const at=h.indexOf('<div style="display:flex;justify-content:space-between');h=at<0?h+tabs:h.slice(0,at)+tabs+allB+h.slice(at)}
+      else{
+        h=h.split('<div style="display:flex;justify-content:space-between')[0].replace(/class="btn " data-t=/g,'class="btn alt" data-t=')+tabs+allB;
+        const tick=(a,id,n,on)=>`<button class="btn ${on?'':'alt'}" data-k="${a}" data-i="${id}" style="margin:0">${on?'✔ ':''}${n}</button>`;
+        if(xt==='ra')h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${Array.from({length:35},(_,i)=>tick('ra',i+1,Z('سوال','सवाल','Sawal')+' '+(i+1),ra[i+1])).join('')}</div>`;
+        else h+=`<b>${Z('پارے (رکوع)','पारे (रुकू)','Paare (ruku)')}</b>`+RK30.map((N,i)=>{const n=i+1,d=hz[n]||0;
+          return`<div class="rc"><button class="btn ${d===N?'':'alt'}" data-po="${n}" style="width:100%">${Z('پارہ','पारा','Para')} ${n} · ${d}/${N}</button>${po===n?`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${Array.from({length:N},(_,r)=>`<button class="btn ${r<d?'':'alt'}" data-hr="${r+1}" data-pn="${n}" style="padding:8px 0;margin:0">${r+1}</button>`).join('')}</div><button class="btn" data-hr="${N}" data-pn="${n}" data-f="1">✅ ${Z('پورا پارہ','पूरा पारा','Poora para')}</button>`:''}</div>`}).join('')
+          +`<b>${Z('سورتیں','सूरतें','Surah')} ${Object.keys(su).length}/114</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" dir="rtl">${SURAH.map((n,i)=>tick('su',i+1,(i+1)+'. '+n,su[i+1])).join('')}</div>`;
+      }
+    }
+    const top=o.el.scrollTop;o.el.innerHTML=h;o.el.scrollTop=top;
     const q=c=>o.el.querySelector(c),each=(c,f)=>o.el.querySelectorAll(c).forEach(e=>e.onclick=()=>f(e.dataset));
     q('.rx').onclick=o.close;
     if(!s){
@@ -931,8 +947,18 @@ window.openNisab=function(sid0){
       each('[data-s]',d=>{sid=d.s;j=jam(db.students.find(x=>String(x.id)===sid),L);draw()});return;
     }
     const am=tr==='a',tk=tr==='k'?'k':'q';
+    const xs=fn=>{save(sid,k=>{const x=k.nis.x=k.nis.x||{};x.hz=x.hz||{};x.su=x.su||{};x.ra=x.ra||{};fn(x,k)});draw()};
+    each('[data-x]',d=>{xt=d.x;po=0;draw()});each('[data-po]',d=>{po=po===+d.po?0:+d.po;draw()});
+    each('[data-hr]',d=>xs(x=>{const n=+d.pn,r=+d.hr,v=!d.f&&x.hz[n]===r?r-1:r;if(v)x.hz[n]=v;else delete x.hz[n]}));
+    each('[data-k]',d=>xs(x=>{if(x[d.k][d.i])delete x[d.k][d.i];else x[d.k][d.i]=today()}));
+    const xa=q('#xall');if(xa)xa.onclick=()=>{if(!confirm(Z('اس حصے کا سب کچھ مکمل لگائیں؟','इस हिस्से का सब कुछ मुकम्मल लगाएँ?','Is hisse ka sab mukammal lagayen?')))return;
+      undo={sid,v:JSON.stringify({d:s.nis&&s.nis.d||{},x:s.nis&&s.nis.x||{}})};
+      if(xt)xs(x=>{if(xt==='ra')for(let i=1;i<=35;i++)x.ra[i]=x.ra[i]||today();else{RK30.forEach((N,i)=>x.hz[i+1]=N);for(let i=1;i<=114;i++)x.su[i]=x.su[i]||today()}});
+      else{const list=tr==='n'?L.q[0]:tr==='k'?L.k.flat():[...L.q[1],...L.q[2]].filter(i=>(i.i==='q2-0')===(tr==='a'));
+        save(sid,k=>list.forEach(i=>{if(stOf(k,i.i)!==3)k.nis.d[i.i]=[3,today(),0,(k.nis.d[i.i]||[])[3]||'']}));draw()}};
+    const xu=q('#xun');if(xu)xu.onclick=()=>{const b=JSON.parse(undo.v);undo=null;save(sid,k=>{k.nis.d=b.d;k.nis.x=b.x});draw()};
     q('#bk').onclick=()=>{sid=null;draw()};q('#pl').onclick=()=>openPlan(s.id);
-    each('[data-t]',d=>{if(d.t!=='m'){tr=d.t;draw();return}
+    each('[data-t]',d=>{if(d.t!=='m'){xt='';tr=d.t;draw();return}
     window.__mahSid=s.id;openMahfuzat();
       const m=[...document.querySelectorAll('.rcv')].pop(),iv=setInterval(()=>{if(!m.isConnected){clearInterval(iv);if(o.el.isConnected)draw()}},400)});
     each('[data-j]',d=>{save(sid,k=>k.nis.j=+d.j);draw()});
@@ -1230,6 +1256,7 @@ window.openRec=function(t){
   if(t!=='p'||!sess||sess.role!=='teacher')return;
   const el=[...document.querySelectorAll('.rcv')].pop();
   if(el&&window.__finder)try{window.__finder(el)}catch(e){}
+  if(el){const b=document.createElement('button');b.type='button';b.className='btn';b.style.width='100%';b.textContent='📚 '+['حفظ / نصاب ٹک کریں','हिफ़्ज़ / निसाब टिक करें','Hifz / Nisab tick karein','Hifz / Syllabus ticks'][['ur','hi','ro','en'].indexOf(LG)];b.onclick=()=>openNisab();const x=el.querySelector('.rx');x?x.parentElement.after(b):el.prepend(b)}
 };
 }
 })();
