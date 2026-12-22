@@ -910,35 +910,82 @@ window.__spWhy=()=>[['w',Z('کمزور','कमज़ोर','Kamzor')],['s',Z('
 window.__spInfo=(k,db)=>{const L=lists(db),m=today().slice(0,7),j=jam(k,L),n=k.nis||{},x=n.x||{};
   const has=[n.d,x.hz,x.su,x.ra].some(o=>o&&Object.keys(o).length),g=gap(k,db,today()).g,[p,t]=mAtt(k,db,m),w=__spWhy().find(y=>y[0]===(n.why||{})[m]);
   return{g:has?g:null,has,j,pct:yp(k,L,j),c:col(has?g:null),att:t?p+'/'+t:'—',stuck:has&&!mProg(k,n.L||L,m,'').length,why:w?w[1]:''}};
-/* बच्चे का पेज: महीने की तरक़्क़ी ऊपर, कम काम वाले बटन ⋮ के अंदर */
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
-.rcv .sp-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rcv .sp-top b{flex:1;font-size:19px}.rcv .sp-top .btn{width:auto!important;margin:0!important;padding:6px 14px!important}
-.rcv .sp-m{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rcv .sp-m>div{border:1px solid #c9a14a66;border-radius:14px;padding:8px 10px;background:#c9a14a14;font-size:13px}.rcv .sp-m strong{display:block;font-size:22px}
-.rcv .sp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.rcv .sp-g .btn{width:auto!important;margin:0!important;padding:7px 3px!important;font-size:12.5px!important;line-height:1.3;border-radius:12px}
+.rcv .sp-g{display:grid;grid-template-columns:1fr;gap:8px}.rcv .sp-g .btn{width:100%!important;margin:0!important}
 .rcv .sp-bg{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:flex-end}.rcv .sp-bg.on{display:flex}
-.rcv .sp-sh{background:#faf6ea;color:#17502e;width:100%;max-height:80%;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 24px}.rcv .sp-sh small{display:block;margin:8px 0 2px}`}));
+.rcv .sp-sh{background:#faf6ea;color:#17502e;width:100%;max-height:80%;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 24px}`}));
+/* डेमो जैसा स्टडी प्लान: लिस्ट */
+const SPF={bk:'',mo:'',sort:'behind',stuck:false,from:'',to:'',open:false,ex:''};
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
+.rcv .btn.sp-b,.rcv .sp-row .btn{width:auto!important;margin:0!important;padding:8px 10px!important}.rcv .sp-row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.rcv .sp-f{flex:1;min-width:0}
+.rcv .sp-sec{border:1px solid #c9a24a;border-radius:12px;padding:10px;margin:10px 0}.rcv .sp-sec h3{font-size:14px;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid #8884}
+.rcv .sp-bar{display:flex;height:7px;border-radius:4px;background:#8883;overflow:hidden;margin:6px 0}.rcv .sp-bar i{display:block;background:#15803d}`}));
+const spBar=p=>`<div class="sp-bar"><i style="width:${p}%"></i></div>`;
+window.__spList=function(host,openKid){
+  const db=DataSrc.get(),L=lists(db),now=today().slice(0,7),m=SPF.mo||now,td=today(),ql=SF.q.trim().toLowerCase();
+  const bl=[...books({id:0},L).map(b=>[b[0],b[1]]),['h',Z('حفظ','हिफ़्ज़','Hifz')]];
+  const bp=(k,key)=>key==='h'?hifz((k.nis&&k.nis.x)||{}).pct:books(k,L).find(b=>b[0]===key)[2];
+  const pk=SPF.bk==='a'?'q':SPF.bk;
+  let ks=db.students.filter(k=>k.active&&(!SF.bat||String(k.bid)===SF.bat||String(k.b2)===SF.bat)&&(!ql||String(k.name).toLowerCase().includes(ql))&&(!SPF.from||(k.start||'')>=SPF.from)&&(!SPF.to||(k.start&&k.start<=SPF.to))&&(!k.start||k.start.slice(0,7)<=m))
+    .map(k=>({k,I:__spInfo(k,db),n:mProg(k,(k.nis&&k.nis.L)||L,m,pk).reduce((a,x)=>a+x.n,0)}));
+  const stuck=ks.filter(x=>!x.n).length;if(SPF.stuck)ks=ks.filter(x=>!x.n);
+  const g=x=>x.I.g===null?-1e9:x.I.g,nm=(a,b)=>String(a.k.name).localeCompare(String(b.k.name));
+  ks.sort((a,b)=>(SPF.sort==='name'?0:SPF.sort==='month'?a.n-b.n:SPF.bk?bp(a.k,SPF.bk)-bp(b.k,SPF.bk):g(b)-g(a))||nm(a,b));
+  const opt=(v,t,c)=>`<option value="${E(v)}" ${String(v)===c?'selected':''}>${E(t)}</option>`;
+  const card=({k,I,n})=>{
+    const c=n?'#15803d':'#b91c1c',x=SPF.ex===String(k.id),w=((k.nis||{}).why||{})[now];
+    const od=((k.plan&&k.plan.r)||[]).filter(p=>p.t==='x'&&!p.ok),late=od.some(p=>p.e&&p.e<td);
+    const bn=(db.batches.find(b=>String(b.id)===String(k.bid))||{}).name||'';
+    const st=!I.has?Z('اندراج باقی','एंट्री बाक़ी','Entry baaqi'):I.g===null?Z('داخلہ تاریخ نہیں','दाख़िला तारीख़ नहीं','Date nahi'):I.g>0?I.g+'% '+Z('پیچھے','पीछे','peeche'):Z('وقت پر','वक़्त पर','Waqt par');
+    return`<div class="rc" data-nk="${E(k.id)}" style="cursor:pointer;border-inline-start:6px solid ${c}!important">
+    <div class="sp-row"><b class="sp-f" style="font-size:18px">${E(k.name)}</b><span style="color:${I.c};font-weight:700">${st}</span><button type="button" class="btn alt" data-ex="${E(k.id)}">${x?'▴':'▾'}</button></div>
+    <small>${E(bn)}, ${Z('جماعت','जमात','Jamaat')} ${I.j}, ${Z('حاضری','हाज़िरी','Hazri')} ${I.att}</small>${spBar(SPF.bk?bp(k,SPF.bk):I.pct)}
+    <div class="sp-row"><small class="sp-f" style="color:${c}">${n?n+' '+Z('آگے','आगे','aage'):Z('رکا ہوا','रुका हुआ','Ruka hua')+(I.why?' ('+I.why+')':'')}</small><button type="button" class="btn alt" data-pk="${E(k.id)}">🎯 ${od.length||''}${late?' ⏰':''}</button></div>
+    <small>${(SPF.bk?bl.filter(b=>b[0]===SPF.bk):bl.filter(b=>bp(k,b[0]))).map(b=>b[1]+' '+bp(k,b[0])+'%').join(', ')}</small>
+    ${x?`<div class="sx"><div class="sp-row">${__spWhy().map(y=>`<button type="button" class="btn sp-f ${w===y[0]?'':'alt'}" data-w="${y[0]}" data-i="${E(k.id)}">${y[1]}</button>`).join('')}</div>${send(k.id)}</div>`:''}</div>`};
+  host.innerHTML=`<div class="sp-row" style="flex-wrap:nowrap"><input class="rf sp-f" data-q placeholder="🔍 ${Z('نام','नाम','Naam')}" value="${E(SF.q)}" style="margin:0"><select class="rf" data-f="bat" style="width:100px;margin:0">${opt('',Z('سب بیچ','सब बैच','Sab batch'),SF.bat)}${db.batches.map(b=>opt(b.id,b.name,SF.bat)).join('')}</select><button type="button" class="btn sp-b ${SPF.open?'':'alt'}" data-op>🔽</button><button type="button" class="btn sp-b ${SPF.stuck?'':'alt'}" data-st>⏸ ${stuck}</button></div>
+  ${SPF.open?`<div class="rc"><div class="sp-row"><select class="rf sp-f" data-f="bk">${opt('',Z('سب کتابیں','📚 सब किताबें','Sab kitabein'),SPF.bk)}${bl.map(b=>opt(b[0],b[1],SPF.bk)).join('')}</select><input type="month" class="rf sp-f" data-f="mo" value="${m}" max="${now}"></div>
+  <select class="rf" data-f="sort" style="width:100%">${opt('behind',Z('سب سے پیچھے','क्रम: सबसे पीछे','Sabse peeche'),SPF.sort)}${opt('month',Z('مہینے میں کم ترقی','क्रम: महीने में कम तरक़्क़ी','Kam taraqqi'),SPF.sort)}${opt('name',Z('نام','क्रम: नाम','Naam'),SPF.sort)}</select>
+  <div class="sp-row">${Z('داخلہ','दाख़िला','Dakhila')}<input type="date" class="rf sp-f" data-f="from" value="${SPF.from}"><input type="date" class="rf sp-f" data-f="to" value="${SPF.to}"></div>
+  <div class="sp-row">${Z('نصاب سال','निसाब साल','Nisab saal')}<input type="number" min="1" max="10" class="rf" data-f="yr" value="${yrs(db)}" style="width:70px"><button type="button" class="btn alt sp-f" data-mm>📈 ${Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi')}</button></div></div>`:''}
+  <div data-list>${ks.map(card).join('')||`<div class="rc">${Z('کوئی بچہ نہیں ملا','कोई बच्चा नहीं मिला। फ़िल्टर बदलें।','Koi bachcha nahi mila')}</div>`}</div>`;
+  const re=()=>__spList(host,openKid),on=(c,f)=>host.querySelectorAll(c).forEach(e=>e.onclick=ev=>{ev.stopPropagation();f(e.dataset)});
+  host.querySelector('[data-q]').oninput=e=>{SF.q=e.target.value;const t=document.createElement('div');__spList(t,openKid);host.querySelector('[data-list]').replaceWith(t.querySelector('[data-list]'));host.querySelector('[data-st]').textContent=t.querySelector('[data-st]').textContent};
+  host.querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{const f=e.dataset.f,v=e.value;if(f==='bat')SF.bat=v;else if(f==='yr')saveSet(d=>d.set.nisY=+v||3);else SPF[f]=v;re()});
+  on('[data-op]',()=>{SPF.open=!SPF.open;re()});on('[data-st]',()=>{SPF.stuck=!SPF.stuck;re()});
+  on('[data-ex]',d=>{SPF.ex=SPF.ex===d.ex?'':d.ex;re()});on('[data-pk]',d=>openPlan(d.pk));on('[data-mm]',()=>openMonthly());
+  on('[data-w]',d=>{save(d.i,k=>{const W=k.nis.why=k.nis.why||{};if(W[now]===d.w)delete W[now];else W[now]=d.w});re()});
+  host.querySelectorAll('[data-nk]').forEach(c=>c.onclick=e=>{if(!e.target.closest('button,.sx'))openKid(c.dataset.nk)});
+};
+/* डेमो जैसा बच्चे का पन्ना */
 window.__spTidy=(el,s,db)=>{
-  const bk=el.querySelector('#bk');if(!bk)return;
-  const q=c=>el.querySelector(c),up=(c,sel)=>{const e=q(c);return e&&(sel?e.closest(sel):e.parentElement)};
+  const q=c=>el.querySelector(c),bk=q('#bk');if(!bk)return;
   const L=(s.nis&&s.nis.L)||lists(db),M=today().slice(0,7);
-  const box=(t,m)=>{const it=mProg(s,L,m,''),[p,a]=mAtt(s,db,m);return`<div>${t}<strong>${it.length}</strong>${Z('میں ترقی','में तरक़्क़ी','mein taraqqi')}${it.slice(0,3).map(x=>'<br>• '+E(x.t)).join('')}${it.length>3?'<br>+'+(it.length-3):''}<br>${Z('حاضری','हाज़िरी','Hazri')}: ${a?p+'/'+a:'—'}</div>`};
-  const top=document.createElement('div');top.className='sp-top';
-  const name=bk.nextElementSibling,pl=q('#pl'),send=up('[onclick^="nisPdf"]'),why=up('[data-wy]','.rc'),jm=up('[data-j]'),books=up('[data-t]'),extra=up('[data-x]'),all=up('#xall');
-  const jamLabel=jm&&jm.previousElementSibling,legend=jamLabel&&jamLabel.previousElementSibling;
-  bk.textContent='←';bk.before(top);
-  const dots=Object.assign(document.createElement('button'),{type:'button',className:'btn alt',textContent:'⋮'});dots.setAttribute('aria-label','menu');
-  top.append(bk,name,dots);
-  const mon=document.createElement('div');mon.className='sp-m';mon.innerHTML=box(Z('اس مہینے','इस महीने','Is mahine'),M)+box(Z('پچھلے مہینے','पिछले महीने','Pichhle mahine'),prevM(M));
-  top.after(mon);
-  const bg=document.createElement('div');bg.className='sp-bg';const sh=document.createElement('div');sh.className='sp-sh';bg.append(sh);
-  if(send)sh.append(send);
-  if(pl){pl.textContent='✏️ '+Z('ہدف / میرا پلان','टारगेट / मेरा प्लान','Target / Mera plan');sh.append(pl)}
-  if(why){why.prepend(Object.assign(document.createElement('small'),{textContent:Z('پیچھے ہونے کی وجہ','पीछे होने की वजह','Peeche hone ki wajah')}));sh.append(why)}
-  if(jm){if(jamLabel&&jamLabel.tagName==='SMALL')sh.append(jamLabel);sh.append(jm)}
-  if(all){sh.append(all);const u=all.querySelector('#xun');if(u)mon.after(u)}
-  el.append(bg);
-  dots.onclick=()=>bg.classList.add('on');bg.onclick=e=>{if(e.target===bg)bg.classList.remove('on')};
-  if(books){books.className='sp-g';books.removeAttribute('style');if(extra){books.append(...extra.children);extra.remove()}if(legend&&legend.tagName==='SMALL')books.after(legend)}
+  const mk=(cls,html)=>Object.assign(document.createElement('div'),{className:cls,innerHTML:html||''});
+  const btn=(t,c)=>Object.assign(document.createElement('button'),{type:'button',className:'btn sp-b '+(c||''),textContent:t});
+  const name=bk.nextElementSibling,pl=q('#pl'),send_=q('[onclick^="nisPdf"]').parentElement,why=q('[data-wy]').closest('.rc');
+  const jm=q('[data-j]').parentElement,books_=q('[data-t]').parentElement,extra=q('[data-x]').parentElement,jl=jm.previousElementSibling,legend=jl.previousElementSibling;
+  const rest=[];for(let n=books_.nextElementSibling;n;n=n.nextElementSibling)if(n!==extra)rest.push(n);
+  const act=books_.querySelector('[data-t]:not(.alt)')||extra.querySelector('[data-x]:not(.alt)'),label=act?act.textContent.trim():'';
+  const key=act?(act.dataset.t||act.dataset.x):'n',hit=label.match(/(\d+)\/35/),p=hit?Math.round(hit[1]/35*100):+((label.match(/(\d+)%/)||[])[1]||0);
+  const top=mk('sp-row');name.className='sp-f';name.style.fontSize='19px';bk.textContent='← '+Z('سب بچے','सब बच्चे','Sab bachche');bk.classList.add('sp-b');
+  bk.before(top);if(pl){pl.textContent='🎯 '+Z('ہدف','टारगेट','Target');pl.classList.add('sp-b')}top.append(bk,name,...(pl?[pl]:[]));
+  const sum=m=>mProg(s,L,m,'').reduce((a,x)=>a+x.n,0),I=__spInfo(s,db);
+  const stat=mk('sp-row',[[M,Z('اس مہینے','इस महीने','Is mahine')],[prevM(M),Z('پچھلے مہینے','पिछले महीने','Pichhle mahine')]].map(([m,t])=>{const[a,b]=mAtt(s,db,m);return`<div class="rc sp-f">${t}<br><b style="font-size:22px">${sum(m)}</b> ${Z('آگے','आगे','aage')}<br><small>${Z('حاضری','हाज़िरी','Hazri')} ${b?a+'/'+b:'—'}</small></div>`}).join(''));
+  top.after(stat);
+  const sheet=(...nodes)=>{const bg=mk('sp-bg'),sh=mk('sp-sh');sh.append(...nodes);bg.append(sh);el.append(bg);bg.onclick=e=>{if(e.target===bg)bg.classList.remove('on')};return()=>bg.classList.add('on')};
+  const pick=mk('sp-row'),jb=btn(Z('جماعت','जमात','Jamaat')+' '+I.j+' ▾','alt'),bb=btn('📚 '+label+' ▾');bb.classList.add('sp-f');pick.append(jb,bb);stat.after(pick);
+  books_.append(...extra.children);extra.remove();books_.removeAttribute('style');books_.className='sp-g';
+  jb.onclick=sheet(jm);bb.onclick=sheet(books_);jl.remove();
+  const card=mk('rc',`<b>${E(label)}</b>${spBar(p)}`);card.append(legend,...rest);pick.after(card);
+  const sec=(t,...nodes)=>{const d=mk('sp-sec',`<h3>${t}</h3>`);d.append(...nodes);el.append(d);return d};
+  why.querySelector('small').remove();sec(Z('پیچھے ہونے کی وجہ','पीछे होने की वजह','Peeche hone ki wajah'),why);
+  const tg=((s.nis||{}).tg||{})[key]||'';
+  const need=v=>{if(p>=100)return'✅';if(!v)return'';const[y,m]=v.split('-'),[cy,cm]=M.split('-'),left=Math.max(1,(y-cy)*12+(m-cm));return Z('ہر مہینے','हर महीने','Har mahine')+' '+((100-p)/left).toFixed(1)+'% '+Z('چاہیے','चाहिए','chahiye')};
+  const goal=sec(Z('اس کتاب کا ہدف','इस किताब का टारगेट','Is kitab ka target'),mk('',`${Z('باقی','बाक़ी','Baaqi')} ${100-p}%<div class="sp-row">${Z('کب تک','कब तक पूरी करनी है','Kab tak')}<input type="month" class="rf sp-f" min="${M}" value="${tg}"></div><div data-need>${need(tg)}</div>`));
+  goal.querySelector('input').onchange=e=>{const v=e.target.value;save(s.id,k=>{(k.nis.tg=k.nis.tg||{})[key]=v});goal.querySelector('[data-need]').textContent=need(v)};
+  sec('📈 '+Z('ماہانہ ترقی','महीनेवार तरक़्क़ी','Mahana taraqqi'),mk('',[M,prevM(M),prevM(prevM(M))].map(m=>mBlock(s,db,m)).join('')));
+  sec(Z('والدین کو بھیجیں','वालिदैन को भेजें','Walidain ko bhejein'),send_);
 };
 window.openNisab=function(sid0){
   if(!sess||sess.role!=='teacher')return;
@@ -949,16 +996,8 @@ window.openNisab=function(sid0){
     const db=DataSrc.get(),L=lists(db),s=db.students.find(x=>String(x.id)===String(sid));
     let h=hdr('🗂️ '+Z('نصاب کی ترقی','निसाब की तरक़्क़ी','Nisab progress'));
     if(!s){
-      const rs=db.students.filter(k=>k.active&&(!SF.q||String(k.name).toLowerCase().includes(SF.q.toLowerCase()))&&(!SF.bat||String(k.bid)===SF.bat||String(k.b2)===SF.bat)&&(!from||(k.start||'')>=from)&&(!to||(k.start&&k.start<=to)))
-        .map(k=>({k,x:gap(k,db,today())})).sort((a,b)=>(b.x.g??-999)-(a.x.g??-999)||a.x.done-b.x.done);
-      const bl=[['hz',Z('حفظ','हिफ़्ज़','Hifz'),k=>hifz((k.nis&&k.nis.x)||{}).pct],...books({id:0},L).map((b,i)=>[b[0],b[1],k=>books(k,L)[i][2]]),...[...L.q,...L.k].flat().map(x=>['i:'+x.i,tn(x.n),k=>pct(k,[x])])],sel=bl.find(b=>b[0]===bk);
-      if(sel)rs.sort((a,b)=>sel[2](a.k)-sel[2](b.k)||String(a.k.name).localeCompare(String(b.k.name)));
-      h+=`<div style="display:flex;gap:6px"><input id="nq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" value="${E(SF.q)}" style="flex:1.3;min-width:0"><select class="rf" id="nb" style="flex:1;min-width:0"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db.batches.map(b=>`<option value="${E(b.id)}" ${String(b.id)===SF.bat?'selected':''}>${E(b.name)}</option>`).join('')}</select></div>
-      <details id="nm" ${more?'open':''}><summary>⚙️ ${Z('مزید فلٹر','और फ़िल्टर','Aur filter')}</summary><select class="rf" id="nk"><option value="">📚 ${Z('سب کتابیں ملا کر','सब किताबें मिलाकर','Sab kitabein milakar')}</option>${bl.map(b=>`<option value="${E(b[0])}" ${b[0]===bk?'selected':''}>${E(b[1])}</option>`).join('')}</select>
-      <div style="display:flex;gap:6px;align-items:center">${Z('داخلہ','दाख़िला','Dakhila')}<input type="date" class="rf" id="nf" value="${from}"><input type="date" class="rf" id="nt" value="${to}"></div>
-      <label>${Z('نصاب کتنے سال','निसाब कितने साल','Nisab saal')} <input type="number" class="rf" id="ny" min="1" max="10" value="${yrs(db)}" style="width:70px"></label></details>`+
-      rs.map(({k,x})=>{const bs=sel?`${E(sel[1])}: <b>${sel[2](k)}%</b>`:books(k,L).filter(b=>b[2]).map(b=>b[1]+' '+b[2]+'%').join(' · ');
-        return`<div class="rc" data-s="${E(k.id)}" style="border-inline-start:4px solid ${col(x.g)}!important;cursor:pointer"><div style="display:flex;gap:6px;justify-content:space-between"><span><b>${E(k.name)}</b> <small>${Z('جماعت','जमात','Jamaat')} ${jam(k,L)}</small></span><small style="color:${col(x.g)}">${x.g===null?Z('داخلہ تاریخ نہیں','दाख़िला तारीख़ नहीं','Date nahi'):x.g>0?x.g+'% '+Z('پیچھے','पीछे','peeche'):Z('وقت پر','वक़्त पर','Waqt par')}</small></div>${bs?`<small>${bs}</small>`:''}</div>`}).join('');
+      o.el.innerHTML=h+'<div id="spl"></div>';o.el.querySelector('.rx').onclick=o.close;
+      __spList(o.el.querySelector('#spl'),id=>{sid=id;j=jam(db.students.find(x=>String(x.id)===id),L);draw()});return;
     }else{
       const S3=ST(),am=tr==='a',Q=L.q,G=tr==='n'?[[0,Q[0]]]:am?[[1,Q.flat().filter(x=>x.i==='q2-0')]]:tr==='q'?[[1,Q[1].filter(x=>x.i!=='q2-0')],[2,Q[2]]]:L.k.map((a,n)=>[n,a]);
       const row=x=>{const v=(s.nis&&s.nis.d||{})[x.i]||[0],N=rukus(x.i),dn=v[0]===3?N:v[2]||0,M=today().slice(0,7),b0=Math.min(mBase(s,x.i,N,N?dn:(v[0]===3?1:0),M),N?dn:1);
@@ -1187,30 +1226,10 @@ window.__finder=function(el){
   const box=document.createElement('div');box.className='fp';
   h.after(box);box.after(det);
   el.classList.add('cmp');
-  const db0=DataSrc.get();
-  box.innerHTML=`<div style="display:flex;gap:6px"><button type="button" class="btn alt" id="fn" style="flex:1">🗂️ ${Z('نصاب / حفظ','निसाब / हिफ़्ज़','Nisab / Hifz')}</button><button type="button" class="btn" id="fm" style="flex:1">📈 ${Z('ماہانہ ترقی','महाना तरक़्क़ी','Mahana taraqqi')}</button></div>
-  <div style="display:flex;gap:6px"><input id="fq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" value="${E(SF.q)}" style="flex:1.4;min-width:0"><select id="fb" class="rf" style="flex:1;min-width:0"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db0.batches.map(b=>`<option value="${E(b.id)}" ${String(b.id)===SF.bat?'selected':''}>${E(b.name)}</option>`).join('')}</select></div><div id="fl"></div>`;
-  const draw=()=>{
-    const db=DataSrc.get(),td=today(),ql=SF.q.trim().toLowerCase();
-    const bn=id=>(db.batches.find(b=>String(b.id)===String(id))||{}).name||'';
-    const rank=I=>!I.has||I.g===null?-1e9:I.g;
-    const ks=db.students.filter(k=>k.active&&(!SF.bat||String(k.bid)===SF.bat||String(k.b2)===SF.bat)&&(!ql||String(k.name).toLowerCase().includes(ql)))
-      .map(k=>({k,I:__spInfo(k,db),od:((k.plan&&k.plan.r)||[]).filter(x=>x.t==='x'&&!x.ok&&x.e&&x.e<td).length}))
-      .sort((a,b)=>rank(b.I)-rank(a.I)||String(a.k.name).localeCompare(String(b.k.name)));
-    box.querySelector('#fl').innerHTML=ks.map(({k,I,od})=>`<div class="rc" data-nk="${E(k.id)}" style="cursor:pointer;border-inline-start:5px solid ${I.c}!important">
-      <div style="display:flex;justify-content:space-between;gap:6px"><b style="font-size:18px">${E(k.name)}</b><b style="color:${I.c};font-size:14px">${!I.has?Z('اندراج باقی','एंट्री बाक़ी','Entry baaqi'):I.g===null?Z('داخلہ تاریخ نہیں','दाख़िला तारीख़ नहीं','Date nahi'):I.g>0?I.g+'% '+Z('پیچھے','पीछे','peeche'):Z('وقت پر','वक़्त पर','Waqt par')}</b></div>
-      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="flex:1;height:7px;border-radius:5px;background:#8883;overflow:hidden"><span style="display:block;height:100%;width:${I.pct}%;background:${I.c}"></span></span><b>${I.pct}%</b></div>
-      <div style="display:flex;align-items:center;gap:6px"><small style="flex:1">${E(bn(k.bid))} · ${Z('جماعت','जमात','Jamaat')} ${I.j} · ${Z('حاضری','हाज़िरी','Hazri')} ${I.att}${I.stuck?` · <span style="color:#b91c1c">⏸ ${Z('رکا ہوا','रुका हुआ','Ruka hua')}${I.why?' ('+I.why+')':''}</span>`:''}${od?` · <span style="color:#b91c1c">⏰ ${od} ${Z('باقی','बाक़ी','baaqi')}</span>`:''}</small><button type="button" class="btn alt" data-pk="${E(k.id)}" aria-label="target" style="flex:none;width:auto;margin:0;padding:4px 10px">🎯</button></div></div>`).join('')||'<div class="rc" style="text-align:center">—</div>';
-    box.querySelectorAll('[data-pk]').forEach(b=>b.onclick=e=>{e.stopPropagation();openPlan(b.dataset.pk)});
-    box.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>openNisab(b.dataset.nk));
-  };
-  box.querySelector('#fn').onclick=()=>openNisab();
-  box.querySelector('#fm').onclick=()=>openMonthly();
-  box.querySelector('#fb').onchange=e=>{SF.bat=e.target.value;draw()};
-  box.querySelector('#fq').oninput=e=>{SF.q=e.target.value;draw()};
+  const draw=()=>__spList(box,id=>openNisab(id));
   /* एंट्री के बाद वापस आने पर लिस्ट ताज़ा हो */
   const mo=new MutationObserver(r=>{if(!box.isConnected)return mo.disconnect();if(r.some(x=>x.removedNodes.length))draw()});mo.observe(document.body,{childList:true});
-  window.__sfSync=()=>{if(!box.isConnected)return;box.querySelector('#fq').value=SF.q;box.querySelector('#fb').value=SF.bat;draw()};
+  window.__sfSync=()=>{if(box.isConnected)draw()};
   draw();
 };
 /* ---------- रिपोर्ट / PDF / WhatsApp / वालिदैन (चरण 3) ---------- */
