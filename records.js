@@ -895,10 +895,14 @@ const saveSet=fn=>{const db=DataSrc.get();db.set.nis=lists(db);fn(db);db.student
 const col=g=>g===null?'#888':g>20?'#b91c1c':g>8?'#b45309':'#15803d';
 
 const SURAH='الفاتحہ البقرہ آل‌عمران النساء المائدہ الانعام الاعراف الانفال التوبہ یونس ہود یوسف الرعد ابراہیم الحجر النحل الاسراء الکہف مریم طٰہٰ الانبیاء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنکبوت الروم لقمان السجدہ الاحزاب سبا فاطر یٰسین الصافات ص الزمر المؤمن حٰم‌السجدہ الشوریٰ الزخرف الدخان الجاثیہ الاحقاف محمد الفتح الحجرات ق الذاریات الطور النجم القمر الرحمٰن الواقعہ الحدید المجادلہ الحشر الممتحنہ الصف الجمعہ المنافقون التغابن الطلاق التحریم الملک القلم الحاقہ المعارج نوح الجن المزمل المدثر القیامہ الدھر المرسلات النبا النازعات عبس التکویر الانفطار المطففین الانشقاق البروج الطارق الاعلیٰ الغاشیہ الفجر البلد الشمس اللیل الضحیٰ الانشراح التین العلق القدر البینہ الزلزال العادیات القارعہ التکاثر العصر الھمزہ الفیل قریش الماعون الکوثر الکافرون النصر اللھب الاخلاص الفلق الناس'.split(' ').map(n=>n.replace('\u200c',' '));
+/* हर सूरत के रुकू (कुल 558) — पारा और सूरत के टिक एक ही रुकू-गिनती में जुड़ते हैं */
+const SR=('1 40 20 24 16 20 24 10 16 11 10 12 6 7 6 16 12 12 6 8 7 10 6 9 6 11 7 9 7 6 4 3 9 6 5 5 5 5 8 9 6 5 7 3 4 4 4 4 2 3 3 2 3 3 3 3 4 3 3 2 '+'2 '.repeat(19)+'1 '.repeat(35)).trim().split(' ').map(Number);
+const at=(a,i)=>a.slice(0,i).reduce((x,y)=>x+y,0);
+const hifz=x=>{const pa=new Set(),su=new Set();Object.entries(x.hz||{}).forEach(([n,d])=>{const b=at(RK30,n-1);for(let i=0;i<d;i++)pa.add(b+i)});Object.keys(x.su||{}).forEach(n=>{const b=at(SR,n-1);for(let i=0;i<SR[n-1];i++)su.add(b+i)});const all=new Set([...pa,...su]);return{pa,su,all,pct:Math.round(100*all.size/558)}};
 window.openNisab=function(sid0){
   if(!sess||sess.role!=='teacher')return;
   const o=mkOv('nis',null,()=>draw());if(!o)return;
-  let sid=(typeof sid0==='string'||typeof sid0==='number')&&sid0!==''?String(sid0):null,open='',tr='n',j=1,xt='',po=0,undo=null,bat='',from='',to='',nq='';
+  let sid=(typeof sid0==='string'||typeof sid0==='number')&&sid0!==''?String(sid0):null,open='',tr='n',j=1,xt='',po=0,undo=null,bat='',from='',to='',nq='',bk='';
   const draw=()=>{
     window.__nisSid=sid;
     const db=DataSrc.get(),L=lists(db),s=db.students.find(x=>String(x.id)===String(sid));
@@ -906,11 +910,13 @@ window.openNisab=function(sid0){
     if(!s){
       const rs=db.students.filter(k=>k.active&&(!nq||String(k.name).toLowerCase().includes(nq.toLowerCase()))&&(!bat||String(k.bid)===bat||String(k.b2)===bat)&&(!from||(k.start||'')>=from)&&(!to||(k.start&&k.start<=to)))
         .map(k=>({k,x:gap(k,db,today())})).sort((a,b)=>(b.x.g??-999)-(a.x.g??-999)||a.x.done-b.x.done);
-      h+=`<select class="rf" id="nb"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db.batches.map(b=>`<option value="${E(b.id)}" ${String(b.id)===bat?'selected':''}>${E(b.name)}</option>`).join('')}</select><input id="nq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" value="${E(nq)}">
+      const bl=[['hz',Z('حفظ','हिफ़्ज़','Hifz'),k=>hifz((k.nis&&k.nis.x)||{}).pct],...books({id:0},L).map((b,i)=>[b[0],b[1],k=>books(k,L)[i][2]]),...[...L.q,...L.k].flat().map(x=>['i:'+x.i,tn(x.n),k=>pct(k,[x])])],sel=bl.find(b=>b[0]===bk);
+      if(sel)rs.sort((a,b)=>sel[2](a.k)-sel[2](b.k)||String(a.k.name).localeCompare(String(b.k.name)));
+      h+=`<select class="rf" id="nk"><option value="">📚 ${Z('سب کتابیں ملا کر','सब किताबें मिलाकर','Sab kitabein milakar')}</option>${bl.map(b=>`<option value="${E(b[0])}" ${b[0]===bk?'selected':''}>${E(b[1])}</option>`).join('')}</select><select class="rf" id="nb"><option value="">${Z('سب بیچ','सब बैच','Sab batch')}</option>${db.batches.map(b=>`<option value="${E(b.id)}" ${String(b.id)===bat?'selected':''}>${E(b.name)}</option>`).join('')}</select><input id="nq" class="rf" placeholder="🔍 ${Z('نام','नाम','Naam')}" value="${E(nq)}">
       <div style="display:flex;gap:6px">${Z('داخلہ','दाख़िला','Dakhila')}<input type="date" class="rf" id="nf" value="${from}"><input type="date" class="rf" id="nt" value="${to}"></div>
       <label>${Z('نصاب کتنے سال','निसाब कितने साल','Nisab saal')} <input type="number" class="rf" id="ny" min="1" max="10" value="${yrs(db)}" style="width:70px"></label>`+
       rs.map(({k,x})=>`<div class="rc" data-s="${E(k.id)}" style="border-inline-start:6px solid ${col(x.g)};cursor:pointer"><b>${E(k.name)}</b> · ${Z('جماعت','जमात','Jamaat')} ${jam(k,L)}<br>
-      ${books(k,L).map(b=>b[1]+' '+b[2]+'%').join(' · ')}<br><span style="color:${col(x.g)}">${x.g===null?Z('داخلہ تاریخ نہیں','दाख़िला तारीख़ नहीं','Date nahi'):x.g>0?x.g+'% '+Z('پیچھے','पीछे','peeche'):Z('وقت پر','वक़्त पर','Waqt par')}</span>${k.nis&&k.nis.base&&x.all!==null?`<br><small>${Z('داخلہ سے','दाख़िले से','Dakhile se')}: ${Math.max(0,x.all)}% ${Z('پیچھے','पीछे','peeche')}</small>`:''}</div>`).join('');
+      ${sel?`<span style="font-size:18px">${E(sel[1])}: <b>${sel[2](k)}%</b></span></div>`:`${books(k,L).map(b=>b[1]+' '+b[2]+'%').join(' · ')}<br><span style="color:${col(x.g)}">${x.g===null?Z('داخلہ تاریخ نہیں','दाख़िला तारीख़ नहीं','Date nahi'):x.g>0?x.g+'% '+Z('پیچھے','पीछे','peeche'):Z('وقت پر','वक़्त पर','Waqt par')}</span>${k.nis&&k.nis.base&&x.all!==null?`<br><small>${Z('داخلہ سے','दाख़िले से','Dakhile se')}: ${Math.max(0,x.all)}% ${Z('پیچھے','पीछे','peeche')}</small>`:''}</div>`}`).join('');
     }else{
       const S3=ST(),am=tr==='a',Q=L.q,G=tr==='n'?[[0,Q[0]]]:am?[[1,Q.flat().filter(x=>x.i==='q2-0')]]:tr==='q'?[[1,Q[1].filter(x=>x.i!=='q2-0')],[2,Q[2]]]:L.k.map((a,n)=>[n,a]);
       const row=x=>{const v=(s.nis&&s.nis.d||{})[x.i]||[0],N=rukus(x.i),dn=v[0]===3?N:v[2]||0;
@@ -926,31 +932,31 @@ window.openNisab=function(sid0){
     if(s){
       const X=(s.nis&&s.nis.x)||{},hz=X.hz||{},su=X.su||{},ra=X.ra||{},RT=RK30.reduce((a,b)=>a+b,0);
       const tab=(k,n)=>`<button class="btn ${xt===k?'':'alt'}" data-x="${k}" style="margin:0">${n}</button>`;
-      const tabs=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${tab('hz',Z('حفظ','हिफ़्ज़','Hifz')+' '+Math.round(100*Object.values(hz).reduce((a,b)=>a+b,0)/RT)+'%')}${tab('ra',Z('رحمتِ عالم','रहमते आलम','Rahmat-e-Aalam')+' '+Object.keys(ra).length+'/35')}</div>`;
+      const tabs=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${tab('hz',Z('حفظ','हिफ़्ज़','Hifz')+' '+hifz(X).pct+'%')}${tab('ra',Z('رحمتِ عالم','रहमते आलम','Rahmat-e-Aalam')+' '+Object.keys(ra).length+'/35')}</div>`;
       const allB=`<div style="display:flex;gap:6px"><button class="btn" id="xall" style="flex:1">✅ ${Z('یہ سب مکمل','यह सब मुकम्मल','Yeh sab mukammal')}</button>${undo&&undo.sid===sid?`<button class="btn alt" id="xun">↩️ ${Z('واپس','वापस','Wapas')}</button>`:''}</div>`;
       if(!xt){const at=h.indexOf('<div style="display:flex;justify-content:space-between');h=at<0?h+tabs:h.slice(0,at)+tabs+allB+h.slice(at)}
       else{
         h=h.split('<div style="display:flex;justify-content:space-between')[0].replace(/class="btn " data-t=/g,'class="btn alt" data-t=')+tabs+allB;
         const tick=(a,id,n,on)=>`<button class="btn ${on?'':'alt'}" data-k="${a}" data-i="${id}" style="margin:0">${on?'✔ ':''}${n}</button>`;
         if(xt==='ra')h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${Array.from({length:35},(_,i)=>tick('ra',i+1,Z('سوال','सवाल','Sawal')+' '+(i+1),ra[i+1])).join('')}</div>`;
-        else h+=`<b>${Z('پارے (رکوع)','पारे (रुकू)','Paare (ruku)')}</b>`+RK30.map((N,i)=>{const n=i+1,d=hz[n]||0;
-          return`<div class="rc"><button class="btn ${d===N?'':'alt'}" data-po="${n}" style="width:100%">${Z('پارہ','पारा','Para')} ${n} · ${d}/${N}</button>${po===n?`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${Array.from({length:N},(_,r)=>`<button class="btn ${r<d?'':'alt'}" data-hr="${r+1}" data-pn="${n}" style="padding:8px 0;margin:0">${r+1}</button>`).join('')}</div><button class="btn" data-hr="${N}" data-pn="${n}" data-f="1">✅ ${Z('پورا پارہ','पूरा पारा','Poora para')}</button>`:''}</div>`}).join('')
-          +`<b>${Z('سورتیں','सूरतें','Surah')} ${Object.keys(su).length}/114</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" dir="rtl">${SURAH.map((n,i)=>tick('su',i+1,(i+1)+'. '+n,su[i+1])).join('')}</div>`;
+        else h+=`<b>${Z('پارے (رکوع)','पारे (रुकू)','Paare (ruku)')}</b>`+RK30.map((N,i)=>{const n=i+1,H=hifz(X),b0=at(RK30,i),d=Array.from({length:N},(_,r)=>b0+r).filter(g=>H.all.has(g)).length;
+          return`<div class="rc"><button class="btn ${d===N?'':'alt'}" data-po="${n}" style="width:100%">${Z('پارہ','पारा','Para')} ${n} · ${d}/${N}</button>${po===n?`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px">${Array.from({length:N},(_,r)=>`<button class="btn ${H.all.has(b0+r)?'':'alt'}" data-hr="${r+1}" data-pn="${n}" style="padding:8px 0;margin:0">${r+1}</button>`).join('')}</div><button class="btn" data-hr="${N}" data-pn="${n}" data-f="1">✅ ${Z('پورا پارہ','पूरा पारा','Poora para')}</button>`:''}</div>`}).join('')
+          +`<b>${Z('سورتیں','सूरतें','Surah')} ${SURAH.filter((_,i)=>Array.from({length:SR[i]},(_,k)=>at(SR,i)+k).every(g=>hifz(X).all.has(g))).length}/114 · ${hifz(X).pct}%</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" dir="rtl">${SURAH.map((n,i)=>{const H=hifz(X),b=at(SR,i),c=Array.from({length:SR[i]},(_,k)=>b+k).filter(g=>H.all.has(g)).length;return tick('su',i+1,(i+1)+'. '+n+(c&&c<SR[i]?` (${c}/${SR[i]})`:''),c===SR[i])}).join('')}</div>`;
       }
     }
     const top=o.el.scrollTop;o.el.innerHTML=h;o.el.scrollTop=top;
     const q=c=>o.el.querySelector(c),each=(c,f)=>o.el.querySelectorAll(c).forEach(e=>e.onclick=()=>f(e.dataset));
     q('.rx').onclick=o.close;
     if(!s){
-      q('#nb').onchange=e=>{bat=e.target.value;draw()};q('#nq').oninput=e=>{nq=e.target.value;draw();const i=q('#nq');i.focus();try{i.setSelectionRange(nq.length,nq.length)}catch(_){}};q('#nf').onchange=e=>{from=e.target.value;draw()};q('#nt').onchange=e=>{to=e.target.value;draw()};
+      q('#nk').onchange=e=>{bk=e.target.value;draw()};q('#nb').onchange=e=>{bat=e.target.value;draw()};q('#nq').oninput=e=>{nq=e.target.value;draw();const i=q('#nq');i.focus();try{i.setSelectionRange(nq.length,nq.length)}catch(_){}};q('#nf').onchange=e=>{from=e.target.value;draw()};q('#nt').onchange=e=>{to=e.target.value;draw()};
       q('#ny').onchange=e=>{saveSet(d=>d.set.nisY=+e.target.value||3);draw()};
       each('[data-s]',d=>{sid=d.s;j=jam(db.students.find(x=>String(x.id)===sid),L);draw()});return;
     }
     const am=tr==='a',tk=tr==='k'?'k':'q';
     const xs=fn=>{save(sid,k=>{const x=k.nis.x=k.nis.x||{};x.hz=x.hz||{};x.su=x.su||{};x.ra=x.ra||{};fn(x,k)});draw()};
     each('[data-x]',d=>{xt=d.x;po=0;draw()});each('[data-po]',d=>{po=po===+d.po?0:+d.po;draw()});
-    each('[data-hr]',d=>xs(x=>{const n=+d.pn,r=+d.hr,v=!d.f&&x.hz[n]===r?r-1:r;if(v)x.hz[n]=v;else delete x.hz[n]}));
-    each('[data-k]',d=>xs(x=>{if(x[d.k][d.i])delete x[d.k][d.i];else x[d.k][d.i]=today()}));
+    each('[data-hr]',d=>xs(x=>{const n=+d.pn,r=+d.hr,g=at(RK30,n-1)+r-1,H=hifz(x);if(!d.f&&H.su.has(g)&&!H.pa.has(g))return alert(Z('یہ رکوع سورت کے ٹک سے ہے، ہٹانا ہو تو سورت سے ہٹائیں','यह रुकू सूरत के टिक से है, हटाना हो तो सूरत से हटाएँ','Yeh ruku surah ke tick se hai, surah se hatayen'));const v=!d.f&&x.hz[n]===r?r-1:r;if(v)x.hz[n]=v;else delete x.hz[n]}));
+    each('[data-k]',d=>xs(x=>{if(d.k==='su'&&!x.su[d.i]){const b=at(SR,d.i-1),P=hifz(x).pa;if(Array.from({length:SR[d.i-1]},(_,k)=>b+k).every(g=>P.has(g)))return alert(Z('یہ سورت پارے کے ٹک سے مکمل ہے، ہٹانا ہو تو پارے سے ہٹائیں','यह सूरत पारे के टिक से पूरी है, हटाना हो तो पारे से हटाएँ','Yeh surah para ke tick se poori hai, para se hatayen'))}if(x[d.k][d.i])delete x[d.k][d.i];else x[d.k][d.i]=today()}));
     const xa=q('#xall');if(xa)xa.onclick=()=>{if(!confirm(Z('اس حصے کا سب کچھ مکمل لگائیں؟','इस हिस्से का सब कुछ मुकम्मल लगाएँ?','Is hisse ka sab mukammal lagayen?')))return;
       undo={sid,v:JSON.stringify({d:s.nis&&s.nis.d||{},x:s.nis&&s.nis.x||{}})};
       if(xt)xs(x=>{if(xt==='ra')for(let i=1;i<=35;i++)x.ra[i]=x.ra[i]||today();else{RK30.forEach((N,i)=>x.hz[i+1]=N);for(let i=1;i<=114;i++)x.su[i]=x.su[i]||today()}});
