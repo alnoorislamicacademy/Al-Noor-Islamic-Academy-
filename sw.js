@@ -1,5 +1,5 @@
 // Al Noor Islamic Academy - service worker
-const CACHE='alnoor-v78';
+const CACHE='alnoor-v81';
 const IMG='alnoor-img'; // तस्वीरें: ऐप अपडेट होने पर भी फ़ोन में रहें
 const SHELL=['./','index.html','fee.html','style.css','app.js','tasks.js','guide.js','records.js','mahfuzat.html','mahfuzat-img.css','images.js','edu-src.js','mgmt-src.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // आइकन, ID card का QR और Excel की लाइब्रेरी भी पहले से रख लो
@@ -7,9 +7,11 @@ const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 const LIBS=['font-awesome/6.4.0/css/all.min.css','font-awesome/6.4.0/webfonts/fa-solid-900.woff2','font-awesome/6.4.0/webfonts/fa-brands-400.woff2','font-awesome/6.4.0/webfonts/fa-regular-400.woff2','qrcodejs/1.0.0/qrcode.min.js','xlsx/0.18.5/xlsx.full.min.js'].map(u=>CDN+u);
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{const c=await caches.open(CACHE);
-    /* कोई फ़ाइल न आ पाए (धीमा नेट) तो पुरानी कॉपी साथ ले आओ, ताकि कोई पन्ना ख़ाली न रहे */
-    await Promise.allSettled(SHELL.concat(LIBS).map(async u=>{try{await c.add(u.startsWith('http')?u:new Request(u,{cache:'reload'}))}catch(_){const o=await caches.match(u);if(o)await c.put(u,o)}}));
-    await self.skipWaiting()})());
+    /* ऐप की सारी फ़ाइलें उतरें तभी नया वर्ज़न लगे, वरना पुराना ही चलता रहे */
+    await Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'}))));
+    /* बाहरी लाइब्रेरी न आए तो पुरानी कॉपी ले लो, इससे अपडेट न रुके */
+    await Promise.allSettled(LIBS.map(async u=>{try{await c.add(u)}catch(_){const o=await caches.match(u);if(o)await c.put(u,o)}}));
+  })());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==IMG).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
@@ -35,14 +37,15 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
     let hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'&&/(\/|\/index\.html)$/.test(new URL(r.url).pathname)?await c.match('index.html'):undefined); // सिर्फ़ मुख्य पन्ने के लिए index; mahfuzat/fee जैसे पन्ने के बदले ऐप न दिखे
-    /* redirect होकर आई फ़ाइल पन्ना खोलने पर Chrome ठुकरा देता है (ERR_FAILED), इसलिए नई साफ़ कॉपी दो */
-    if(hit&&hit.redirected)hit=new Response(hit.body,{status:hit.status,statusText:hit.statusText,headers:hit.headers});
-    const net=fetch(r).then(async res=>{if(res&&res.ok)await c.put(r,res.clone());return res});
-    if(!hit)return net;
-    // इंटरनेट बंद या बहुत धीमा हो तो 3 सेकंड में फ़ोन में रखी फ़ाइल खोल दो
-    const fresh=net.then(res=>res.ok||res.type==='opaqueredirect'?res:hit).catch(()=>hit);
-    e.waitUntil(fresh);
-    return Promise.race([fresh,new Promise(ok=>setTimeout(()=>ok(hit),3000))]);
+    // फ़ोन में फ़ाइल है तो तुरंत वही दो (अपडेट सिर्फ़ CACHE का नंबर बढ़ाने पर आएगा)
+    if(hit){
+      /* redirect होकर आई फ़ाइल पन्ना खोलने पर Chrome ठुकरा देता है (ERR_FAILED), इसलिए नई साफ़ कॉपी दो */
+      if(hit.redirected)hit=new Response(hit.body,{status:hit.status,statusText:hit.statusText,headers:hit.headers});
+      return hit;
+    }
+    const res=await fetch(r);
+    if(res.ok)e.waitUntil(c.put(r,res.clone()).catch(()=>{}));
+    return res;
   })());
 });
 
