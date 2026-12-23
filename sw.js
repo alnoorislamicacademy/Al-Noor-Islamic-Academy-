@@ -1,5 +1,5 @@
 // Al Noor Islamic Academy - service worker
-const CACHE='alnoor-v82';
+const CACHE='alnoor-v83';
 const IMG='alnoor-img'; // तस्वीरें: ऐप अपडेट होने पर भी फ़ोन में रहें
 const SHELL=['./','index.html','fee.html','style.css','app.js','tasks.js','guide.js','records.js','mahfuzat.html','mahfuzat-img.css','images.js','edu-src.js','mgmt-src.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // आइकन, ID card का QR और Excel की लाइब्रेरी भी पहले से रख लो
