@@ -9,7 +9,7 @@ const Z=(u,h,r,e)=>({ur:u,hi:h,ro:r,en:e===undefined?r:e}[LG]||h);
 const NM=()=>Z('نماز حاضری','नमाज़ हाज़िरी','Namaz Haziri','Namaz Attendance');
 const PRN={ur:['فجر','ظہر','عصر','مغرب','عشاء'],hi:['फ़ज्र','ज़ुहर','अस्र','मग़रिब','इशा'],ro:['Fajr','Zuhr','Asr','Maghrib','Isha']};
 const PR=()=>PRN[LG]||PRN.ro;
-const all=()=>S.get(RK,{});
+let RC=null;const all=()=>RC||S.get(RK,{});
 const cnt=(days,ds)=>ds.reduce((a,d)=>a+String(days[d]).split('1').length-1,0);
 
 /* ---------- रंग/डिज़ाइन (लाइट + डार्क) ---------- */
@@ -925,7 +925,8 @@ window.__spList=function(host,openKid){
   fixOld();
   const db=DataSrc.get(),L=lists(db),now=today().slice(0,7),m=SPF.mo||now,td=today(),ql=SF.q.trim().toLowerCase();
   const bl=[...books({id:0},L).map(b=>[b[0],b[1]]),['h',Z('حفظ','हिफ़्ज़','Hifz')]];
-  const bp=(k,key)=>key==='h'?hifz((k.nis&&k.nis.x)||{}).pct:books(k,L).find(b=>b[0]===key)[2];
+  const BM=new Map(),bks=k=>BM.get(k)||BM.set(k,books(k,L)).get(k);
+  const bp=(k,key)=>key==='h'?hifz((k.nis&&k.nis.x)||{}).pct:bks(k).find(b=>b[0]===key)[2];
   const pk=SPF.bk==='a'?'q':SPF.bk;
   let ks=db.students.filter(k=>k.active&&(!SF.bat||String(k.bid)===SF.bat||String(k.b2)===SF.bat)&&(!ql||String(k.name).toLowerCase().includes(ql))&&(!SPF.from||(k.start||'')>=SPF.from)&&(!SPF.to||(k.start&&k.start<=SPF.to))&&(!k.start||k.start.slice(0,7)<=m)&&(!SPF.bk||(bp(k,SPF.bk)>0&&bp(k,SPF.bk)<100)))
     .map(k=>({k,I:__spInfo(k,db),it:mProg(k,(k.nis&&k.nis.L)||L,m,pk)})).map(x=>({...x,n:x.it.reduce((a,y)=>a+y.n,0)}));
@@ -956,6 +957,8 @@ window.__spList=function(host,openKid){
   on('[data-ex]',d=>{SPF.ex=SPF.ex===d.ex?'':d.ex;re()});
   host.querySelectorAll('[data-nk]').forEach(c=>c.onclick=e=>{if(!e.target.closest('button,.sx'))openKid(c.dataset.nk)});
 };
+/* तेज़ी: लिस्ट बनाते समय रिकॉर्ड सिर्फ़ एक बार पढ़ें */
+{const f=window.__spList;window.__spList=(h,k)=>{const was=RC;RC=was||S.get(RK,{});try{f(h,k)}finally{RC=was}}}
 /* डेमो जैसा बच्चे का पन्ना */
 window.__spTidy=(el,s,db)=>{
   /* नई किताब का मिटाने वाला बटन */
