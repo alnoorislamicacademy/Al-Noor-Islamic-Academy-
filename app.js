@@ -908,7 +908,7 @@ window.eduHome=()=>{if(!sess||curTab!=='edu'||$('f-edu').dataset.ready!=='1'||![
 if(!LCHOSEN)pickLang();
 /* ---------- नया डिज़ाइन: टैब, हेडर, लॉगिन ---------- */
 TABS.guest=[['pub','home','ہوم'],['lg','users','حاضری و فیس · اسٹوڈنٹ لاگ اِن']];
-TABS.teacher=[['home','home','ہوم'],['edu','edu','تعلیم'],['qr','qr','QR حاضری'],['more','more','مزید']];
+TABS.teacher=[['home','home','ہوم'],['qr','qr','QR حاضری'],['edu','edu','تعلیم'],['more','more','مزید']];
 HL.edu='edu';BACK.edu='home';
 const oldNav=buildNav;
 buildNav=()=>{if(!['guest','teacher'].includes(sess.role))return oldNav();$('nav').innerHTML=TABS[sess.role].map(x=>`<button id="n-${x[0]}" onclick="${x[0]==='qr'?'scan()':`go('${x[0]}')`}"><i>${svgI(ICN[x[1]])}</i>${x[2]}</button>`).join('')};
