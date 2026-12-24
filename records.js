@@ -75,7 +75,7 @@ const merge=(a,b)=>{
   if(a.pm||b.pm)o.pm=((b.pm||{}).u||0)>=((a.pm||{}).u||0)?b.pm:a.pm;   /* उस्ताद का पैग़ाम: जो नया हो वही रहे */
   return o;
 };
-const KD={s:['📘',()=>Z('ماہانہ سبق','महाना सबक़','Mahana Sabaq','Monthly Lesson')],e:['📝',()=>Z('امتحان','इम्तिहान','Imtihan','Exam')],m:['🔔',()=>Z('پیغام','पैग़ाम','Paigham','Message')],p:['🎯',()=>Z('تعلیمی منصوبہ','तालीमी प्लान','Taleemi plan','Study plan')]};
+const KD={e:['📝',()=>Z('امتحان','इम्तिहान','Imtihan','Exam')],m:['🔔',()=>Z('پیغام','पैग़ाम','Paigham','Message')],p:['🎯',()=>Z('تعلیمی منصوبہ','तालीमी प्लान','Taleemi plan','Study plan')]};
 const BOOKS=['نورانی قاعدہ','روزۃ الاطفال','تعلیم الدین','قرآن شریف','عم پارہ','اردو','اردو نورانی قاعدہ','ہندوستانی قاعدہ','اردو زبان کی پہلی'];
 const rows=(sid,t)=>Object.entries(((all()[sid]||{}).log)||{}).filter(x=>x[1]&&x[1].t===t&&!x[1].del).sort((a,b)=>String(b[1].d).localeCompare(String(a[1].d))||b[0].localeCompare(a[0]));
 const line=r=>{const mk=(r.mk!==''&&r.mk!=null&&r.mt)?r.mk+'/'+r.mt:'';return `<b>${fdd(r.d)}</b> ${E([r.b,r.x,mk,r.p!==''&&r.p!=null?r.p+'%':'',r.r].filter(Boolean).join(' — '))}`};
@@ -376,7 +376,7 @@ const hIn=(sid,m,only)=>{
   const nz=(all()[sid]||{}).namaz||{},ds=Object.keys(nz).filter(d=>d.startsWith(m)).sort().reverse();
   const read=cnt(nz,ds);
   let h=ds.length&&(!only||only==='n')?`<div style="margin-top:6px"><b>🕌 ${NM()}</b> — ${read} / ${ds.length*5}</div>`+ds.map(d=>`<div class="rrow"><span>${fdd(d)}</span><span dir="ltr">${String(nz[d]).replace(/1/g,'✅').replace(/0/g,'❌')}</span></div>`).join(''):'';
-  ['p','s','e','m'].filter(t=>!only||only===t).forEach(t=>{const l=rows(sid,t).filter(x=>String(x[1].d).startsWith(m));if(l.length)h+=`<div style="margin-top:8px"><b>${KD[t][0]} ${KD[t][1]()}</b>${l.map(([,r])=>`<div class="rl">${line(r)}</div>`).join('')}</div>`});
+  ['p','e','m'].filter(t=>!only||only===t).forEach(t=>{const l=rows(sid,t).filter(x=>String(x[1].d).startsWith(m));if(l.length)h+=`<div style="margin-top:8px"><b>${KD[t][0]} ${KD[t][1]()}</b>${l.map(([,r])=>`<div class="rl">${line(r)}</div>`).join('')}</div>`});
   return h;
 };
 const hHtml=(sid,keep,open)=>{
@@ -407,14 +407,9 @@ window.openHist=function(sid0){
   const kids=DataSrc.get().students.filter(s=>s.active);
   const o=mkOv('hist',null,()=>go());
   if(!o)return;
-  o.el.innerHTML=hdr('📚 '+Z('مکمل ریکارڈ','पूरा रिकॉर्ड','Poora record','Full record'))+`<select id="rh_s" class="rf">${kids.map(k=>`<option value="${E(k.id)}" ${String(k.id)===String(sid0)?'selected':''}>${E(k.name)}</option>`).join('')}</select><div id="rh_h"></div><div class="rc"><input id="rh_m" type="month" class="rf" value="${today().slice(0,7)}"><select id="rh_o" class="rf"><option value="">${Z('سب کچھ','सब कुछ','Sab kuchh','Everything')}</option><option value="n">${NM()}</option>${['s','e','p'].map(t=>`<option value="${t}">${KD[t][1]()}</option>`).join('')}</select><button id="rh_all" class="btn alt" type="button" style="width:100%">🖨️ ${Z('تمام بچوں کی PDF','सब बच्चों की PDF','Sab bachchon ki PDF','All students PDF')}</button></div>`;
+  o.el.innerHTML=hdr('📚 '+Z('مکمل ریکارڈ','पूरा रिकॉर्ड','Poora record','Full record'))+`<select id="rh_s" class="rf">${kids.map(k=>`<option value="${E(k.id)}" ${String(k.id)===String(sid0)?'selected':''}>${E(k.name)}</option>`).join('')}</select><div id="rh_h"></div><div class="rc"><input id="rh_m" type="month" class="rf" value="${today().slice(0,7)}"><select id="rh_o" class="rf"><option value="">${Z('سب کچھ','सब कुछ','Sab kuchh','Everything')}</option><option value="n">${NM()}</option>${['e','p'].map(t=>`<option value="${t}">${KD[t][1]()}</option>`).join('')}</select><button id="rh_all" class="btn alt" type="button" style="width:100%">🖨️ ${Z('تمام بچوں کی PDF','सब बच्चों की PDF','Sab bachchon ki PDF','All students PDF')}</button></div>`;
   const q=i=>o.el.querySelector(i),go=()=>hMount(q('#rh_h'),q('#rh_s').value);
   q('.rx').onclick=o.close;q('#rh_s').onchange=go;q('#rh_all').onclick=()=>hAll(q('#rh_m').value,q('#rh_o').value);go();
-};
-const cardEdu=host=>{
-  let x=host.querySelector('#rhx');
-  if(!x){x=document.createElement('div');x.id='rhx';host.appendChild(x);x.innerHTML=`<div class="rc"><b>📚 ${Z('مکمل ریکارڈ','पूरा रिकॉर्ड','Poora record','Full record')}</b></div><div id="rhb"></div>`}
-  hMount(x.querySelector('#rhb'),PV.sid);
 };
 
 /* ---------- उस्ताद होम: सारे बटन + बैनर एक मोबाइल स्क्रीन में ---------- */
@@ -590,7 +585,7 @@ const SEEN2='alnoor_seen2';
 const feedItems=()=>{
   const out=[],kids=DataSrc.get().students,multi=kids.length>1;
   kids.forEach(s=>{const sid=String(s.id),nm=multi?E(s.name)+' — ':'';
-    ['m','s','e','p'].forEach(t=>rows(sid,t).forEach(([k,r])=>out.push({k:'L'+sid+':'+k,w:parseInt(k,36)||0,x:KD[t][0]+' '+nm+line(r)})));
+    ['m','e','p'].forEach(t=>rows(sid,t).forEach(([k,r])=>out.push({k:'L'+sid+':'+k,w:parseInt(k,36)||0,x:KD[t][0]+' '+nm+line(r)})));
     rows(sid,'c').forEach(([k,c])=>out.push({k:'L'+sid+':'+k,w:parseInt(k,36)||0,x:'🏅 '+nm+E(c.b)}))});
   const pu=S.get('alnoor_pubu',0);S.get('alnoor_bulb',[]).forEach((x,i)=>out.push({k:'N'+x,w:pu-i,x:'💡 '+E(x)}));
   const m=S.get('alnoor_msg',''),mu=S.get('alnoor_pmu',0);if(m)out.push({k:'G'+mu,w:mu,x:'💬 '+E(m)});
@@ -682,7 +677,7 @@ window.openRec=function(t){
   o.el.innerHTML=hdr(KD[t][0]+' '+KD[t][1]())+
   `${inp('rr_q','🔍')}<select id="rr_st" class="rf"></select>${inp('rr_d','','type="date"')}
   ${t!=='m'?inp('rr_b',Z('کتاب','किताब','Kitab','Book'),'list="rr_bk"')+`<datalist id="rr_bk">${BOOKS.map(b=>`<option value="${b}">`).join('')}</datalist>`:''}
-  ${inp('rr_tx',t==='m'?KD.m[1]():t==='p'?Z('ہدف (کیا، کب تک)','लक्ष्य (क्या, कब तक)','Target (kya, kab tak)','Target (what, by when)'):t==='s'?Z('سبق / تختی','सबक़ / तख्ती','Sabaq / takhti','Lesson'):Z('امتحان کا حصہ','टेस्ट का हिस्सा','Test ka hissa','Test topic'))}
+  ${inp('rr_tx',t==='m'?KD.m[1]():t==='p'?Z('ہدف (کیا، کب تک)','लक्ष्य (क्या, कब तक)','Target (kya, kab tak)','Target (what, by when)'):Z('امتحان کا حصہ','टेस्ट का हिस्सा','Test ka hissa','Test topic'))}
   ${t==='e'?`<div style="display:flex;gap:6px">${inp('rr_mk',Z('ملے ہوئے نمبر','मिले नंबर','Mile number','Marks'),'type="number" min="0" inputmode="decimal"')}${inp('rr_mt',Z('کل نمبر','कुल नंबर','Kul number','Out of'),'type="number" min="1" inputmode="decimal"')}</div>`+inp('rr_p','%','type="number" min="0" max="100" inputmode="decimal"')+inp('rr_r',Z('ریمارکس','रिमार्क्स','Remarks','Remarks')):''}
   ${t==='p'?`<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="rr_all">${Z('پورے بیچ کے لیے','पूरे बैच के लिए','Poore batch ke liye','Whole batch')}</label>`:''}
   <button id="rr_ok" class="btn" type="button" style="width:100%">💾 ${Z('محفوظ کریں اور بھیجیں','सेव करें और भेजें','Save aur bhejein','Save & send')}</button>
@@ -782,7 +777,6 @@ const stamp=()=>{const lp=S.get(LPK,0);if(!lp)return'';try{return new Date(lp).t
 function card(){
   const host=document.querySelector('#p-par .pp-body');
   if(!host)return;
-  if(PV.tab==='edu'){cardEdu(host);return}
   if(PV.tab!=='sum')return;
   ['#nmz','#rcx'].forEach(s=>{const e=host.querySelector(s);if(e)e.remove()});
   const sid=PV.sid,R=all()[sid]||{},days=R.namaz||{};
@@ -831,7 +825,7 @@ async function pull(){}
   const par0=window.renderPar;let last=0;
   window.renderPar=function(){
     par0.apply(this,arguments);card();
-    if(Date.now()-last>60000||(PV.tab==='edu'&&Date.now()-last>15000)){last=Date.now();pull()}
+    if(Date.now()-last>60000){last=Date.now();pull()}
   };
   if(sess&&sess.role==='parent')window.renderPar();
 }
@@ -1347,6 +1341,67 @@ window.nisPdf=async(sid,rm)=>{
   d.innerHTML=`<style id="nmode"></style><div class="np" style="max-width:480px;margin:8px auto;display:flex;gap:6px"><button class="btn alt" type="button" onclick="nisMode('p')">📱 ${Z('فون','फ़ोन','Phone')}</button><button class="btn alt" type="button" onclick="nisMode('a')">📄 A4</button></div><div class="sheet">${report(s,DataSrc.get(),rm)}<div class="nsign" style="margin:28px 8px 0;padding-top:16px;display:flex;justify-content:flex-end;break-inside:avoid"><div style="width:220px;text-align:center">${(sess.role==='teacher'&&S.get('alnoor_sign',''))||(s.nis&&s.nis.sg)?`<img src="${E((sess.role==='teacher'&&S.get('alnoor_sign',''))||s.nis.sg)}" style="display:block;margin:0 auto -8px;height:64px;max-width:200px;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.8);mix-blend-mode:multiply">`:'<div style="height:56px"></div>'}<div style="border-top:1.5px solid #333;padding-top:4px">${Z('دستخط استاد','दस्तख़त उस्ताद','Dastkhat Ustad')}</div></div></div></div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()">🖨️ PDF</button><button class="btn alt" type="button" onclick="document.getElementById('rcp').remove()">✕</button></div>`;
   document.body.appendChild(d);nisMode('p');d.querySelectorAll('.lg-img').forEach(i=>{try{i.src=LOGO}catch(e){}});
 };
+/* पेरेंट: टिक करके जो चाहें उसकी एक PDF */
+window.pdfPick=sid=>{
+  const o=mkOv('pdfpick',null,null);if(!o)return;
+  const s=find(sid);if(!s)return;
+  const T=[['att',Z('حاضری','हाज़िरी','Hazri','Attendance')],['nmz',Z('نماز حاضری','नमाज़ हाज़िरी','Namaz hazri','Namaz')],['p',Z('تعلیمی منصوبہ','पढ़ाई की योजना (टारगेट)','Taleemi plan (target)','Study plan')],['e',Z('امتحان','इम्तिहान','Imtihan','Exams')],['m',Z('پیغام','पैग़ाम','Paigham','Messages')],['prog',Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi','Learning progress')],['fee',Z('فیس اور رسیدیں','फ़ीस और रसीदें','Fees aur raseedein','Fees and receipts')],['c',Z('سرٹیفکیٹ','सर्टिफ़िकेट','Certificate','Certificates')]];
+  const ms=new Set(HM(sid));
+  Object.keys(DataSrc.get().att||{}).forEach(k=>ms.add(k.slice(0,7)));
+  DataSrc.get().fees.filter(f=>String(f.sid)===String(sid)).forEach(f=>ms.add(String(f.date||f.from).slice(0,7)));
+  const row='display:flex;gap:12px;align-items:center;margin:6px 0',box='width:22px;height:22px;flex:none';
+  o.el.innerHTML=hdr(Z('PDF ڈاؤن لوڈ','PDF डाउनलोड','PDF download','Download PDF'))+
+    `<select id="pk_m" class="rf"><option value="">${Z('سارے مہینے','सारे महीने','Saare mahine','All months')}</option>${[...ms].filter(Boolean).sort().reverse().map(m=>`<option value="${m}">${E(mname(m))}</option>`).join('')}</select>`+
+    `<label class="rc" style="${row}"><input type="checkbox" id="pk_all" style="${box}"><b>${Z('سب چنیں','सब चुनें','Sab chunein','Select all')}</b></label>`+
+    T.map(([k,n])=>`<label class="rc" style="${row}"><input type="checkbox" class="pk" value="${k}" style="${box}">${n}</label>`).join('')+
+    `<button id="pk_go" class="btn" type="button" style="width:100%;margin-bottom:80px">${Z('PDF بنائیں','PDF बनाएँ','PDF banayein','Make PDF')}</button>`;
+  const q=x=>o.el.querySelector(x),all_=[...o.el.querySelectorAll('.pk')];
+  q('.rx').onclick=o.close;
+  q('#pk_all').onchange=e=>all_.forEach(c=>c.checked=e.target.checked);
+  all_.forEach(c=>c.onchange=()=>q('#pk_all').checked=all_.every(x=>x.checked));
+  q('#pk_go').onclick=()=>{
+    const sel=all_.filter(c=>c.checked).map(c=>c.value);
+    if(!sel.length)return toast(Z('کم از کم ایک چنیں','कम से कम एक पर टिक करें','Kam se kam ek chunein','Tick at least one'));
+    pdfMake(sid,sel,q('#pk_m').value,Object.fromEntries(T));
+  };
+};
+const pdfMake=async(sid,sel,mon,N)=>{
+  if(sel.includes('prog'))await loadMN();
+  const db=DataSrc.get(),s=find(sid),inM=d=>!mon||String(d||'').startsWith(mon);
+  const tbl=(h,r)=>r.length?`<table style="width:100%;border-collapse:collapse">${[h,...r].map((x,i)=>`<tr style="break-inside:avoid;${i?'':'background:#f6efd8;font-weight:700'}">${x.map(c=>`<td style="border:1px solid #c9a24b;padding:4px 6px">${c}</td>`).join('')}</tr>`).join('')}</table>`:'<div>—</div>';
+  const date=Z('تاریخ','तारीख़','Tareekh','Date');
+  const part=async k=>{
+    if(k==='att'){
+      const ST={Present:Z('حاضر','हाज़िर','Hazir','Present'),Absent:Z('غیر حاضر','ग़ैर हाज़िर','Ghair hazir','Absent'),Leave:Z('چھٹی','छुट्टी','Chhutti','Leave'),Holiday:Z('تعطیل','तातील','Taateel','Holiday')},n={};
+      const r=Object.keys(db.att||{}).sort().reverse().map(x=>[x.split('|')[0],(db.att[x]||{})[s.id]]).filter(x=>x[1]&&inM(x[0]));
+      r.forEach(x=>n[x[1]]=(n[x[1]]||0)+1);
+      return `<p>${Object.keys(n).map(x=>`${ST[x]||x}: <b>${n[x]}</b>`).join(' · ')}</p>`+tbl([date,N.att],r.map(x=>[fdd(x[0]),ST[x[1]]||x[1]]));
+    }
+    if(k==='nmz'){
+      const z=(all()[sid]||{}).namaz||{};
+      return tbl([date,N.nmz],Object.keys(z).filter(inM).sort().reverse().map(d=>[fdd(d),String(z[d]).replace(/1/g,'✅').replace(/0/g,'❌')]));
+    }
+    if(k==='prog')return tbl([N.prog,'%'],sum(s,db).rows.map(([n,v])=>[n,v+'%']));
+    if(k==='fee'){
+      const f=db.fees.filter(x=>String(x.sid)===String(sid)&&inM(x.date||x.from)).sort((a,b)=>String(b.from).localeCompare(String(a.from))),due=dueList(db).find(x=>String(x.s.id)===String(sid));
+      return `<p>${Z('جمع','जमा','Jama','Paid')}: <b>₹${f.reduce((a,x)=>a+(+x.paid||0),0)}</b> · ${Z('باقی','बाक़ी','Baaqi','Due')}: <b>₹${due?due.amt:0}</b></p>`+
+        tbl([Z('رسید','रसीद','Raseed','Receipt'),Z('مدت','अवधि','Muddat','Period'),Z('فیس','फ़ीस','Fees','Fee'),Z('رعایت','छूट','Chhoot','Discount'),Z('جمع','जमा','Jama','Paid'),date],f.map(x=>[x.id,fdd(x.from)+' – '+fdd(x.to),'₹'+x.amount,'₹'+(x.dis||0),'₹'+x.paid,fdd(x.date)]));
+    }
+    if(k==='c'){
+      let h='';
+      for(const [,r] of rows(sid,'c').filter(x=>inM(x[1].d)))h+=`<img src="${await drawCert(kidName(sid),r.b,r.x)}" style="width:100%;margin-bottom:8px;break-inside:avoid">`;
+      return h||'<div>—</div>';
+    }
+    return tbl([date,N[k]],rows(sid,k).filter(x=>inM(x[1].d)).map(([,r])=>{const mk=(r.mk!==''&&r.mk!=null&&r.mt)?r.mk+'/'+r.mt:'';return [fdd(r.d),E([r.b,r.x,mk,r.p!==''&&r.p!=null?r.p+'%':'',r.r].filter(Boolean).join(' — '))]}));
+  };
+  let body='';
+  for(const k of sel)body+=`<h3 style="color:#14522d;margin:16px 0 6px;break-after:avoid">${N[k]}</h3>${await part(k)}`;
+  document.getElementById('rcp')?.remove();
+  const d=document.createElement('div');d.id='rcp';d.style.zIndex='10050';d.dir=LG==='ur'?'rtl':'ltr';
+  d.innerHTML=`<style id="nmode"></style><div class="sheet"><div style="text-align:center;border-bottom:3px solid #c9a24b;padding-bottom:8px"><h2 style="color:#14522d;margin:0">${Z('النور اسلامک اکیڈمی','अल नूर इस्लामिक अकादमी','Al Noor Islamic Academy','Al Noor Islamic Academy')}</h2><div><b>${E(s.name)}</b> · ID ${E(String(s.id))}${s.guard?' · '+E(s.guard):''}</div><div>${mon?E(mname(mon)):Z('سارے مہینے','सारे महीने','Saare mahine','All months')}</div></div>${body}</div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()" style="width:100%">⬇️ ${Z('PDF ڈاؤن لوڈ کریں','PDF डाउनलोड करें','PDF download karein','Download PDF')}</button><button class="btn alt" type="button" id="pk_x" style="width:100%">✕</button></div>`;
+  document.body.appendChild(d);nisMode('a');
+  d.querySelector('#pk_x').onclick=()=>d.remove();
+};
 window.nisWa=(sid,rm)=>{
   if(find(sid)&&find(sid).ph)autoCheck(sid);const s=find(sid),db=DataSrc.get();if(!s)return;
   if(!s.ph)return toast('⚠️ '+Z('موبائل نمبر نہیں','मोबाइल नंबर नहीं है','Mobile number nahi'));
@@ -1431,7 +1486,7 @@ const h='<div class="pd" dir="'+(RTL?'rtl':'ltr')+'"><div id="pdi"></div>'+
 '<div class="pdr">'+C('t-te',L.m,'<div class="pbar"><i style="width:'+pct+'%"></i></div><div class="pdn">'+mv+'</div>',"ppTab('att')")+C('t-bl',(typeof NM==='function'?NM():'')||'',(function(){let d='';for(let i=0;i<5;i++)d+='<i'+(i<dots?' class="on"':'')+'></i>';return '<div class="pdots">'+d+'</div><div class="pdn">'+nr+' / '+nt+'</div>'})(),"parDet('nmz')")+'</div>'+
 C('t-wh',L.u,'<div class="pdm">'+E(msg)+'</div>',"parDet('m')")+
 '<div id="pdx"></div>'+
-(pr.length?C('t-wh',L.p,pr.map((x,i)=>'<div class="ppr"><b>'+x[0]+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+x[1]+'%"></i></span><em>'+x[1]+'%</em></div>').join(''),"ppTab('edu')"):'')+
+(pr.length?C('t-wh',L.p,pr.map((x,i)=>'<div class="ppr"><b>'+x[0]+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+x[1]+'%"></i></span><em>'+x[1]+'%</em></div>').join(''),"nisPdf(\\''+sid+'\\')"):'')+
 '<div class="pdr pdb"><a class="pd-wa" href="'+(wa?wa.getAttribute('href'):'#')+'" target="_blank" rel="noopener">'+(wa?wa.textContent:'WhatsApp')+'</a><button class="pd-pdf" type="button" onclick="nisPdf(\''+sid+'\')">PDF</button></div></div>';
 host.innerHTML=h;
 host.querySelector('#pdi').replaceWith(pic);
@@ -1452,7 +1507,7 @@ window.renderPar=function(){
   const ic=(f,p,n)=>`<button class="pp-ic" type="button" onclick="${f}"><i>${SV(p)}</i><span>${n}</span></button>`,
    sid=E(String(PV.sid));
   const tb=host.querySelector('.pp-tabs');
-  const ics=`<div class="pp-ics" id="pic">${ic("ppTab('edu')",IC.rec,Z('مکمل ریکارڈ','मुकम्मल रिकॉर्ड','Mukammal record','Full record'))}${ic(`nisPdf('${sid}')`,IC.rep,Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report'))}${ic('openBulb()',IC.tip,BL())}${ic('openMahfuzat()',IC.mah,Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}</div>`;
+  const ics=`<div class="pp-ics" id="pic">${ic(`pdfPick('${sid}')`,IC.rec,Z('PDF ڈاؤن لوڈ','PDF डाउनलोड','PDF download','Download PDF'))}${ic(`nisPdf('${sid}')`,IC.rep,Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report'))}${ic('openBulb()',IC.tip,BL())}${ic('openMahfuzat()',IC.mah,Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}</div>`;
   (tb||host).insertAdjacentHTML(tb?'afterend':'afterbegin',ics);
   const nsc=`<div class="rc" id="nsc"><b>🗂️ ${Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi')}</b>${sum(s,DataSrc.get()).rows.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([n,v])=>`<div class="rrow"><span>${n}</span><span>${v}%</span></div><progress value="${v}" max="100" style="width:100%"></progress>`).join('')}${send(s.id)}</div>`,
    tm=host.querySelector('#ptm');
@@ -1473,7 +1528,7 @@ window.openRec=function(t){
 
 /* अल-नूर: उस्ताद होम के सारे बटन + बैनर एक स्क्रीन में (3 x 4) */
 (function(){
-const ORDER=["nav('bat')","nav('stm')","nav('atp')","nav('fem')","openMahfuzat","openNamaz","openRec('s')","openRec('e')","openRec('m')","money(","nav('ng')","task"];
+const ORDER=["nav('bat')","nav('stm')","nav('atp')","nav('fem')","openMahfuzat","openNamaz","openRec('e')","openRec('m')","money(","nav('ng')","task"];
 const rank=b=>{const o=(b.getAttribute('onclick')||'').toLowerCase();const i=ORDER.findIndex(k=>o.includes(k.toLowerCase()));return i<0?99:i};
 const CSS=`#app>#hf{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;padding:0;direction:ltr}
 #app #hf button{width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:3px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;grid-column:auto!important;background:linear-gradient(180deg,#fff,#f6efd8)!important;border:1.5px solid #c9a24a!important;border-bottom:4px solid #b88a2e!important;border-radius:14px!important;color:#14532d!important;font-size:clamp(15px,2.4vh,20px)!important;font-weight:700!important;line-height:1.55!important;overflow:hidden}
