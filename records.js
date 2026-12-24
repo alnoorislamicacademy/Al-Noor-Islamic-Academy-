@@ -464,15 +464,12 @@ window.openUrdu=function(){
 };
 
 /* ---------- तालीम के पन्ने की तहरीर उस्ताद ख़ुद बदले (इसी फ़ोन में) ---------- */
-let edOn=false;
 setInterval(()=>{
   const f=document.getElementById('f-edu');let d;try{d=f&&f.contentDocument}catch(e){}
   if(!d||!d.body||!d.getElementById('v-home'))return;
-  const teacher=!!sess&&sess.role==='teacher';
-  if(!teacher)edOn=false;
-  if(d.__ed){const b=d.getElementById('edbtn');if(b)b.style.display=teacher?'':'none';return}
+  if(d.__ed)return;
   d.__ed=1;
-  const skipN=n=>{const p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|NOSCRIPT)$/.test(p.tagName)||p.id==='edbtn'};
+  const skipN=n=>{const p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|NOSCRIPT)$/.test(p.tagName)};
   const apply=()=>{const m=S.get('alnoor_edits',{}),w=d.createTreeWalker(d.body,4);let n;   /* हर टेक्स्ट-टुकड़ा, चाहे बटन/बोल्ड/आइकन के साथ हो */
     while(n=w.nextNode()){
       if(skipN(n))continue;
@@ -480,28 +477,7 @@ setInterval(()=>{
       const k=n.__o.trim();if(!k)continue;
       const nv=m[k]?n.__o.replace(k,()=>m[k]):n.__o;
       if(n.nodeValue!==nv)n.nodeValue=nv;n.__n=nv}};
-  const b=d.createElement('button');b.id='edbtn';b.type='button';b.textContent='✏️';
-  b.style.cssText='position:fixed;bottom:80px;left:12px;z-index:9999;font-size:22px;padding:10px 14px;border-radius:30px;border:2px solid #14532d;background:#fff';
-  b.style.display=teacher?'':'none';
-  b.onclick=()=>{edOn=!edOn;b.textContent=edOn?'✅':'✏️';if(edOn)toast(Z('جس لائن کو بدلنا ہو اسے دبائیں','जिस लाइन को बदलना हो उसे दबाएँ','Jis line ko badalna ho use dabayein','Tap the line to change'))};
-  d.body.appendChild(b);
   d.__apply=apply;
-  d.addEventListener('click',e=>{
-    if(!edOn||e.target===b)return;
-    e.preventDefault();e.stopPropagation();
-    let n=null;
-    try{
-      const r=d.caretRangeFromPoint?d.caretRangeFromPoint(e.clientX,e.clientY):null;
-      if(r&&r.startContainer.nodeType===3)n=r.startContainer;
-      else if(d.caretPositionFromPoint){const p=d.caretPositionFromPoint(e.clientX,e.clientY);if(p&&p.offsetNode.nodeType===3)n=p.offsetNode}
-    }catch(_){}
-    if(!n||n.__o===undefined||!n.__o.trim())n=[...e.target.childNodes].find(x=>x.nodeType===3&&x.__o!==undefined&&x.__o.trim())||null;
-    if(!n)return toast('✏️ ✖');
-    const v=prompt(Z('نئی تحریر (خالی = اصل)','नई तहरीर (ख़ाली = असली वाली)','Nayi tehreer (khali = asli)','New text (empty = original)'),n.nodeValue.trim());
-    if(v===null)return;
-    const m=S.get('alnoor_edits',{}),k=n.__o.trim();if(v.trim())m[k]=v.trim();else delete m[k];
-    S.set('alnoor_edits',m);apply();
-  },true);
   let t;new d.defaultView.MutationObserver(()=>{clearTimeout(t);t=setTimeout(apply,200)}).observe(d.body,{childList:true,subtree:true,characterData:true});
   apply();
 },1500);
