@@ -188,7 +188,7 @@ function dates(){const d=new Date(),adj=+S.get('alnoor_hadj',0)||0,L={ur:'ur-IN'
  try{g=new Intl.DateTimeFormat(L,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){g=today()}
  return `<div>${h?'🌙 '+E(h):''}</div><small>${E(g)}</small>`}
 const banner=()=>`<img class="pbn" alt="Al Noor Islamic Academy" src="https://raw.githubusercontent.com/armankhagariawi-sudo/Al-Noor-Islamic-Academy-/refs/heads/main/file_00000000574c82118fa4ba52c8b072c6_1.png" onerror="this.onerror=null;this.src=BAN">`;window.banner=banner;
-const hero=(sub)=>`${banner()}<div class="hsm"><b>${t('salam')}</b>${dates()}${sub?'<div>'+sub+'</div>':''}</div>`;
+const hero=(sub)=>`<div class="hsm"><b>${t('salam')}</b>${dates()}${sub?'<div>'+sub+'</div>':''}</div>`;
 let DEF=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;document.querySelectorAll('.inst').forEach(b=>b.hidden=false)});
 const instBtn=()=>`<button class="btn alt inst" ${DEF?'':'hidden'} onclick="doInst()">${t('inst')}</button>${IOS?'<p class="mu" style="text-align:center">iPhone: Share ⬆ → Add to Home Screen</p>':''}`;
@@ -251,7 +251,7 @@ function enterStudent(){enter('student')}
 const EL={ur:'u',hi:'h',ro:'r',en:'r'};
 function pushLang(){const l=EL[LG];try{localStorage.setItem('lang',l)}catch(e){}const f=$('f-edu');try{if(f.srcdoc&&f.dataset.l!==l){const w=f.contentWindow;if(w&&w.setLang){w.setLang(l);f.dataset.l=l}}}catch(e){}}
 /* तालीम का पन्ना एक ही बार, पहले से (पीछे) तैयार रखो; ज़ुबान वही हो तो दोबारा न बनाओ */
-function eduLoad(){const f=$('f-edu');if(!f||!sess||f.srcdoc)return;pushLang();f.srcdoc=unpack('src-edu');f.dataset.l=EL[LG]}
+function eduLoad(){const f=$('f-edu');if(!f||!sess||f.srcdoc)return;pushLang();f.srcdoc=['guest','parent'].includes(sess.role)?unpack('src-edu').replace('</head>','<style>#v-home{display:none!important}</style></head>'):unpack('src-edu');f.dataset.l=EL[LG]}
 let EDUQ=null;
 function eduReady(w){const f=$('f-edu');if(!f||f.contentWindow!==w||f.dataset.ready==='1')return;f.dataset.ready='1';const q=EDUQ;EDUQ=null;if(q)q()}
 function applyL(){document.documentElement.lang={ur:'ur',hi:'hi',ro:'en',en:'en'}[LG];document.documentElement.dir=LG==='ur'?'rtl':'ltr';document.body.classList.toggle('ur',LG==='ur');$('hb').textContent=t('title');$('gt').textContent=t('gear');renderLogin()}
@@ -424,7 +424,7 @@ function showRcps(ids){const db=DataSrc.get(),fs=ids.map(id=>db.fees.find(x=>x.i
 function ppTab(x){PV.tab=x;PV.fs=0;renderPar();const e=$('p-par');if(e)e.scrollTop=0}
 function renderPar(){
  const db=DataSrc.get(),kids=childrenOf(db,sess.mobile),A=agg(db);
- if(!kids.length){$('p-par').innerHTML=`<div class="pg">${banner()}<div class="hsm"><b>${t('salam')}</b></div><div class="cd">${t('noKid')}</div></div>`;return}
+ if(!kids.length){$('p-par').innerHTML=`<div class="pg"><div class="hsm"><b>${t('salam')}</b></div><div class="cd">${t('noKid')}</div></div>`;return}
  if(!kids.some(k=>k.id===PV.sid))PV={sid:kids[0].id,m:null,open:false,tab:'sum'};
  const k=kids.find(x=>x.id===PV.sid),bn=(db.batches.find(b=>b.id==k.bid)||{}).name||'',td=today();
  const months=[...new Set([...Object.keys(A.att),...Object.keys(A.fee)].filter(x=>x.startsWith(k.id+'_')).map(x=>x.split('_')[1]))].sort().reverse();
@@ -465,7 +465,7 @@ function renderPar(){
   <button class="pp-b pri" onclick="ppPdf('rec')">${W('چنی ہوئی رسیدیں (ہر رسید الگ صفحہ)','चुनी हुई रसीदें (हर रसीद अलग पेज)','Chuni hui raseedein (har raseed alag page)')}</button><button class="pp-b" onclick="ppPdf('stm')">${W('📄 چنے ہوئے مہینے — ایک اسٹیٹمنٹ (کم صفحات)','📄 चुने हुए महीने — एक स्टेटमेंट (कम पेज)','📄 Chune hue mahine — ek statement (kam page)')}</button><button class="pp-b pri" onclick="ppFull()">${W('📚 مکمل اسٹیٹمنٹ (شروع سے آخر تک)','📚 पूरा स्टेटमेंट (A से Z सारा रिकॉर्ड)','📚 Poora statement (A se Z sara record)')}</button>`;
  }
  const TB=[['sum',t('pSum')],['att',t('nAtt')],['fee',t('fee')]];
- $('p-par').innerHTML=`<div class="pp"><div class="pp-bn">${banner()}</div><div class="pp-hd${kids.length>1||!k.active?'':' one'}"><div class="kname">${kids.length>1?`<select onchange="PV={sid:+this.value,m:null,open:false,tab:PV.tab};renderPar()">${kids.map(x=>`<option value="${x.id}" ${x.id===k.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>`:E(k.name)+(k.active?'':' <span class="bad">'+t('inact')+'</span>')}</div></div>
+ $('p-par').innerHTML=`<div class="pp"><div class="pp-hd${kids.length>1||!k.active?'':' one'}"><div class="kname">${kids.length>1?`<select onchange="PV={sid:+this.value,m:null,open:false,tab:PV.tab};renderPar()">${kids.map(x=>`<option value="${x.id}" ${x.id===k.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>`:E(k.name)+(k.active?'':' <span class="bad">'+t('inact')+'</span>')}</div></div>
  <div class="pp-body"><div class="pp-tabs">${TB.map(x=>`<button class="${x[0]===tab?'on':''}" onclick="ppTab('${x[0]}')">${x[1]}</button>`).join('')}</div>${body}</div></div>`;
  {const fl=$('ppfl');if(fl&&PV.fs)fl.scrollTop=PV.fs}}
 
@@ -794,7 +794,7 @@ async function pPhoto(tr){tr=tr||0;if(!sess||sess.role!=='parent')return;const n
  if(u&&!n.querySelector('img'))n.insertAdjacentHTML('afterbegin',`<img src="${u}" decoding="async" style="width:90px;height:110px;object-fit:cover;border-radius:10px;display:block;margin:auto">`);
  if(!u&&tr<3)setTimeout(()=>{const n2=document.querySelector('#p-par .kname');if(n2&&!n2.querySelector('img'))pPhoto(tr+1)},4000*(tr+1))}
 new MutationObserver(()=>{const kn=document.querySelector('#p-par .kname:not([data-p])');if(kn&&PV.sid){kn.dataset.p=1;pPhoto(0)}}).observe(document.body,{childList:true,subtree:true});
-window.topHtml=()=>banner().replace(/onerror="[^"]*"/,'onerror="this.remove()"').replace('<img ','<img style="width:100%;border-radius:14px" ')+'<div style="text-align:center;margin:6px 0 10px">'+dates()+'</div>';
+window.topHtml=()=>'<div style="text-align:center;margin:6px 0 10px">'+dates()+'</div>';
 /* टीचर होम के तीन गोल बटन एक लाइन में: कमाई, तालीमी रिकॉर्ड, काम (चारों ज़ुबान) */
 const RND={ur:['کمائی','کام'],hi:['कमाई','काम'],ro:['Kamai','Kaam'],en:['Earnings','Tasks']};
 const taskBtn=()=>{if(!window.Tasks)return'';const n=Tasks.late(),w=RND[LG]||RND.hi,
@@ -818,7 +818,7 @@ function renderMore(){
 /* होम के 12 बॉक्स */
 const HB=[['courses','ہمارے کورسز','हमारे कोर्सेज़','Hamare Courses','edu'],['rules','مکتب کے اصول','मकतब के उसूल','Maktab Ke Usool','card'],['time','اوقات و داخلہ','औक़ात व दाख़िला','Auqaat o Dakhila','home'],['fee','فیس کی ادائیگی','फ़ीस की अदायगी','Fees Ki Adaigi','card'],['sabaq','سبق یاد کرنے کا طریقہ','सबक़ याद करने का तरीक़ा','Sabaq Ka Tareeqa','edu'],['nisab','تین سالہ نصاب','तीन साला निसाब','Teen Sala Nisab','disk'],['modes','ہوم ٹیوشن و آن لائن','होम ट्यूशन व ऑनलाइन','Home Tuition o Online','home'],['books','کتابیں','किताबें','Kitabein','edu'],['videos','ویڈیوز','वीडियोज़','Videos','qr'],['faq','سوال و جواب','सवाल व जवाब','Sawal o Jawab','users'],['fb','مشورہ و رائے','मशवरा व राय','Mashwara o Raay','more'],['@urdu','اردو سیکھیں','उर्दू सीखें','Urdu Seekhein','edu']];
 function renderPub(){const i=Math.min(LI(),2)+1;
- const H=`<div class="pub">${sess.role==='guest'?`<div class="bn">${banner()}</div>`:''}<div class="g12">${HB.map(x=>`<button onclick="${x[0]==='@urdu'?'openUrdu()':x[0]?`openEdu('v-${x[0]}')`:`$('abt').scrollIntoView({behavior:'smooth'})`}">${svgI(ICN[x[4]])}<span>${x[i]}</span></button>`).join('')}</div><a class="btn wa" style="margin:0;padding:8px;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/919608480708">WhatsApp 9608480708</a></div><div class="cd" id="abt" style="margin:12px;text-align:center"><h3>النور اسلامک اکیڈمی</h3>نورانی قاعدہ، ناظرہ، حفظِ قرآن، اردو و دینیات کی تعلیم۔<br>بٹلا ہاؤس، اوکھلا، نئی دہلی</div><div style="display:flex;justify-content:center;gap:12px;margin:8px 0 14px"><a href="https://youtube.com/@armankhagariawi?si=unZEYZXI8grG7o_p" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="width:28px;height:28px;border-radius:50%;background:#14532d;border:1px solid #c9a24a;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></a><a href="https://www.facebook.com/armankhagariawi?mibextid=ZbWKwL" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="width:28px;height:28px;border-radius:50%;background:#14532d;border:1px solid #c9a24a;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M14 8h3V4h-3c-3 0-4 2-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/></svg></a></div>`;const el=$('p-pub');if(el._h!==H){el._h=H;el.innerHTML=H}}
+ const H=`<div class="pub"><div class="g12">${HB.map(x=>`<button onclick="${x[0]==='@urdu'?'openUrdu()':x[0]?`openEdu('v-${x[0]}')`:`$('abt').scrollIntoView({behavior:'smooth'})`}">${svgI(ICN[x[4]])}<span>${x[i]}</span></button>`).join('')}</div><a class="btn wa" style="margin:0;padding:8px;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/919608480708">WhatsApp 9608480708</a></div><div class="cd" id="abt" style="margin:12px;text-align:center"><h3>النور اسلامک اکیڈمی</h3>نورانی قاعدہ، ناظرہ، حفظِ قرآن، اردو و دینیات کی تعلیم۔<br>بٹلا ہاؤس، اوکھلا، نئی دہلی</div><div style="display:flex;justify-content:center;gap:12px;margin:8px 0 14px"><a href="https://youtube.com/@armankhagariawi?si=unZEYZXI8grG7o_p" target="_blank" rel="noopener noreferrer" aria-label="YouTube" style="width:28px;height:28px;border-radius:50%;background:#14532d;border:1px solid #c9a24a;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></a><a href="https://www.facebook.com/armankhagariawi?mibextid=ZbWKwL" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="width:28px;height:28px;border-radius:50%;background:#14532d;border:1px solid #c9a24a;display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M14 8h3V4h-3c-3 0-4 2-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/></svg></a></div>`;const el=$('p-pub');if(el._h!==H){el._h=H;el.innerHTML=H}}
 /* ---------- इम्पोर्ट + जाँच ---------- */
 let PARSED={},PEND=null,FILES=[];
 function detect(rows){const h=Object.keys(rows[0]||{}).join(',');return h.includes('fees_id')?'fees_register':h.includes('attendance_id')&&h.includes('batch_id')&&h.includes('status')&&!h.includes('staff_id')?'attendance_register':h.includes('student_guardian_name')?'student_profile':h.includes('batch_max_slots')?'batch_details':null}
@@ -913,9 +913,9 @@ HL.edu='edu';BACK.edu='home';
 const oldNav=buildNav;
 buildNav=()=>{if(!['guest','teacher'].includes(sess.role))return oldNav();$('nav').innerHTML=TABS[sess.role].map(x=>`<button id="n-${x[0]}" onclick="${x[0]==='qr'?'scan()':`go('${x[0]}')`}"><i>${svgI(ICN[x[1]])}</i>${x[2]}</button>`).join('')};
 const oldGo=go;
-go=(tab,f)=>{oldGo(tab,f);if(!sess)return;if(sess.role==='teacher')$('hb').innerHTML='النور اسلامک اکیڈمی<small>'+dates()+'</small>';
+go=(tab,f)=>{oldGo(tab,f);if(!sess)return;
  document.body.classList.toggle('prl',sess.role==='parent');
- if(sess.role==='parent'){const dd=document.createElement('div');dd.innerHTML=dates();$('hb').innerHTML='<span class="ht">'+E(t('title'))+'</span><span class="hdt">'+E([...dd.children].map(x=>x.textContent.replace('🌙','').trim()).filter(Boolean).join(' · '))+'</span>';}$('lgb').textContent='🌐';
+ if(sess.role==='parent'){}$('lgb').textContent='🌐';
  let p=$('plb');if(!p){p=document.createElement('button');p.id='plb';p.onclick=()=>showLogin('parent');$('hd').appendChild(p)}p.textContent={ur:'لاگ اِن',hi:'लॉग-इन'}[LG]||'Login';p.hidden=sess.role!=='guest';
  if(!$('plbcss')){const st=document.createElement('style');st.id='plbcss';st.textContent='#plb{flex:none!important;white-space:nowrap!important;font-size:13px!important;padding:7px 10px!important;margin-inline-start:6px!important;max-width:30vw;overflow:hidden;text-overflow:ellipsis}#hd #hb{min-width:0;flex:1 1 auto}#hd{flex-wrap:nowrap}';document.head.appendChild(st)}};
 const oldLogin=renderLogin;
@@ -1053,7 +1053,7 @@ function fzRender(){
  if(FZ.X)document.title=FZ.X.n+' - '+FZ.X.a}
 if(FZ.id){const fzGo=go;go=(tab,f)=>{fzGo(tab,f);
  if(sess&&sess.role==='guest'&&tab==='fee0'){document.body.classList.add('prl');
-  try{const dd=document.createElement('div');dd.innerHTML=dates();$('hb').innerHTML='<span class="ht">'+E(t('title'))+'</span><span class="hdt">'+E([...dd.children].map(x=>x.textContent.replace('🌙','').trim()).filter(Boolean).join(' · '))+'</span>'}catch(e){}
+  try{}catch(e){}
   fzRender();document.querySelectorAll('#main>section').forEach(s=>s.classList.toggle('on',s.id==='p-fee0'))}}}
 if(FZ.id&&FZ.st==='idle')fzLoad();
 
@@ -1415,7 +1415,7 @@ if(typeof sess!=='undefined'&&sess)document.body.classList.toggle('thome',sess.r
 window.tcAdd=v=>{try{const ok=Tasks.importData([{id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:v}]);taskSoon();return ok}catch(e){return false}};
 /* टीचर होम का बैनर: सेटिंग से बदलें */
 window.tcBanner=()=>{try{return localStorage.getItem('alnoor_tbanner')||''}catch(e){return''}};
-const tcShow=()=>{try{const im=$('f-mgmt').contentDocument.querySelector('.th-b');if(im)im.src=tcBanner()||'banner.jpg'}catch(e){}};
+const tcShow=()=>{$('ubn').src=tcBanner()||'banner.jpg'};
 function tcPick(inp){const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const w=Math.min(1600,im.width),c=document.createElement('canvas');c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   try{localStorage.setItem('alnoor_tbanner',c.toDataURL('image/jpeg',.82));tcShow();renderAcc();toast('✅')}catch(e){toast('❌ फ़ोटो सेव नहीं हुई')}};
@@ -1433,7 +1433,7 @@ const paint=()=>{if(typeof sess==='undefined'||!sess||sess.role!=='teacher')retu
  let h='',g='';const tmp=document.createElement('div');tmp.innerHTML=dates();
  h=((tmp.firstElementChild||tmp).textContent.match(/\d+\s[^\d]+?\s\d{4}/)||[''])[0];
  g=new Intl.DateTimeFormat({ur:'ur-IN',hi:'hi-IN',ro:'en-GB',en:'en-GB'}[LG],{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
- $('hb').innerHTML=`<span class="tnm">${NM[LG]}</span><small dir="${LG==='ur'?'rtl':'ltr'}">${h?h+' · ':''}${g}</small>`};
+ };
 const prev=go;go=(tab,f)=>{prev(tab,f);paint()};paint()}
 
 /* ===== महीना/क्लास/बच्चे की रिपोर्ट (#rcp) का असली PDF डाउनलोड: window.print() की जगह ===== */

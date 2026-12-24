@@ -1557,7 +1557,6 @@ function outer(){
   if(q&&!q.dataset.hf){q.dataset.hf=1;q.innerHTML='<svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round"><path d="M3 8V4h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 7h4v4H7zM13 7h4v4h-4zM7 13h4v4H7zM14 14h3v3"/></svg>'}
 }
 const st=document.createElement('style');
-st.textContent='#hd #lgb,#hd #gear{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important;width:48px!important;height:48px!important;min-height:0!important;overflow:hidden;font-size:26px!important}#hd #lgb[hidden],#hd #gear[hidden],#rmb{display:none!important}#hd{min-height:66px;box-sizing:border-box}#hd #lgb svg,#hd #gear svg{width:30px!important;height:30px!important}#n-qr i{width:42px!important;height:42px!important;margin:0 auto!important;border-width:2px!important;box-shadow:0 2px 6px rgba(184,138,46,.5)!important}';
 document.head.appendChild(st);
 function hook(){const f=document.getElementById('f-mgmt'),d=f&&f.contentDocument;
   if(!d||!d.body||d.__hfObs)return;d.__hfObs=1;d.addEventListener('load',()=>{try{home()}catch(e){}},true);
@@ -1626,3 +1625,88 @@ async function linkLogin(){
 }
 addEventListener('hashchange',linkLogin);setTimeout(linkLogin,300);
 })();
+
+/* ===== हर जगह एक जैसी ऊपरी पट्टी + 1600×400 बैनर (होम और तालीम) ===== */
+(()=>{
+const SHOW=['home','pub','par','edu','aca','stu'];
+const NM={ur:'النور اسلامک اکیڈمی',hi:'अल नूर इस्लामिक अकादमी',ro:'Al Noor Islamic Academy',en:'Al Noor Islamic Academy'};
+const im=$('ubn');
+im.onload=()=>tcHd(im);im.onerror=()=>{im.onerror=null;im.src=BAN};
+if(im.complete&&im.naturalWidth)tcHd(im);
+const fit=el=>{if(!el)return;el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&s>7)el.style.setProperty('font-size',(--s)+'px','important')};
+function title(){
+  const tmp=document.createElement('div');tmp.innerHTML=dates();
+  const h=((tmp.firstElementChild||tmp).textContent.match(/\d+\s[^\d]+?\s\d{4}/)||[''])[0];
+  const g=new Intl.DateTimeFormat({ur:'ur-IN',hi:'hi-IN',ro:'en-GB',en:'en-GB'}[LG],{day:'numeric',month:'short',year:'numeric'}).format(new Date());
+  $('hb').innerHTML=`<span class="tnm">${NM[LG]}</span><small dir="${LG==='ur'?'rtl':'ltr'}">${h?h+' · ':''}${g}</small>`;
+  fit($('hb').querySelector('.tnm'));fit($('hb').querySelector('small'));
+}
+function paint(){
+  const on=!!sess&&SHOW.includes(curTab);
+  $('tcal').hidden=on&&sess.role==='parent';
+  document.body.classList.toggle('uni',on);
+  document.body.classList.toggle('nob',on&&!bannerPage());
+  if(!sess)return;
+  title();setTimeout(title,300);
+  if(!on)return;
+  const src=tcBanner()||'banner.jpg';if(im.getAttribute('src')!==src)im.src=src;
+}
+new MutationObserver(()=>{if(sess&&!$('hb').querySelector('.tnm'))title()}).observe($('hb'),{childList:true});
+const prev=go;go=(tab,f)=>{prev(tab,f);paint();};
+addEventListener('resize',()=>{if(sess)title()});
+paint();
+document.fonts&&document.fonts.ready.then(()=>{if(sess)title()});
+})();
+
+/* बिना लॉगिन / पैरेंट तालीम: 12 बॉक्स बैनर के नीचे बची जगह में फ़िट */
+{const s=document.createElement('style');s.textContent=`html body.uni.uni #shell #main #p-pub .pub{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column;box-sizing:border-box;gap:6px;padding:6px 8px;margin:0}
+html body.uni.uni #shell #main #p-pub .g12{flex:1 1 0!important;height:auto!important;min-height:0!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-auto-rows:0!important;gap:6px!important;margin:0!important}
+html body.uni.uni #shell #main #p-pub .g12 button{height:auto!important;min-height:0!important;aspect-ratio:auto!important;overflow:hidden}
+html body.uni.uni #shell #main #p-pub .pub>.btn{flex:none!important}`;document.head.appendChild(s)}
+
+/* ===== v90: बैनर सिर्फ़ होम + तालीम पर, तालीम के डिब्बे फ़िट, बैनर सबके लिए क्लाउड से ===== */
+const eduDoc=()=>{try{return $('f-edu').contentDocument}catch(e){return null}};
+const eduView=()=>{const v=eduDoc()?.querySelector('.view.on');return v?v.id:'v-home'};
+function bannerPage(){
+  if(curTab==='par')return (PV.tab||'sum')==='sum';
+  if(curTab==='edu')return eduView()==='v-home';
+  return true;
+}
+const nob=()=>{if(document.body.classList.contains('uni'))document.body.classList.toggle('nob',!bannerPage())};
+new MutationObserver(nob).observe($('p-par'),{childList:true,subtree:true});
+/* तालीम के 12 डिब्बे बिना स्क्रॉल के; अंदर के पन्ने पर बैनर हटे */
+function eduFit(){const d=eduDoc();if(!d||!d.head||!d.getElementById('v-home')||d.getElementById('ufit'))return;
+  const s=d.createElement('style');s.id='ufit';s.textContent=`#v-home.on{display:flex!important;flex-direction:column;height:calc(100vh - 16px);overflow:hidden}
+body:has(#v-home.on){overflow:hidden!important;padding:0!important;margin:0}body:has(#v-home.on) .wrap{padding:8px!important;margin:0 auto}
+#v-home.on>:not(.grid){display:none!important}
+#v-home.on .grid{flex:1;min-height:0;margin:0!important;grid-template-rows:repeat(4,minmax(0,1fr))}
+#v-home.on .grid>*{height:auto!important;min-height:0!important;padding:3px!important;overflow:hidden;gap:2px!important;line-height:1.35!important}
+#v-home.on .grid>* i{width:clamp(30px,6.5vh,48px)!important;height:clamp(30px,6.5vh,48px)!important;font-size:clamp(15px,3vh,22px)!important;margin:0!important;flex:none}`;
+  d.head.appendChild(s);
+  new MutationObserver(()=>{nob();oneGrid()}).observe(d.body,{subtree:true,attributes:true,attributeFilter:['class']});nob();}
+$('f-edu').addEventListener('load',()=>setTimeout(eduFit,100));
+/* बिना लॉगिन / पैरेंट: 12 डिब्बों वाला सिर्फ़ पहला पन्ना */
+function oneGrid(){setTimeout(()=>{if(sess&&['guest','parent'].includes(sess.role)&&curTab==='edu'&&$('f-edu').dataset.ready==='1'&&eduView()==='v-home'){const h=sess.role==='guest'?'pub':'aca';NAVS=NAVS.filter(x=>x!=='edu'&&x!==h);go(h,true)}},60)}
+{const prev=go;go=(tab,f)=>{prev(tab,f);eduFit();setTimeout(eduFit,800);oneGrid();nob()}}
+/* बैनर: टीचर बदले तो सबके फ़ोन पर बदले */
+const BDOC='feeLinks/appbanner';
+const redraw=()=>{if(curTab)go(curTab,true)};
+async function bannerPull(){try{
+  const r=await fetch(FS+BDOC,{cache:'no-store'});if(!r.ok)return;
+  const img=JSON.parse((await r.json()).fields.j.stringValue).img;
+  if(img===tcBanner())return;
+  img?localStorage.setItem('alnoor_tbanner',img):localStorage.removeItem('alnoor_tbanner');redraw();
+}catch(e){}}
+async function bannerPush(img){
+  try{await fsPut(await fsHead(),BDOC,'',{img});toast('✅ बैनर सबके लिए बदल गया')}
+  catch(e){toast('❌ बैनर सिर्फ़ इस फ़ोन पर बदला: '+e.message)}
+}
+window.tcPick=inp=>{const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=1600;c.height=400;
+    const k=Math.max(1600/im.width,400/im.height);c.getContext('2d').drawImage(im,(1600-im.width*k)/2,0,im.width*k,im.height*k);URL.revokeObjectURL(u);
+    const d=c.toDataURL('image/jpeg',.82);try{localStorage.setItem('alnoor_tbanner',d)}catch(e){return toast('❌ फ़ोटो सेव नहीं हुई')}
+    renderAcc();bannerPush(d)};
+  im.onerror=()=>toast('❌ यह फ़ोटो नहीं खुली');im.src=u};
+window.tcReset=()=>{try{localStorage.removeItem('alnoor_tbanner')}catch(e){}renderAcc();bannerPush('')};
+eduFit();bannerPull();addEventListener('online',bannerPull);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bannerPull()});

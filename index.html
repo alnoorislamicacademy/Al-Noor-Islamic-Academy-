@@ -40,7 +40,9 @@ fetch('manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).cat
 </div></div>
 
 <div id="shell" hidden>
- <div id="hd"><button class="bk" id="bk" onclick="phoneBack()" aria-label="Back" hidden>←</button><img class="hl lg-img" alt=""><b id="hb"></b><button id="lgb" onclick="pickLang()" aria-label="Language" style="margin-inline-start:auto;flex:none;font-size:22px;background:none;border:0;color:inherit;padding:6px 10px">🌐</button><button id="gear" onclick="openSet()" aria-haspopup="dialog">⚙️ <span id="gt"></span></button></div>
+ <div id="hd"><button class="bk" id="bk" onclick="phoneBack()" aria-label="Back" hidden>←</button><img class="hl lg-img" alt=""><b id="hb"></b><button id="lgb" onclick="pickLang()" aria-label="Language">🌐</button><button id="gear" onclick="openSet()" aria-haspopup="dialog">⚙️ <span id="gt"></span></button></div>
+ <img id="ubn" alt="Al Noor Islamic Academy">
+ <script>try{document.getElementById("ubn").src=localStorage.getItem("alnoor_tbanner")||"banner.jpg"}catch(e){}</script>
  <div id="main">
   <section id="p-pub"></section>
   <section id="p-dash"></section>
