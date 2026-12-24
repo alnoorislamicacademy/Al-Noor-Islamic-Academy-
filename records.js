@@ -1630,7 +1630,7 @@ addEventListener('hashchange',linkLogin);setTimeout(linkLogin,300);
 (()=>{
 const SHOW=['fee0','home','pub','par','edu','aca','stu'];
 const NM={ur:'النور اسلامک اکیڈمی',hi:'अल नूर इस्लामिक अकादमी',ro:'Al Noor Islamic Academy',en:'Al Noor Islamic Academy'};
-const im=$('ubn');
+const im=window.UBN=$('ubn');
 im.onload=()=>tcHd(im);im.onerror=()=>{im.onerror=null;im.src=BAN};
 if(im.complete&&im.naturalWidth)tcHd(im);
 const fit=el=>{if(!el)return;el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&s>7)el.style.setProperty('font-size',(--s)+'px','important')};
@@ -1645,7 +1645,9 @@ function paint(){
   const on=!!sess&&SHOW.includes(curTab);
   $('tcal').hidden=on&&sess.role==='parent';
   document.body.classList.toggle('uni',on);
-  document.body.classList.toggle('nob',on&&!bannerPage());
+  const want=!on||bannerPage();
+  document.body.classList.toggle('nob',on&&!want);
+  putBanner(want);
   if(!sess)return;
   title();setTimeout(title,300);
   if(!on)return;
@@ -1670,9 +1672,17 @@ const eduView=()=>{const v=eduDoc()?.querySelector('.view.on');return v?v.id:'v-
 function bannerPage(){
   if(curTab==='par')return (PV.tab||'sum')==='sum';
   if(curTab==='edu')return eduView()==='v-home';
+  /* टीचर: स्टूडेंट, हाज़िरी और फ़ीस के पन्नों में बैनर नहीं */
+  if(curTab==='home'&&sess&&sess.role==='teacher'&&['bs','stm','atp','fem'].includes(mgRoute()))return false;
   return true;
 }
-const nob=()=>{if(document.body.classList.contains('uni'))document.body.classList.toggle('nob',!bannerPage())};
+function mgRoute(){try{return $('f-mgmt').contentWindow.eval('st[1]?st[1][0]:""')}catch(e){return ''}}
+/* जहाँ बैनर नहीं चाहिए वहाँ वह पेज से निकाल दिया जाता है (छिपाया नहीं जाता) */
+function putBanner(want){const im=window.UBN;if(!want)im.remove();else if(!im.isConnected)$('main').before(im)}
+const nob=()=>{if(!document.body.classList.contains('uni'))return;const want=bannerPage();document.body.classList.toggle('nob',!want);putBanner(want)};
+/* मैनेजमेंट के अंदर पन्ना बदलते ही जाँचो */
+function mgWatch(){try{const d=$('f-mgmt').contentDocument,a=d&&d.getElementById('app');if(!a||a.dataset.bw)return;a.dataset.bw='1';new MutationObserver(nob).observe(a,{childList:true});nob()}catch(e){}}
+{const prev=window.mgReady;window.mgReady=w=>{prev(w);mgWatch()}}
 new MutationObserver(nob).observe($('p-par'),{childList:true,subtree:true});
 /* तालीम के 12 डिब्बे बिना स्क्रॉल के; अंदर के पन्ने पर बैनर हटे */
 function eduFit(){const d=eduDoc();if(!d||!d.head||!d.getElementById('v-home')||d.getElementById('ufit'))return;
@@ -1687,7 +1697,8 @@ body:has(#v-home.on){overflow:hidden!important;padding:0!important;margin:0}body
 $('f-edu').addEventListener('load',()=>setTimeout(eduFit,100));
 /* बिना लॉगिन / पैरेंट: 12 डिब्बों वाला सिर्फ़ पहला पन्ना */
 function oneGrid(){setTimeout(()=>{if(sess&&['guest','parent'].includes(sess.role)&&curTab==='edu'&&$('f-edu').dataset.ready==='1'&&eduView()==='v-home'){const h=sess.role==='guest'?'pub':'aca';NAVS=NAVS.filter(x=>x!=='edu'&&x!==h);go(h,true)}},60)}
-{const prev=go;go=(tab,f)=>{prev(tab,f);eduFit();setTimeout(eduFit,800);oneGrid();nob()}}
+{const prev=go;go=(tab,f)=>{prev(tab,f);eduFit();setTimeout(eduFit,800);oneGrid();mgWatch();nob()}}
+mgWatch();
 /* बैनर: टीचर बदले तो सबके फ़ोन पर बदले */
 const BDOC='feeLinks/appbanner';
 const redraw=()=>{if(curTab)go(curTab,true)};

@@ -1415,7 +1415,7 @@ if(typeof sess!=='undefined'&&sess)document.body.classList.toggle('thome',sess.r
 window.tcAdd=v=>{try{const ok=Tasks.importData([{id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:v}]);taskSoon();return ok}catch(e){return false}};
 /* टीचर होम का बैनर: सेटिंग से बदलें */
 window.tcBanner=()=>{try{return localStorage.getItem('alnoor_tbanner')||''}catch(e){return''}};
-const tcShow=()=>{$('ubn').src=tcBanner()||'banner.jpg'};
+const tcShow=()=>{(window.UBN||$('ubn')).src=tcBanner()||'banner.jpg'};
 function tcPick(inp){const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const w=Math.min(1600,im.width),c=document.createElement('canvas');c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   try{localStorage.setItem('alnoor_tbanner',c.toDataURL('image/jpeg',.82));tcShow();renderAcc();toast('✅')}catch(e){toast('❌ फ़ोटो सेव नहीं हुई')}};
