@@ -1628,7 +1628,7 @@ addEventListener('hashchange',linkLogin);setTimeout(linkLogin,300);
 
 /* ===== हर जगह एक जैसी ऊपरी पट्टी + 1600×400 बैनर (होम और तालीम) ===== */
 (()=>{
-const SHOW=['home','pub','par','edu','aca','stu'];
+const SHOW=['fee0','home','pub','par','edu','aca','stu'];
 const NM={ur:'النور اسلامک اکیڈمی',hi:'अल नूर इस्लामिक अकादमी',ro:'Al Noor Islamic Academy',en:'Al Noor Islamic Academy'};
 const im=$('ubn');
 im.onload=()=>tcHd(im);im.onerror=()=>{im.onerror=null;im.src=BAN};

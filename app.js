@@ -1031,7 +1031,7 @@ window.fzSelT=i=>{const a=FZ.sel,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);fzRe
 window.fzSelAll=()=>{const n=FZ.R.map((_,i)=>i);FZ.sel=n.every(x=>FZ.sel.includes(x))?[]:n;fzRender()};
 function fzShell(inner){
  const X=FZ.X,TB=[['sum',fzT('pSum')],['att',fzT('nAtt')],['fee',fzT('fee')],['edu',fzT('tEdu')]];
- return `<div class="pp"><div class="pp-hd one"><div class="kname">${E(X?X.n:fz('title0'))}</div></div><div class="pp-body"><div class="pp-bn">${typeof banner==='function'?banner():''}</div><div class="pp-tabs">${TB.map(x=>`<button class="${x[0]===FZ.tab?'on':''}" onclick="fzTab('${x[0]}')">${x[1]}${x[0]==='fee'?'':' 🔒'}</button>`).join('')}</div>${inner}</div></div>`}
+ return `<div class="pp"><div class="pp-hd one"><div class="kname">${E(X?X.n:fz('title0'))}</div></div><div class="pp-body"><div class="pp-tabs">${TB.map(x=>`<button class="${x[0]===FZ.tab?'on':''}" onclick="fzTab('${x[0]}')">${x[1]}${x[0]==='fee'?'':' 🔒'}</button>`).join('')}</div>${inner}</div></div>`}
 const fzLock=k=>`<div class="pp-c ctr" style="text-align:center"><div style="font-size:42px">🔒</div><b>${E(fz('lockT'))}</b><div class="pp-l" style="margin:8px 0">${E(fz('lk_'+k))}</div><div class="pp-l">${E(fz('lockS'))}</div><button class="pp-b pri" onclick="fzTab('fee')">${E(fz('gof'))}</button></div>`+fzLogBox();
 function fzFee(){
  if(FZ.st!=='ok')return `<div class="pp-c ctr" style="text-align:center">${FZ.st==='fail'?E(FZ.code===404?fz('off'):fz('err')+(FZ.code?' ('+FZ.code+')':'')):E(fz('ld'))}</div>`+fzLogBox();

@@ -1,5 +1,5 @@
 // Al Noor Islamic Academy - service worker
-const CACHE='alnoor-v91';
+const CACHE='alnoor-v92';
 const IMG='alnoor-img'; // तस्वीरें: ऐप अपडेट होने पर भी फ़ोन में रहें
 const SHELL=['./','index.html','fee.html','style.css','app.js','tasks.js','guide.js','records.js','mahfuzat.html','mahfuzat-img.css','images.js','edu-src.js','mgmt-src.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // आइकन, ID card का QR और Excel की लाइब्रेरी भी पहले से रख लो
@@ -10,6 +10,7 @@ self.addEventListener('install',e=>{
     /* ऐप की सारी फ़ाइलें उतरें तभी नया वर्ज़न लगे, वरना पुराना ही चलता रहे */
     await Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'}))));
     /* बाहरी लाइब्रेरी न आए तो पुरानी कॉपी ले लो, इससे अपडेट न रुके */
+    self.skipWaiting();
     await Promise.allSettled(LIBS.map(async u=>{try{await c.add(u)}catch(_){const o=await caches.match(u);if(o)await c.put(u,o)}}));
   })());
 });
