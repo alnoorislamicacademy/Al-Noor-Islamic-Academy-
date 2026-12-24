@@ -271,7 +271,7 @@ let sess=null,curTab=null;
 async function savePhoto(id,u){const p=KPH();p[id]=u;S.set('alnoor_ph',p);try{await fsPut(await fsHead(),'photos/'+id,mob(DataSrc.get().students.find(x=>String(x.id)===String(id))||{}),u)}catch(e){alert('फ़ोन में सेव, Cloud में नहीं: '+e.message)}}
 function buildNav(){$('nav').innerHTML=TABS[sess.role].map(x=>`<button id="n-${x[0]}" onclick="go('${x[0]}')"><i>${x[1]}</i>${PT[LG]&&PT.k.includes(x[2])||PT.k.includes(x[2])?P(x[2]):t(x[2])}</button>`).join('')}
 /* टीचर को हमेशा नीचे की पट्टी; पैरेंट/स्टूडेंट को सिर्फ़ तब जब वे होम से बाहर हों */
-function navVis(){$('nav').hidden=false;$('gear').hidden=sess.role==='guest';$('bk').hidden=curTab===HOME[sess.role]}
+function navVis(){$('nav').hidden=false;const mb=$('n-more');if(mb)mb.style.display=sess.role==='teacher'?'none':'';$('gear').hidden=sess.role==='guest';$('bk').hidden=curTab===HOME[sess.role]}
 function enter(role,mobile){if(role!=='guest'){if(!LCHOSEN){S.set('alnoor_lang',LG);LCHOSEN=true}SS.set({role,mobile})}sess={role,mobile};NAVS=[];curTab=null;MGR=null;['f-mgmt','f-edu'].forEach(fresh);$('login').hidden=true;$('shell').hidden=false;buildNav();go(HOME[role]);setTimeout(eduLoad,1200)}
 function logout(){SS.set(null);enter('guest')}
 function go(tab,force){
@@ -449,7 +449,6 @@ function renderPar(){
   body=`${hint}<div class="pp-c ctr pp-st ${TS[0]}">${t(TS[2])}</div>
   <div class="pp-c ctr pp-due ${fb?'no':'ok'}"><b>${due>0?t('fDue')+' '+inr(due):late?t('late'):t('feeOk')}</b>${nxt?`<div class="pp-l">${t('nextFee')}: ${fdd(nxt)}</div>`:''}${fb?payBtn+payDet:''}</div>
   <div class="pp-c pp-mon">${ring(mon,62,48)}</div>
-  <div class="pp-c pp-tm"><b>${t('tMsg')}</b><div style="white-space:pre-wrap;font-size:13px;color:#5d5a4e">${msg?E(msg):W('یہاں استاد کا پیغام نظر آئے گا۔','यहाँ उस्ताद का पैग़ाम नज़र आएगा।','Yahan ustaad ka paigham nazar aayega.')}</div></div>
   <a class="pp-b wa" href="${wa}" target="_blank" rel="noopener">${t('waBtn')}</a>`;
  }else if(tab==='att'){
   body=`<div class="pp-g pp-g2">${card(tot.P,t('hP'))}${card(tot.A,t('hA'),'rd2')}${card(tot.L,t('hL'))}${card(tot.H,t('hH'),'gy')}</div>
@@ -527,7 +526,28 @@ function closeSet(){$('set').hidden=true}
 function syncCard(){
  return `<div class="cd"><h3>☁️ Cloud और Google Sheet</h3><p style="margin:6px 0"><span class="ok">मुख्य डेटा Cloud (Firebase) में है।</span><br>Google Sheet अब ऐप से नहीं जुड़ती। वह रोज़ रात ख़ुद Cloud से कॉपी लेती है, सिर्फ़ देखने और बचाव के लिए।</p></div>`}
 function shareApp(){const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'Al Noor Islamic Academy',url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent('Al Noor Islamic Academy\n'+u))}
+function setRow(on,ic,tx,sub){return `<button class="sr" onclick="${on}"><span>${ic} ${tx}</span><small>${sub||''} ›</small></button>`}
+function goCard(tab,word){closeSet();go(tab);setTimeout(()=>{const h=[...document.querySelectorAll('#p-'+tab+' h3')].find(x=>x.textContent.includes(word));if(h)h.scrollIntoView()},300)}
+function teacherSet(){
+ const db=DataSrc.get(),d=bkDays(db),bk=d>900?t('bkNever'):d<1?t('bkToday'):t('bkDays').replace('{n}',d);
+ if(S.get('alnoor_wam','def')!=='def')S.set('alnoor_wam','def');
+ $('setc').innerHTML=`<style>.sr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 4px;border:0;border-bottom:1px solid var(--ln);background:none;font:inherit;font-weight:700;text-align:start;color:inherit;cursor:pointer;box-sizing:border-box}.sr small{font-weight:400;opacity:.7}details>summary.sr{list-style:none}</style>
+ <h3>⚙️ ${t('gear')}</h3>
+ ${setRow("closeSet();go('acc')",'👥',t('tAcc'),'PIN')}
+ ${setRow("goCard('acc','हिजरी')",'🌙','हिजरी तारीख़')}
+ <div id="remslot"></div>
+ ${setRow("closeSet();go('macc')",'🏫','Academy की जानकारी','फ़ीस लिंक · Restore')}
+ <details><summary class="sr"><span>💾 डेटा और Backup</span><small>${bk} ›</small></summary><div style="padding-inline-start:14px">
+ ${fbOn()?'<p class="mu">मुख्य डेटा Cloud (Firebase) में है।</p>'+setRow('closeSet();cloudSave()','⬆️','Cloud में सेव करें')+setRow('closeSet();cloudLoad()','⬇️','Cloud से डेटा लाएँ'):''}
+ ${setRow('closeSet();backupNow()','💾',t('bkp'))}
+ ${setRow("closeSet();go('imp')",'📥',t('tImp'))}</div></details>
+ ${setRow("goCard('acc','क्लाउड-तैयार')",'🗓️','महीने का डेटा डाउनलोड')}
+ ${instBtn()}
+ ${setRow('shareApp()','↗️','Share app')}
+ <button class="btn red" onclick="closeSet();logout()">🚪 ${t('out')}</button>
+ <button class="btn alt" onclick="closeSet()">${t('close')}</button>`}
 function renderSet(){
+ if(sess.role==='teacher')return teacherSet();
  const r={teacher:'rTea',parent:'rPar',student:'rStu'}[sess.role];
  $('setc').innerHTML=`<h3>⚙️ ${t('gear')}</h3><p class="mu">${t(r)}</p>
  <label>🌐 ${t('lang')}</label><div class="lg" dir="ltr">${LGS.map(l=>`<button class="${l===LG?'on':''}" onclick="setL('${l}')">${LGN[l]}</button>`).join('')}</div>
@@ -845,9 +865,9 @@ function renderAcc(){
  $('p-acc').innerHTML=`<div class="pg"><div class="cd"><h3>👥 पैरेंट्स के लॉग-इन</h3><p class="mu">बच्चे के मोबाइल नंबर से अपने-आप जुड़ता है। हर नंबर के लिए PIN बनाकर पैरेंट को दें।</p>${AMSG?`<div class="warn">${E(AMSG)}</div>`:''}<input placeholder="नाम या नंबर खोजें" value="${E(AQ)}" onchange="AQ=this.value;renderAcc()">
  <div class="tw" style="max-height:340px;overflow:auto"><table><tr><th>मोबाइल</th><th>बच्चे</th><th>PIN</th></tr>${list.slice(0,150).map(m=>`<tr><td>${m}</td><td style="white-space:normal">${E(by[m].map(s=>s.name).join(', '))}</td><td>${Auth.hasParent(m)?'<span class="ok">✔ बना है</span><br>':''}<input id="pin-${m}" inputmode="numeric" placeholder="नया PIN" style="width:90px;margin:2px 0;padding:4px 6px"> <button class="btn sm" onclick="setPin('${m}')">${Auth.hasParent(m)?'बदलें':'बनाएँ'}</button></td></tr>`).join('')}</table></div><p class="mu">${list.length} नंबर${list.length>150?' (पहले 150 दिख रहे, खोज से घटाएँ)':''}</p></div>
  ${msgCard()}<div class="cd"><h3>☁️ क्लाउड-तैयार डेटा</h3><p class="mu">"1 बच्चा + 1 महीना" ढाँचा: Firestore में हाज़िरी की हर एंट्री अलग लिखने की जगह एक महीने का एक दस्तावेज़ बनता है।</p><button class="btn alt" onclick="expCloud()">⬇️ महीनेवार JSON डाउनलोड</button></div>
- <div class="cd"><h3>🔐 टीचर PIN</h3><input id="op" type="password" inputmode="numeric" placeholder="मौजूदा PIN"><input id="np" type="password" inputmode="numeric" placeholder="नया PIN (4+ अंक)"><button class="btn alt" onclick="chgT()">टीचर PIN बदलें</button></div></div>`}
+ ${fbOn()?'':`<div class="cd"><h3>🔐 टीचर PIN</h3><input id="op" type="password" inputmode="numeric" placeholder="मौजूदा PIN"><input id="np" type="password" inputmode="numeric" placeholder="नया PIN (4+ अंक)"><button class="btn alt" onclick="chgT()">टीचर PIN बदलें</button></div>`}</div>`}
 let AMSG='';
-function msgCard(){const adj=+S.get('alnoor_hadj',0)||0;return `<div class="cd"><h3>💬 पैरेंट्स के लिए संदेश</h3><p class="mu">यह संदेश सेव दबाते ही सब पैरेंट्स के फ़ोन पर पहुँच जाएगा (कुछ मिनट में)।</p><textarea id="pmsg" rows="3" style="width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:10px;font:inherit">${E(S.get('alnoor_msg',''))}</textarea><button class="btn sm" onclick="saveMsg()">सेव करें</button></div><div class="cd"><h3>🌙 हिजरी तारीख़ में फ़र्क</h3><select onchange="S.set('alnoor_hadj',+this.value);AMSG='✅ सेव';renderAcc();autoSync()">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${adj===n?'selected':''}>${n>0?'+':''}${n} दिन</option>`).join('')}</select><p class="mu">भारत में चाँद दिखने के हिसाब से तारीख़ सऊदी (उम्म-उल-क़ुरा) कैलेंडर से 1 दिन आगे-पीछे हो सकती है।</p></div>`}
+function msgCard(){const adj=+S.get('alnoor_hadj',0)||0;return `<div class="cd"><h3>🌙 हिजरी तारीख़ में फ़र्क</h3><select onchange="S.set('alnoor_hadj',+this.value);AMSG='✅ सेव';renderAcc();autoSync()">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${adj===n?'selected':''}>${n>0?'+':''}${n} दिन</option>`).join('')}</select><p class="mu">भारत में चाँद दिखने के हिसाब से तारीख़ सऊदी (उम्म-उल-क़ुरा) कैलेंडर से 1 दिन आगे-पीछे हो सकती है।</p></div>`}
 function saveMsg(){S.set('alnoor_msg',$('pmsg').value.trim());AMSG='✅ संदेश सेव हो गया और सब पैरेंट्स को जा रहा है';try{window.pubMsg&&pubMsg()}catch(e){}renderAcc()}
 async function setPin(m){const p=(($('pin-'+m)||{}).value||'').trim();
  if(fbOn())AMSG=await makeParent(m,p);
@@ -1184,8 +1204,8 @@ addEventListener('online',pullRem);
 const oldRenderSet=renderSet;
 renderSet=()=>{oldRenderSet();if(!sess||sess.role!=='teacher')return;
  const d=document.createElement('div');
- d.innerHTML=`<label>📝 फ़ीस रिमाइंडर का मैसेज</label><textarea id="remt" rows="6" style="width:100%;box-sizing:border-box;padding:10px;font:inherit">${E(remCustom()||REMDEF)}</textarea><p class="mu">{नाम} = बच्चे का नाम, {रकम} = बाकी फ़ीस, {UPI} = UPI ID. ये शब्द ऐसे ही रहने दें। फ़ीस का लिंक आख़िर में अपने-आप जुड़ेगा।</p><button class="btn" onclick="saveRem($('remt').value)">मैसेज सेव करें</button><button class="btn alt" onclick="saveRem('');renderSet()">पहले वाला मैसेज वापस लाएँ</button>`;
- $('setc').insertBefore(d,$('setc').querySelector('.btn.red'));
+ d.innerHTML=`<details><summary class="sr"><span>📝 फ़ीस रिमाइंडर का मैसेज</span><small>›</small></summary><textarea id="remt" rows="6" style="width:100%;box-sizing:border-box;padding:10px;font:inherit">${E(remCustom()||REMDEF)}</textarea><p class="mu">{नाम} = बच्चे का नाम, {रकम} = बाकी फ़ीस, {UPI} = UPI ID. ये शब्द ऐसे ही रहने दें। फ़ीस का लिंक आख़िर में अपने-आप जुड़ेगा।</p><button class="btn" onclick="saveRem($('remt').value)">मैसेज सेव करें</button><button class="btn alt" onclick="saveRem('');renderSet()">पहले वाला मैसेज वापस लाएँ</button></details>`;
+ $('remslot').appendChild(d);
 };
 
 /* हर बच्चे का लिंक-कोड सब फ़ोन में एक ही रहे: private/feecodes */
