@@ -527,21 +527,26 @@ function syncCard(){
  return `<div class="cd"><h3>☁️ Cloud और Google Sheet</h3><p style="margin:6px 0"><span class="ok">मुख्य डेटा Cloud (Firebase) में है।</span><br>Google Sheet अब ऐप से नहीं जुड़ती। वह रोज़ रात ख़ुद Cloud से कॉपी लेती है, सिर्फ़ देखने और बचाव के लिए।</p></div>`}
 function shareApp(){const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'Al Noor Islamic Academy',url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent('Al Noor Islamic Academy\n'+u))}
 function setRow(on,ic,tx,sub){return `<button class="sr" onclick="${on}"><span>${ic} ${tx}</span><small>${sub||''} ›</small></button>`}
-function goCard(tab,word){closeSet();go(tab);setTimeout(()=>{const h=[...document.querySelectorAll('#p-'+tab+' h3')].find(x=>x.textContent.includes(word));if(h)h.scrollIntoView()},300)}
+/* पुराने पन्नों पर सिर्फ़ चुना हुआ हिस्सा दिखे */
+let ONLY=null;
+function goOnly(tab,key){closeSet();ONLY={tab,key};go(tab)}
 function teacherSet(){
  const db=DataSrc.get(),d=bkDays(db),bk=d>900?t('bkNever'):d<1?t('bkToday'):t('bkDays').replace('{n}',d);
  if(S.get('alnoor_wam','def')!=='def')S.set('alnoor_wam','def');
  $('setc').innerHTML=`<style>.sr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 4px;border:0;border-bottom:1px solid var(--ln);background:none;font:inherit;font-weight:700;text-align:start;color:inherit;cursor:pointer;box-sizing:border-box}.sr small{font-weight:400;opacity:.7}details>summary.sr{list-style:none}</style>
  <h3>⚙️ ${t('gear')}</h3>
- ${setRow("closeSet();go('acc')",'👥',t('tAcc'),'PIN')}
- ${setRow("goCard('acc','हिजरी')",'🌙','हिजरी तारीख़')}
+ ${setRow("goOnly('acc','log')",'👥',t('tAcc'),'PIN')}
+ ${setRow("goOnly('acc','fee')",'🔗','फ़ीस लिंक')}
+ ${setRow("goOnly('acc','ban')",'🖼️','बैनर बदलें')}
+ ${setRow("goOnly('acc','hij')",'🌙','हिजरी तारीख़')}
  <div id="remslot"></div>
- ${setRow("closeSet();go('macc')",'🏫','Academy की जानकारी','फ़ीस लिंक · Restore')}
+ ${setRow("goOnly('macc','info')",'🏫','Academy की जानकारी')}
  <details><summary class="sr"><span>💾 डेटा और Backup</span><small>${bk} ›</small></summary><div style="padding-inline-start:14px">
  ${fbOn()?'<p class="mu">मुख्य डेटा Cloud (Firebase) में है।</p>'+setRow('closeSet();cloudSave()','⬆️','Cloud में सेव करें')+setRow('closeSet();cloudLoad()','⬇️','Cloud से डेटा लाएँ'):''}
  ${setRow('closeSet();backupNow()','💾',t('bkp'))}
+ ${setRow("goOnly('macc','rs')",'♻️','Backup से Restore')}
  ${setRow("closeSet();go('imp')",'📥',t('tImp'))}</div></details>
- ${setRow("goCard('acc','क्लाउड-तैयार')",'🗓️','महीने का डेटा डाउनलोड')}
+ ${setRow("goOnly('acc','month')",'🗓️','महीने का डेटा डाउनलोड')}
  ${instBtn()}
  ${setRow('shareApp()','↗️','Share app')}
  <button class="btn red" onclick="closeSet();logout()">🚪 ${t('out')}</button>
@@ -1097,7 +1102,7 @@ async function aclLoad(force){
   ACL.logs=logs;ACL.par=par;ACL.err=''}
  catch(e){ACL.err=e.message||String(e)}
  ACL.at=Date.now();ACL.busy=false;if(curTab==='acc')renderAcc()}
-function aclInject(){
+function aclInject(){if(ONLY&&ONLY.key!=='log')return;
  if(!fbOn()||!S.get('alnoor_rt',''))return;
  const card=document.querySelector('#p-acc .cd');if(!card)return;
  const ms=Object.keys(ACL.par),done=ms.filter(m=>ACL.logs[m]).length,bl=ms.filter(m=>aclAct(m)&&aclAct(m).bl).length,many=ms.filter(m=>ACL.logs[m]&&Object.keys(ACL.logs[m].devs||{}).length>=3).length;
@@ -1493,3 +1498,14 @@ const rpHook=doc=>doc.addEventListener('click',e=>{const b=e.target.closest&&e.t
 rpHook(document);
 /* टीचर का मैनेजमेंट हिस्सा iframe में खुलता है, वहाँ भी यही */
 document.addEventListener('load',e=>{if(e.target.id==='f-mgmt')try{rpHook(e.target.contentDocument)}catch(_){}},true);
+
+/* ⚙️ से खुला हर पन्ना अलग: सिर्फ़ अपना हिस्सा बनता है (सबसे आख़िर में रहे) */
+{const full=renderAcc;renderAcc=(...a)=>{if(ONLY&&curTab!==ONLY.tab)ONLY=null;const r=full(...a);
+ const pg=$('p-acc').querySelector('.pg');if(!ONLY||ONLY.tab!=='acc'||!pg)return r;
+ pg.querySelectorAll(':scope>.cd').forEach(c=>{const h=(c.querySelector('h3')||{}).textContent||'';
+  const k=c.id==='tcb'?'ban':h.includes('लिंक')?'fee':h.includes('हिजरी')?'hij':h.includes('क्लाउड-तैयार')?'month':'log';if(k!==ONLY.key)c.remove()});
+ const title={log:'👥 Accounts',fee:'🔗 फ़ीस लिंक',ban:'🖼️ बैनर',hij:'🌙 हिजरी तारीख़',month:'🗓️ महीने का डेटा'}[ONLY.key];
+ pg.insertAdjacentHTML('afterbegin','<h2 style="margin:4px 2px 10px">'+title+'</h2>');return r}}
+
+/* सब अलग पन्नों का एक जैसा रूप: पतले बटन, एक तरह का शीर्षक */
+document.head.insertAdjacentHTML('beforeend','<style>#p-acc h2{font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--ln)}#p-acc .cd{padding:12px}#p-acc .cd .btn:not(.sm){min-height:40px;padding:8px 12px;font-size:15px;margin-top:6px}</style>');
