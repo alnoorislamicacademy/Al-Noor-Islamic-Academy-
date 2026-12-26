@@ -60,7 +60,7 @@ function study(sid,o){
  }catch(e){return{text:plan(sid,rd('alnoor_rec')),info:''}}}
 const done=sid=>(B.p['h'+sid]||{}).t===today();
 const tRow=(x,full,o)=>{const m=study(x.sid,o===true?0:o),k=hk(x);
- return `<div class="bd-r"><button class="${!o&&done(x.sid)?'on':''}" ${o?'disabled':''} onclick="event.stopPropagation();bdDone(${+x.sid})">✓</button><div style="min-width:0"><div class="${full?'':'bd-s'}"><b>${E(x.n)}</b> · ${clock(x.time)}${x.live?' 🟢':''}${x.tm?' (مکمل)':''} <small>${m.info}</small></div><div class="${full?'':'bd-s'}">${E(m.text)}</div></div>${full?`<button onclick="bdEdit('${k}')">✎</button><button onclick="bdDel('${k}')">✕</button>`:''}</div>`};
+ return `<div class="bd-r"><button class="${!o&&done(x.sid)?'on':''}" ${o?'disabled':''} onclick="event.stopPropagation();bdDone(${+x.sid})">✓</button><div style="min-width:0"><div class="${full?'':'bd-s'}"><b>${E(x.n)}</b> · ${clock(x.time)}${x.live?' 🟢':''}${x.tm?' (مکمل)':!full&&!x.live?' (آنے والا)':''} <small>${m.info}</small></div><div class="${full?'':'bd-s'}">${E(m.text)}</div></div>${full?`<button onclick="bdEdit('${k}')">✎</button><button onclick="bdDel('${k}')">✕</button>`:''}</div>`};
 let SEL=new Set(),OB=null,TM='',OLD='',MSG='';
 const hk=x=>x.sid+'@'+x.time;
 const fam=s=>s.par||s.id;
@@ -127,21 +127,39 @@ function view(){
   let T=htOn(day)?tuitions():[];if(o)T=T.map(x=>({...x,tm:false,live:false})).sort((a,b)=>mins(a.time)-mins(b.time));else T=T.filter(x=>!x.tm);
   if(b)T=T.filter(x=>x.live||mins(x.time)<mins(b.time));
   /* चालू बच्चे सब दिखें; 30 मिनट पर एक वक़्त वाले सब साथ हटें */
-  if(T.length)return{T:T.slice(0,Math.max(3,T.filter(x=>x.live).length)),o};
+  if(T.length)return{T:T.slice(0,Math.max(3,T.filter(x=>x.live).length)),all:T,o};
   if(b)return{bt:{b,o,pre:true}}}
  return{}}
 const day1=o=>o?(o===1?' (کل)':' (آئندہ)'):'';
-/* بورڈ: بیچ کے وقت صرف بیچ، ورنہ اگلے 3 ہوم ٹیوشن، ختم ہونے پر کچھ نہیں */
-function card(){
- const V1=view(),cur=V1.bt;
- if(cur){const g=groups(cur),N={a:'ابتدائی',b:'درمیانی',c:'تجوید'};
-  let o=`<div class="bd-h"><b>${E(cur.b.name)} · ${clock(cur.b.time)}${cur.pre?day1(cur.o):' 🟢 ابھی'}</b><span>کل بچے ${g.total}${g.no?` · بغیر پلان ${g.no}`:''}</span></div>`;
+/* ایک بیچ کا خانہ */
+function bCard(cur){const g=groups(cur),N={a:'ابتدائی',b:'درمیانی',c:'تجوید'};
+  let o=`<div class="bd-h"><b>${E(cur.b.name)} · ${clock(cur.b.time)}${cur.pre?day1(cur.o):now()<mins(cur.b.time)+60?' 🟢 ابھی':' (مکمل)'}</b><span>کل بچے ${g.total}${g.no?` · بغیر پلان ${g.no}`:''}</span></div>`;
   if(isFri(cur.o))return o+jCard(cur);
   for(const k in N){const x=g.list.find(y=>y.g===k);
    o+=`<div class="bd-g"><small>${N[k]} <b>${x?x.n:0}</b></small><span>${x?(cur.o&&x.p.t?G[x.g][1][(x.p.i+1)%x.len]:x.text):'—'}</span><button class="${x&&x.p.t&&!cur.pre?'on':''}" ${x&&!cur.pre?'':'disabled'} onclick="event.stopPropagation();bdTick('${x?x.key:''}')">✓</button></div>`}
   return o}
- const L=V1.T||[];
- return L.length?'<div class="bd-h"><b>🏠 ہوم ٹیوشن'+day1(V1.o)+'</b></div>'+L.map(x=>tRow(x,0,V1.o)).join(''):'<div class="bd-h"><b>ابھی کوئی کلاس نہیں</b><span>＋</span></div>'}
+/* ایک دن کی سب چیزیں وقت کی ترتیب میں: بیچ اور ہوم ٹیوشن */
+function line(o){const d=new Date();d.setDate(d.getDate()+o);const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],n=now();
+ const B1=db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))&&!/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name)).map(b=>({t:mins(b.time),o,bt:{b,o,pre:o>0||mins(b.time)>n}}));
+ const T=(htOn(day)?tuitions():[]).map(x=>({t:mins(x.time),o,x:o?{...x,tm:false,live:false}:x}));
+ return B1.concat(T).sort((a,b)=>a.t-b.t)}
+/* بورڈ: اپنی جگہ پر ابھی والی چیز؛ اسکرول کرنے پر پورا دن */
+function card(){
+ const V1=view(),cur=V1.bt,L=V1.T||[];
+ if(!cur&&!L.length)return '<div class="bd-h"><b>ابھی کوئی کلاس نہیں</b><span>＋</span></div>';
+ const o=(cur?cur.o:V1.o)||0,A=o?line(0).concat(line(o)):line(0);
+ const at=x=>A.findIndex(y=>y.x&&y.o===o&&hk(y.x)===hk(x));
+ const i=cur?A.findIndex(y=>y.bt&&y.o===o&&y.bt.b.id===cur.b.id):at(L[0]),n=cur?1:at(L[L.length-1])-i+1;
+ /* نیا ڈیزائن: باقی ✓ کی پٹی، ابھی والا خانہ */
+ const miss=cur?[]:A.filter(y=>y.x&&!y.o&&y.x.tm&&!done(y.x.sid)),now1=L.find(x=>x.live),f=now1||L[0];
+ const top=cur?'':(miss.length?'<div class="bd-w" onclick="event.stopPropagation();bdMiss('+A.indexOf(miss[0])+')"><b>⏰ '+miss.length+' بچے کا ✓ باقی</b><span>'+E(miss[0].x.n)+' · '+clock(miss[0].x.time)+'</span></div>':'')+
+  '<div class="bd-h"><b>🏠 '+(now1?'ابھی':'اگلا'+day1(o))+' · '+clock(f.time)+'</b>'+(now1?'<small>'+(mins(f.time)+HT-now())+' منٹ باقی</small>':'')+'</div>';
+ return top+'<div class="bd-sc" data-s="'+i+'" data-n="'+n+'" ontouchstart="bdHold()" ontouchmove="bdHold()" onwheel="bdHold()" onscroll="bdScroll(this)">'+A.map(y=>y.x?tRow(y.x,0,y.o):'<div class="bd-b">'+bCard(y.bt)+'</div>').join('')+'</div>'+(cur?'':strip())}
+/* آج کا دن ایک پٹی میں */
+function strip(){const M=new Map(),n=now();
+ line(0).forEach(y=>{const k=(y.x?'t':'b')+y.t,g=M.get(k)||M.set(k,{t:y.t,x:[]}).get(k);if(y.x)g.x.push(y.x)});
+ return '<div class="bd-s2">'+[...M.values()].map(g=>{const T=g.x.length,live=n>=g.t&&n<g.t+(T?HT:60),past=!live&&n>g.t,m=past?g.x.filter(x=>!done(x.sid)).length:0;
+  return '<div class="'+(live?'on':m?'late':'')+'">'+clock(Math.floor(g.t/60)+':'+g.t%60)+'<br>'+(live?'ابھی':m?m+' باقی':past?'✓':T?T+' بچے':'بیچ')+'</div>'}).join('')+'</div>'}
 /* اندر: پوری تفصیل */
 function full(){
  const sel=view().bt;let h='<div class="bd-h bd-top"><b>آج کی پڑھائی</b><button onclick="bdClose()">✕</button></div><small>'+MSG+'</small>';
@@ -154,8 +172,16 @@ function full(){
  h+='<div class="bd-h bd-top"><b>ہوم ٹیوشن</b><button onclick="bdAdd()">＋</button></div>';
  if(!sel||sel.pre){const on=htOn(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()]);h+=(on?'':'<small>آج ہوم ٹیوشن کی چھٹی ہے</small>')+tuitions().map(x=>tRow(on?x:{...x,tm:false,live:false},1,on?0:true)).join('')}
  return h}
-const css='<style>.bd-o select,.bd-o input,.bd-o textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c9a24b;border-radius:9px;background:#fff;color:#14522d}body .th .th-g{grid-template-rows:repeat(3,minmax(0,1fr))}body .th .th-t{gap:2px!important;padding:2px!important}body .th[dir] .th-t i{width:30px!important;height:30px!important}body .th[dir] .th-t .th-l{font-size:12.5px!important;line-height:1.3!important}.bd{flex:none;margin:6px 8px 0;padding:2px 8px;background:#fff;color:#14522d;border:1.5px solid #c9a24b;border-radius:13px;direction:rtl;font:12px/1.7 "Noto Nastaliq Urdu",serif;cursor:pointer}.bd .bd-h{line-height:2.2}.bd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bd-g{display:flex;align-items:center;gap:8px;height:29px;border-top:1px solid #eee3c0;white-space:nowrap}.bd-g small{width:74px;flex:none;color:#8a6d1d}.bd-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bd-g button{flex:none;width:34px;height:24px;border:1.5px solid #c9a24b;border-radius:8px;background:#f6efd8;color:#14522d}.bd-g button.on{background:#17603a;color:#fff}.bd-g button:disabled{opacity:.4}.bd-ht{justify-content:space-between}.bd em{background:none;color:#8a6d1d;font-size:20px}.bd-o{position:fixed;inset:0;z-index:50;overflow:auto;padding:12px;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.bd-o button{border:1px solid #c9a24b;border-radius:9px;background:#f6efd8;color:#14522d;min-width:36px;height:36px;line-height:1}.bd-o button.on{background:#17603a;color:#fff}.bd-c{display:flex;gap:6px}.bd-h,.bd-t,.bd-r{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-r,.bd-t{border-bottom:1px solid #eee3c0;padding:6px 0}.bd-r div{flex:1}.bd-o small{color:#8a6d1d}.bd-top{margin:8px 0}</style>';
-const draw=()=>{const e=document.querySelector('.bd'),o=document.querySelector('.bd-o');if(e)e.innerHTML=card();if(o&&!window.BADD)o.innerHTML=css+full()};
+const css='<style>.bd-o select,.bd-o input,.bd-o textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c9a24b;border-radius:9px;background:#fff;color:#14522d}body .th .th-g{grid-template-rows:repeat(3,minmax(0,1fr))}body .th .th-t{gap:2px!important;padding:2px!important}body .th[dir] .th-t i{width:30px!important;height:30px!important}body .th[dir] .th-t .th-l{font-size:12.5px!important;line-height:1.3!important}.bd{flex:none;margin:6px 8px 0;padding:2px 8px;background:#fff;color:#14522d;border:1.5px solid #c9a24b;border-radius:13px;direction:rtl;font:12px/1.7 "Noto Nastaliq Urdu",serif;cursor:pointer}.bd .bd-h{line-height:2.2}.bd-w{display:flex;justify-content:space-between;background:#fde9d8;color:#8a3b0a;border-radius:9px;padding:0 8px;margin-top:4px}.bd .bd-sc{box-sizing:content-box;border:2px solid #17603a;border-radius:12px;padding:0 6px}.bd .bd-sc .bd-r>button{flex:none;width:44px;height:44px;border:2px solid #c9a24b;border-radius:14px!important}.bd .bd-sc .bd-r>button.on{background:#17603a!important;color:#fff!important}.bd-s2{display:flex;gap:5px;overflow-x:auto;margin:5px 0 3px;text-align:center}.bd-s2 div{flex:1 0 52px;border:1px solid #c9a24b;border-radius:9px;line-height:1.6}.bd-s2 .on{background:#17603a;color:#fff}.bd-s2 .late{background:#fde9d8;color:#8a3b0a}.bd-b{border-bottom:1px solid #eee3c0}.bd-sc{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.bd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bd-g{display:flex;align-items:center;gap:8px;height:29px;border-top:1px solid #eee3c0;white-space:nowrap}.bd-g small{width:74px;flex:none;color:#8a6d1d}.bd-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bd-g button{flex:none;width:34px;height:24px;border:1.5px solid #c9a24b;border-radius:8px;background:#f6efd8;color:#14522d}.bd-g button.on{background:#17603a;color:#fff}.bd-g button:disabled{opacity:.4}.bd-ht{justify-content:space-between}.bd em{background:none;color:#8a6d1d;font-size:20px}.bd-o{position:fixed;inset:0;z-index:50;overflow:auto;padding:12px;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.bd-o button{border:1px solid #c9a24b;border-radius:9px;background:#f6efd8;color:#14522d;min-width:36px;height:36px;line-height:1}.bd-o button.on{background:#17603a;color:#fff}.bd-c{display:flex;gap:6px}.bd-h,.bd-t,.bd-r{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-r,.bd-t{border-bottom:1px solid #eee3c0;padding:6px 0}.bd-r div{flex:1}.bd-o small{color:#8a6d1d}.bd-top{margin:8px 0}</style>';
+/* ہاتھ سے اسکرول کیا ہو تو 30 سیکنڈ تک وہیں رہے، پھر خود اپنی جگہ پر */
+let UT=0,SY=0,TID;
+function paint(e){e.innerHTML=card();const L=e.querySelector('.bd-sc');if(!L)return;
+ const R=L.children,i=+L.dataset.s,a=R[i],z=R[Math.min(i+ +L.dataset.n,R.length)-1];if(!a||!a.offsetHeight)return;
+ L.style.height=(z.offsetTop+z.offsetHeight-a.offsetTop)+'px';L.scrollTop=UT?SY:a.offsetTop-R[0].offsetTop}
+window.bdMiss=i=>{const L=document.querySelector('.bd-sc');bdHold();SY=L.scrollTop=L.children[i].offsetTop-L.children[0].offsetTop};
+window.bdHold=()=>{UT=1;clearTimeout(TID);TID=setTimeout(()=>{UT=0;draw()},30000)};
+window.bdScroll=L=>{if(UT){SY=L.scrollTop;bdHold()}};
+const draw=auto=>{const e=document.querySelector('.bd'),o=document.querySelector('.bd-o');if(e&&!(auto&&UT))paint(e);if(o&&!window.BADD)o.innerHTML=css+full()};
 window.bdOpen=()=>{const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
 window.bdBack=()=>{window.BADD=0;draw()};
 window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();draw()};
@@ -173,8 +199,8 @@ window.bdSave=()=>{TM=document.getElementById('bdt').value;if(!SEL.size||!TM)ret
  db.students.filter(s=>s.active&&SEL.has(s.id)).forEach(c=>{const e={sid:c.id,n:c.name,time:TM};op(hk(e),e)});window.BADD=0;draw();sync()};
 window.bdDel=k=>{if(!confirm('یہ ٹیوشن مٹائیں؟'))return;op(k);draw();sync()};
 const home=V.home;
-V.home=()=>home().replace('<div class="th-g">',()=>css+'<div class="bd" onclick="bdOpen()">'+card()+'</div><div class="th-g">');
-setInterval(draw,5000);setInterval(sync,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();sync()}});sync();loadMah();
+V.home=()=>(UT=0,setTimeout(draw),home()).replace('<div class="th-g">',()=>css+'<div class="bd" onclick="bdOpen()">'+card()+'</div><div class="th-g">');
+setInterval(()=>draw(1),5000);setInterval(sync,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();sync()}});sync();loadMah();
 try{if(st.length&&st[st.length-1][0]==='home')render()}catch(e){}
 }
 __SRC['src-mgmt']+='\n<script>('+board+')()<\/script>';
