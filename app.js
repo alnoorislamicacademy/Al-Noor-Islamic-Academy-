@@ -1445,6 +1445,8 @@ async function rpSheet(el){
   cl.style.cssText+=';width:'+W+'px;max-width:'+W+'px;margin:0;box-shadow:none';
   cl.querySelectorAll('.np,button').forEach(n=>n.remove());cl.querySelectorAll('details').forEach(d=>d.open=true);
   box.appendChild(cl);doc.body.appendChild(box);
+  const sh=el.classList.contains('sheet');
+  if(sh){cl.style.border='0';cl.querySelectorAll('td').forEach(t=>t.style.whiteSpace='normal')}
   try{
     await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
     if(doc.fonts)await doc.fonts.ready;
@@ -1454,7 +1456,7 @@ async function rpSheet(el){
     const walk=n=>{
       if(n.nodeType===3){
         const p=n.parentElement,cs=getComputedStyle(p);if(cs.visibility==='hidden')return;
-        const col=rpRGB(cs.color);let dark=false;for(let a=p;a&&a!==box;a=a.parentElement){const b=rpRGB(getComputedStyle(a).backgroundColor);if(b.a>.5){dark=b.l<.5&&a.offsetWidth<W*.6;break}}
+        const col=rpRGB(cs.color);let dark=false;for(let a=p;a&&a!==box;a=a.parentElement){const b=rpRGB(getComputedStyle(a).backgroundColor);if(b.a>.5){dark=b.l<.5&&(sh?a!==cl:a.offsetWidth<W*.6);break}}
         x.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;x.fillStyle=col.l>.6&&!dark?'#111':cs.color;x.textBaseline='middle';x.textAlign='left';
         const re=/\S+/g;let m;while((m=re.exec(n.data))){const r=doc.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getClientRects()[0];if(!q||!q.width)continue;
           x.direction=/[\u0590-\u08FF\uFB50-\uFEFF]/.test(m[0])?'rtl':'ltr';x.textAlign='center';
@@ -1463,12 +1465,14 @@ async function rpSheet(el){
       if(n.nodeType!==1||n.tagName==='STYLE'||n.tagName==='SCRIPT')return;
       const cs=getComputedStyle(n),q=n.getBoundingClientRect(),X=q.left-o.left,Y=q.top-o.top;
       if(cs.display==='none')return;
-      const bg=rpRGB(cs.backgroundColor);if(bg.a&&!(bg.l<.3&&q.width>W*.6)){x.fillStyle=cs.backgroundColor;x.fillRect(X,Y,q.width,q.height)}
+      const bg=rpRGB(cs.backgroundColor);if(bg.a&&!(bg.l<.3&&(sh?n===cl:q.width>W*.6))){x.fillStyle=cs.backgroundColor;x.fillRect(X,Y,q.width,q.height)}
       [['Top',X,Y,q.width,0],['Bottom',X,Y+q.height,q.width,0],['Left',X,Y,0,q.height],['Right',X+q.width,Y,0,q.height]].forEach(([k,a,b,w,h])=>{const t=parseFloat(cs['border'+k+'Width']);if(t&&cs['border'+k+'Style']!=='none'){x.fillStyle=cs['border'+k+'Color'];x.fillRect(a,b,w||t,h||t)}});
       if(n.tagName==='IMG'){if(n.naturalWidth){x.drawImage(n,X,Y,q.width,q.height);keep.push([Y,Y+q.height])}return}
       if(n.tagName==='INPUT'||n.tagName==='TEXTAREA'||n.tagName==='SELECT'){x.font=cs.fontSize+' '+cs.fontFamily;x.fillStyle='#111';x.textAlign='left';x.textBaseline='middle';x.fillText(n.type==='checkbox'?(n.checked?'✓':''):n.value,X+4,Y+q.height/2);return}
       n.childNodes.forEach(walk)};
     walk(cl);
+    if(sh){cl.querySelectorAll('tr,.rl,.rrow').forEach(n=>{const r=n.getBoundingClientRect();keep.push([r.top-o.top,r.bottom-o.top-3])});
+      cl.querySelectorAll('h3,[style*="break-after:avoid"]').forEach(n=>{const r=n.getBoundingClientRect();keep.push([r.top-o.top,r.bottom-o.top+45])})}
     return {c,keep:keep.map(a=>[a[0]*S2,a[1]*S2])};
   }finally{box.remove()}
 }

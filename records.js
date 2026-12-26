@@ -1300,7 +1300,7 @@ const report=(s,db,rm)=>{rm=rm||today().slice(0,7);
   const tg=P.r.filter(x=>x.t==='x').sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>row((x.n?'<b>'+E(x.n)+'</b><br>':'')+(x.it||[]).filter(t=>t.n||t.v).map(t=>E(t.n||'')+(t.v?': '+E(t.v):'')+(t.ok?' ✅':'')).join('<br>'),dmy(x.e||x.d)+(x.ok?' ✅':''))).join('');
   /* उर्दू व दीनी की हर किताब अलग, नई जोड़ी हुई भी */
   const kb=L.k.flat().filter(x=>d[x.i]&&(d[x.i][0]||d[x.i][2])).map(x=>bar(tn(x.n),pct(s,[x]))).join('');
-  return head+who+h4(Z('ترقی','तरक़्क़ी','Taraqqi'))+rows.filter(r=>r[1]>0).map(r=>bar(r[0],r[1])).join('')+kb+
+  return head+who+((rows.some(r=>r[1]>0)||kb)?h4(Z('ترقی','तरक़्क़ी','Taraqqi')):'')+rows.filter(r=>r[1]>0).map(r=>bar(r[0],r[1])).join('')+kb+
     (au?h4(Z('رفتار','रफ़्तार','Raftaar'))+au:'')+sec(Z('حاضری','हाज़िरी','Hazri'),att)+
     sec(Z('ابھی چل رہا ہے','अभी चल रहा है','Abhi chal raha hai'),live.join(''))+sec(Z('مکمل ہو چکا','मुकम्मल हो चुका','Mukammal ho chuka'),fin.join(''))+
     sec(names.h,paras)+sec(names.m,mahRows)+sec(Z('ہدف','टारगेट','Targets'),tg)+sec(Z('ہفتہ وار پلان','हफ़्तावार प्लान','Weekly plan'),plan('w'))+sec(Z('ماہانہ پلان','महाना प्लान','Monthly plan'),plan('m'));
@@ -1367,6 +1367,13 @@ const pdfMake=async(sid,sel,mon,N)=>{
       let h='';
       for(const [,r] of rows(sid,'c').filter(x=>inM(x[1].d)))h+=`<img src="${await drawCert(kidName(sid),r.b,r.x)}" style="width:100%;margin-bottom:8px;break-inside:avoid">`;
       return h||'<div>—</div>';
+    }
+    if(k==='p'){
+      const P=planOf(s),TY={x:Z('ہدف','टारगेट','Target'),w:Z('ہفتہ وار','हफ़्तावार','Weekly'),m:Z('ماہانہ','महाना','Monthly')};
+      const own=P.r.filter(x=>TY[x.t]&&inM(x.d)).sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>[fdd(x.d)+(x.e?' – '+fdd(x.e):''),
+        [`<b>${TY[x.t]}${x.n?': '+E(x.n):''}</b>${x.ok?' ✅':''}`,...(x.it||[]).map(y=>E(y.n)+': '+E(y.v)+(y.ok?' ✅':'')),...P.c.filter(c=>x.v&&x.v[c.i]).map(c=>E(c.n)+': '+E(x.v[c.i]))].join('<br>')]);
+      const old=rows(sid,k).filter(x=>inM(x[1].d)).map(([,r])=>[fdd(r.d),E([r.b,r.x,r.r].filter(Boolean).join(' — '))]);
+      return tbl([date,N.p],own.concat(old));
     }
     return tbl([date,N[k]],rows(sid,k).filter(x=>inM(x[1].d)).map(([,r])=>{const mk=(r.mk!==''&&r.mk!=null&&r.mt)?r.mk+'/'+r.mt:'';return [fdd(r.d),E([r.b,r.x,mk,r.p!==''&&r.p!=null?r.p+'%':'',r.r].filter(Boolean).join(' — '))]}));
   };
