@@ -75,7 +75,7 @@ const merge=(a,b)=>{
   if(a.pm||b.pm)o.pm=((b.pm||{}).u||0)>=((a.pm||{}).u||0)?b.pm:a.pm;   /* उस्ताद का पैग़ाम: जो नया हो वही रहे */
   return o;
 };
-const KD={e:['📝',()=>Z('امتحان','इम्तिहान','Imtihan','Exam')],m:['🔔',()=>Z('پیغام','पैग़ाम','Paigham','Message')],p:['🎯',()=>Z('تعلیمی منصوبہ','तालीमी प्लान','Taleemi plan','Study plan')]};
+const KD={e:['📝',()=>Z('امتحان','इम्तिहान','Imtihan','Exam')],p:['🎯',()=>Z('تعلیمی منصوبہ','तालीमी प्लान','Taleemi plan','Study plan')]};
 const BOOKS=['نورانی قاعدہ','روزۃ الاطفال','تعلیم الدین','قرآن شریف','عم پارہ','اردو','اردو نورانی قاعدہ','ہندوستانی قاعدہ','اردو زبان کی پہلی'];
 const rows=(sid,t)=>Object.entries(((all()[sid]||{}).log)||{}).filter(x=>x[1]&&x[1].t===t&&!x[1].del).sort((a,b)=>String(b[1].d).localeCompare(String(a[1].d))||b[0].localeCompare(a[0]));
 const line=r=>{const mk=(r.mk!==''&&r.mk!=null&&r.mt)?r.mk+'/'+r.mt:'';return `<b>${fdd(r.d)}</b> ${E([r.b,r.x,mk,r.p!==''&&r.p!=null?r.p+'%':'',r.r].filter(Boolean).join(' — '))}`};
@@ -431,7 +431,7 @@ window.absHtml=()=>{
   let tb='',oa='';
   try{tb=typeof taskBtn==='function'?taskBtn():''}catch(e){}
   try{oa=typeof oldAbs==='function'?oldAbs():''}catch(e){}
-  return HOMECSS+tb+`<div class="rnds">${rb('openMahfuzat()','📖',Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}${rb('openNamaz()','🕌',NM())}${Object.keys(KD).map(t=>rb(`openRec('${t}')`,KD[t][0],KD[t][1]())).join('')}${rb('openBulb()','💡',BL())}${rb('openUrdu()','🔤','اردو')}${rb('openCal()','📅',Z('کیلنڈر','कैलेंडर','Calendar','Calendar'))}</div>`+oa;
+  return HOMECSS+tb+`<div class="rnds">${rb('openMahfuzat()','📖',Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}${rb('openNamaz()','🕌',NM())}${Object.keys(KD).map(t=>rb(`openRec('${t}')`,KD[t][0],KD[t][1]())).join('')}${rb('chatList()','💬',Z('پیغام','पैग़ाम','Paigham','Message'))}${rb('openBulb()','💡',BL())}${rb('openUrdu()','🔤','اردو')}${rb('openCal()','📅',Z('کیلنڈر','कैलेंडर','Calendar','Calendar'))}</div>`+oa;
 };
 
 /* ---------- उर्दू सीखें: हिस्सा 1 (हुरूफ़ और पहचान) ---------- */
@@ -561,7 +561,7 @@ const SEEN2='alnoor_seen2';
 const feedItems=()=>{
   const out=[],kids=DataSrc.get().students,multi=kids.length>1;
   kids.forEach(s=>{const sid=String(s.id),nm=multi?E(s.name)+' — ':'';
-    ['m','e','p'].forEach(t=>rows(sid,t).forEach(([k,r])=>out.push({k:'L'+sid+':'+k,w:parseInt(k,36)||0,x:KD[t][0]+' '+nm+line(r)})));
+    ['e','p'].forEach(t=>rows(sid,t).forEach(([k,r])=>out.push({k:'L'+sid+':'+k,w:parseInt(k,36)||0,x:KD[t][0]+' '+nm+line(r)})));
     rows(sid,'c').forEach(([k,c])=>out.push({k:'L'+sid+':'+k,w:parseInt(k,36)||0,x:'🏅 '+nm+E(c.b)}))});
   const pu=S.get('alnoor_pubu',0);S.get('alnoor_bulb',[]).forEach((x,i)=>out.push({k:'N'+x,w:pu-i,x:'💡 '+E(x)}));
   const m=S.get('alnoor_msg',''),mu=S.get('alnoor_pmu',0);if(m)out.push({k:'G'+mu,w:mu,x:'💬 '+E(m)});
@@ -652,8 +652,8 @@ window.openRec=function(t){
   const inp=(id,ph,more='')=>`<input id="${id}" class="rf" placeholder="${ph}" ${more}>`;
   o.el.innerHTML=hdr(KD[t][0]+' '+KD[t][1]())+
   `${inp('rr_q','🔍')}<select id="rr_st" class="rf"></select>${inp('rr_d','','type="date"')}
-  ${t!=='m'?inp('rr_b',Z('کتاب','किताब','Kitab','Book'),'list="rr_bk"')+`<datalist id="rr_bk">${BOOKS.map(b=>`<option value="${b}">`).join('')}</datalist>`:''}
-  ${inp('rr_tx',t==='m'?KD.m[1]():t==='p'?Z('ہدف (کیا، کب تک)','लक्ष्य (क्या, कब तक)','Target (kya, kab tak)','Target (what, by when)'):Z('امتحان کا حصہ','टेस्ट का हिस्सा','Test ka hissa','Test topic'))}
+  ${inp('rr_b',Z('کتاب','किताब','Kitab','Book'),'list="rr_bk"')+`<datalist id="rr_bk">${BOOKS.map(b=>`<option value="${b}">`).join('')}</datalist>`}
+  ${inp('rr_tx',t==='p'?Z('ہدف (کیا، کب تک)','लक्ष्य (क्या, कब तक)','Target (kya, kab tak)','Target (what, by when)'):Z('امتحان کا حصہ','टेस्ट का हिस्सा','Test ka hissa','Test topic'))}
   ${t==='e'?`<div style="display:flex;gap:6px">${inp('rr_mk',Z('ملے ہوئے نمبر','मिले नंबर','Mile number','Marks'),'type="number" min="0" inputmode="decimal"')}${inp('rr_mt',Z('کل نمبر','कुल नंबर','Kul number','Out of'),'type="number" min="1" inputmode="decimal"')}</div>`+inp('rr_p','%','type="number" min="0" max="100" inputmode="decimal"')+inp('rr_r',Z('ریمارکس','रिमार्क्स','Remarks','Remarks')):''}
   ${t==='p'?`<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="rr_all">${Z('پورے بیچ کے لیے','पूरे बैच के लिए','Poore batch ke liye','Whole batch')}</label>`:''}
   <button id="rr_ok" class="btn" type="button" style="width:100%">💾 ${Z('محفوظ کریں اور بھیجیں','सेव करें और भेजें','Save aur bhejein','Save & send')}</button>
@@ -762,10 +762,10 @@ function card(){
   d.innerHTML=`<b>🕌 ${NM()} — ${E(mname(m))}</b><div style="font-size:20px">${read} / ${tot}${tot?' ('+Math.round(read*100/tot)+'%)':''}</div>`+
     ds.map(x=>`<div class="rrow"><span>${fdd(x)}</span><span dir="ltr">${String(days[x]).replace(/1/g,'✅').replace(/0/g,'❌')}</span></div>`).join('');
   host.appendChild(d);
-  const seen=(S.get(SEENK,{})[sid])||0,ms=rows(sid,'m'),nw=ms.filter(([k])=>parseInt(k,36)>seen).length;
+  const seen=(S.get(SEENK,{})[sid])||0,ms=rows(sid,'m'),nw=0;
   const x=document.createElement('div');x.id='rcx';
   x.innerHTML=(nw?`<div class="rc rnw"><b>🔴 ${nw} ${Z('نئے پیغام','नए पैग़ाम','Naye paigham','new messages')}</b></div>`:'')+
-    ['m','p','s','e'].map(t=>{const l=rows(sid,t);return l.length?`<div class="rc"><b>${KD[t][0]} ${KD[t][1]()}</b>${l.slice(0,5).map(([k,r])=>`<div class="rl">${t==='m'&&parseInt(k,36)>seen?'🔴 ':''}${line(r)}</div>`).join('')}</div>`:''}).join('')+
+    ['p','s','e'].map(t=>{const l=rows(sid,t);return l.length?`<div class="rc"><b>${KD[t][0]} ${KD[t][1]()}</b>${l.slice(0,5).map(([k,r])=>`<div class="rl">${line(r)}</div>`).join('')}</div>`:''}).join('')+
     rows(sid,'c').map(([k,c])=>`<button class="rbtn" type="button" onclick="openCert('${E(sid)}','${k}')">🏅 ${E(c.b)} ›</button>`).join('')+
     (stamp()?`<div class="rmu" style="text-align:center">🔄 ${Z('آخری اپڈیٹ','आख़िरी अपडेट','Aakhri update','Last update')}: ${E(stamp())}</div>`:'');
   host.appendChild(x);
@@ -1321,7 +1321,7 @@ window.nisPdf=async(sid,rm)=>{
 window.pdfPick=sid=>{
   const o=mkOv('pdfpick',null,null);if(!o)return;
   const s=find(sid);if(!s)return;
-  const T=[['att',Z('حاضری','हाज़िरी','Hazri','Attendance')],['nmz',Z('نماز حاضری','नमाज़ हाज़िरी','Namaz hazri','Namaz')],['p',Z('تعلیمی منصوبہ','पढ़ाई की योजना (टारगेट)','Taleemi plan (target)','Study plan')],['e',Z('امتحان','इम्तिहान','Imtihan','Exams')],['m',Z('پیغام','पैग़ाम','Paigham','Messages')],['prog',Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi','Learning progress')],['fee',Z('فیس اور رسیدیں','फ़ीस और रसीदें','Fees aur raseedein','Fees and receipts')],['c',Z('سرٹیفکیٹ','सर्टिफ़िकेट','Certificate','Certificates')]];
+  const T=[['att',Z('حاضری','हाज़िरी','Hazri','Attendance')],['nmz',Z('نماز حاضری','नमाज़ हाज़िरी','Namaz hazri','Namaz')],['p',Z('تعلیمی منصوبہ','पढ़ाई की योजना (टारगेट)','Taleemi plan (target)','Study plan')],['e',Z('امتحان','इम्तिहान','Imtihan','Exams')],['prog',Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi','Learning progress')],['fee',Z('فیس اور رسیدیں','फ़ीस और रसीदें','Fees aur raseedein','Fees and receipts')],['c',Z('سرٹیفکیٹ','सर्टिफ़िकेट','Certificate','Certificates')]];
   const ms=new Set(HM(sid));
   Object.keys(DataSrc.get().att||{}).forEach(k=>ms.add(k.slice(0,7)));
   DataSrc.get().fees.filter(f=>String(f.sid)===String(sid)).forEach(f=>ms.add(String(f.date||f.from).slice(0,7)));
@@ -1467,7 +1467,7 @@ const h='<div class="pd" dir="'+(RTL?'rtl':'ltr')+'"><div id="pdi"></div>'+
 '<div class="pdr">'+C(tone(st),L.a,'<div class="pdv">'+st.textContent+'</div>',"ppTab('att')")+C(tone(du),L.f,'<div class="pdv">'+(fb?fb.textContent:'')+'</div>'+(fl?'<div class="pdl">'+fl.textContent+'</div>':''),"ppTab('fee')")+'</div>'+
 '<div id="pdp"></div>'+
 '<div class="pdr">'+C('t-te',L.m,'<div class="pbar"><i style="width:'+pct+'%"></i></div><div class="pdn">'+mv+'</div>',"ppTab('att')")+C('t-bl',(typeof NM==='function'?NM():'')||'',(function(){let d='';for(let i=0;i<5;i++)d+='<i'+(i<dots?' class="on"':'')+'></i>';return '<div class="pdots">'+d+'</div><div class="pdn">'+nr+' / '+nt+'</div>'})(),"parDet('nmz')")+'</div>'+
-C('t-wh',L.u,'<div class="pdm">'+E(msg)+'</div>',"parDet('m')")+
+C('t-wh',L.u,'<div class="pdm">'+E(msg)+'</div>',"__chatCard()")+
 '<div id="pdx"></div>'+
 (pr.length?C('t-wh',L.p,pr.map((x,i)=>'<div class="ppr"><b>'+x[0]+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+x[1]+'%"></i></span><em>'+x[1]+'%</em></div>').join(''),"nisPdf(\\''+sid+'\\')"):'')+
 '<div class="pdr pdb"><a class="pd-wa" href="'+(wa?wa.getAttribute('href'):'#')+'" target="_blank" rel="noopener">'+(wa?wa.textContent:'WhatsApp')+'</a><button class="pd-pdf" type="button" onclick="nisPdf(\''+sid+'\')">PDF</button></div></div>';

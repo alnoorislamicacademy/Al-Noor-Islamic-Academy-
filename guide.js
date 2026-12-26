@@ -384,9 +384,7 @@ async function parentTour(my) {
   ]);
   if (!alive(my)) return;
 
-  await say(my, Q + '.pdc[onclick="parDet(\'m\')"]', 'यह उस्ताद के पैग़ाम का डिब्बा है। उस्ताद ने जो ज़रूरी बात लिखी हो, वह यहाँ दिखती है। इसे दबाने पर सारे पैग़ाम खुलते हैं।');
-  if (!alive(my)) return;
-  await ovTour(my, function () { parDet('m'); }, [['.rcv .rbar', 'यहाँ उस्ताद के भेजे सारे पैग़ाम तारीख़ के साथ दिखते हैं।']]);
+  await say(my, Q + '.pdc[onclick="__chatCard()"]', 'यह पैग़ाम का डिब्बा है। इसे दबाकर आप अल-नूर इस्लामिक अकादमी से चैट कर सकते हैं।');
   if (!alive(my)) return;
 
   var rx = D.querySelector(Q + '#pdx .pdt[onclick^="parDet("]');

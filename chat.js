@@ -83,9 +83,9 @@ const list=el('div','cl',null,box),nt=el('div','cnote','',box),form=el('form','c
 inp.rows=1;inp.maxLength=1000;back.setAttribute('aria-label','Back');sb.setAttribute('aria-label','Send');
 const fab=el('button','','💬',document.body);fab.id='cfab';fab.hidden=true;fab.setAttribute('aria-label','Chat');
 
-function avatar(e,k){const p=typeof KPH==='function'&&k&&KPH()[k.id];e.style.backgroundImage=p?`url("${p}")`:'';e.textContent=p?'':k?String(k.name).trim()[0]:'💬'}
+function avatar(e,k){const p=typeof KPH==='function'&&k&&KPH()[k.id];const u=k?p:'icon-192.png';e.style.backgroundImage=u?`url("${u}")`:'';e.textContent=u?'':String(k.name).trim()[0]}
 const kidOf=id=>kids().find(k=>String(k.id)===String(id));
-const title=k=>me()==='t'?k.name:L('استاد ارمان صاحب','उस्ताद अरमान साहब','Ustad Arman Sahab','Ustad Arman Sahab');
+const title=k=>me()==='t'?k.name:L('النور اسلامک اکیڈمی','अल-नूर इस्लामिक अकादमी','Al Noor Islamic Academy','Al Noor Islamic Academy');
 const idle=()=>cur&&me()==='p'?kidOf(cur).name:'';
 
 function show(){if(box.hidden){box.hidden=false;history.pushState({chat:1},'')}}
@@ -133,7 +133,6 @@ async function tick(){clearTimeout(timer);const id=cur;if(!id)return;
 
 function draw(toEnd){const y=list.scrollTop,c=META[cur]||{},open=new Set([...list.querySelectorAll('[data-open]')].map(e=>e.dataset.open));list.textContent='';nt.textContent=editing?L('پیغام بدل رہے ہیں','पैग़ाम बदल रहे हैं','Paigham badal rahe hain','Editing message'):note;
  if(msgs.size>=lim){const b=el('button','cmore',L('پرانے پیغام','पुराने पैग़ाम','Purane paigham','Older messages'),list);b.onclick=()=>{lim+=40;since='';tick()}}
- if(me()==='p'&&typeof parDet==='function'){const b=el('button','cmore',L('استاد کے پرانے نوٹ','उस्ताद के पुराने नोट','Ustad ke purane note','Older teacher notes'),list);b.onclick=()=>{history.back();setTimeout(()=>parDet('m'),150)}}
  const all=[...msgs.values()].filter(m=>Date.now()-ms(m.at)<YEAR).sort((a,b)=>ms(a.at)-ms(b.at)).concat(queue().filter(q=>q.sid===cur&&!msgs.has(q.id)).map(q=>({...q,wait:1})));
  let day='';all.forEach(m=>{const d=new Date(m.at),k=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});if(k!==day){day=k;el('div','cd1',k,list)}
   const mine=m.by===me(),b=el('div','cm'+(mine?' me':''),null,list),long=!m.del&&m.x.length>300,full=open.has(m.id),tx=el('span','',m.del?'🚫 '+L('یہ پیغام ہٹا دیا گیا','यह पैग़ाम हटा दिया गया','Yeh paigham hata diya gaya','This message was deleted'):long&&!full?m.x.slice(0,300)+'…':m.x,b);if(full)b.dataset.open=m.id;
@@ -179,10 +178,15 @@ async function refresh(){if(me()==='t'){const a=await api.list(listAt);for(const
  else for(const k of kids()){META[k.id]=await api.meta(k.id);await got(String(k.id))}}
 function paint(){const r=role();
  const card=r==='parent'&&[...document.querySelectorAll('#p-par [onclick]')].find(e=>/parDet\('m'\)|__chatCard/.test(e.getAttribute('onclick')));
- if(card){const id=String(PV.sid),n=unread(id),h=(n?'🔴 ':'💬 ')+L('استاد سے بات کریں','उस्ताद से बात करें','Ustad se baat karein','Chat with teacher'),s=(META[id]&&META[id].last)||'';
+ if(card){const id=String(PV.sid),n=unread(id),h=(n?'🔴 ':'💬 ')+L('اکیڈمی سے بات کریں','अकादमी से बात करें','Academy se baat karein','Chat with academy'),s=(META[id]&&META[id].last)||'';
   if(card.dataset.c!==h+s){card.dataset.c=h+s;card.setAttribute('onclick','__chatCard()');card.textContent='';const d=el('div','',null,card);d.style.cssText='padding:4px 2px;min-width:0';el('b','',h,d);if(s){el('br','',null,d);el('small','',s,d)}}}
- fab.hidden=!r||!box.hidden||!!card;
+ fab.hidden=r!=='parent'||!box.hidden||!!card;
+ if(r==='teacher')badge();
  const any=r&&kids().some(k=>unread(k.id));if(!!fab.querySelector('.dot')!==!!any)any?el('i','dot',null,fab):fab.querySelector('.dot').remove()}
+window.chatList=openList;
+function badge(){let d;try{d=document.getElementById('f-mgmt').contentDocument}catch(e){}
+ const n=kids().filter(k=>unread(k.id)).length;[document,d].forEach(x=>x&&x.querySelectorAll('[onclick$="chatList()"]').forEach(b=>{let s=b.querySelector('.cbdg');
+  if(!n){if(s)s.remove();return}if(!s){s=x.createElement('b');s.className='cbdg';s.style.cssText='position:absolute;top:4px;right:6px;background:#d11;color:#fff;border-radius:20px;padding:1px 8px;font-size:12px';b.style.position='relative';b.appendChild(s)}if(s.textContent!==String(n))s.textContent=n}))}
 window.__chatCard=()=>openChat(PV.sid);
 fab.onclick=()=>{if(me()==='t')return openList();const k=kids();openChat(kidOf(PV.sid)?PV.sid:k[0]&&k[0].id)};
 async function bg(){const r=role(),w=r?r+(sess.mobile||''):'';if(w!==who){if(who&&!box.hidden)close();who=w;META={};listAt=''}
