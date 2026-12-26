@@ -21,15 +21,10 @@ function level(sid,R){
  return null}
 const mins=t=>{const[h,m]=String(t||'0:0').split(':');return h*60+ +m};
 const clock=t=>{const m=mins(t);return((Math.floor(m/60)+11)%12+1)+':'+String(m%60).padStart(2,'0')};
-function slots(){
- const n=new Date(),now=n.getHours()*60+n.getMinutes(),out=[];
- for(let o=0;o<8;o++){const d=new Date(n);d.setDate(d.getDate()+o);const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
-  db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))).sort((a,b)=>mins(a.time)-mins(b.time))
-  .forEach(b=>out.push({b,o,live:!o&&now>=mins(b.time)&&now<mins(b.time)+60,end:!o&&now>=mins(b.time)+60}));
-  if(out.some(x=>!x.end))break}
- return out}
 const now=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
-function pick(){const S=slots(),cur=S.find(x=>!x.end);return{S,cur,sel:S.find(x=>x.b.id+':'+x.o===window.BSEL)||cur}}
+function liveBatch(){const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()],n=now();
+ const b=db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))&&!/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name)&&n>=mins(b.time)&&n<mins(b.time)+60).sort((a,b)=>mins(b.time)-mins(a.time))[0];
+ return b?{b,o:0}:null}
 const tuitions=()=>{const T=B.ht.map(x=>({...x,tm:mins(x.time)+HT<=now(),live:now()>=mins(x.time)&&now()<mins(x.time)+HT})).filter(x=>db.students.some(s=>s.active&&s.id===x.sid)).sort((a,b)=>a.tm-b.tm||mins(a.time)-mins(b.time));return T};
 function groups(x){const R=rd('alnoor_rec'),t0=today(),c={a:0,b:0,c:0};let no=0;
  const st=db.students.filter(s=>s.active&&(s.bid==x.b.id||s.b2==x.b.id));
@@ -40,12 +35,32 @@ function groups(x){const R=rd('alnoor_rec'),t0=today(),c={a:0,b:0,c:0};let no=0;
  return{list,no,total:st.length}}
 /* ایک بچے کا سٹڈی پلان اور آج کا سبق */
 function plan(sid,R){const p=Object.values((R[sid]||{}).log||{}).filter(x=>x&&!x.del&&x.t==='p').sort((a,b)=>String(b.d).localeCompare(String(a.d)))[0];return p?[p.b,p.x].filter(Boolean).join(' — '):'سٹڈی پلان نہیں'}
-function mine(sid){const g=level(String(sid),rd('alnoor_rec'));if(!g)return null;const key='h'+sid+g,p=B.p[key]||(B.p[key]={i:0}),L=G[g][1];
- if(p.t&&p.t<today()){p.i=(p.i+1)%L.length;delete p.t;put()}
- return{g,key,p,len:L.length,text:L[p.i%L.length]}}
-const tRow=x=>{const m=x.sid&&mine(x.sid);let h=`<div class="bd-t"><span>${E(x.n)}</span><span>${x.tm?'کل ':''}${clock(x.time)}${x.live?' 🟢 ابھی':''}</span><button onclick="bdEdit('${hk(x)}')">✎</button><button onclick="bdDel('${hk(x)}')">✕</button></div>`;
- if(x.sid)h+=`<div class="bd-r"><button class="${m&&m.p.t?'on':''}" ${m?'':'disabled'} onclick="bdTick('${m?m.key:''}')">✓</button><div><small>${E(plan(x.sid,rd('alnoor_rec')))}</small><br>${m?m.text:'—'}</div>${m?`<button onclick="bdMove('${m.key}',-1,${m.len})">›</button><button onclick="bdMove('${m.key}',1,${m.len})">‹</button>`:''}</div>`;
- return h};
+/* جمعہ: ہوم ٹیوشن میں محفوظات۔ سبق کے نام mahfuzat.html سے ہی لیتے ہیں */
+let MN=null;
+function loadMah(){try{window.parent.fetch('mahfuzat.html').then(r=>r.text()).then(t=>{const a=t.indexOf('function P(s)'),b=t.indexOf('var U=[],E=null');if(a<0||b<a)return;MN=new Function('document','var C={};'+t.slice(a,b)+';return N')({getElementById:()=>({})});draw()}).catch(()=>{})}catch(e){}}
+function mahText(sid){
+ if(!MN)return'محفوظات: فہرست لوڈ نہیں ہوئی';
+ const m=(rd('alnoor_rec')[sid]||{}).mah||{},d=m.d||{},ED=rd('r1edit');
+ const list=[];MN.forEach((D,i)=>D.forEach((sec,j)=>sec[2].forEach((x,k)=>{const key=i+'.'+j+'.'+k;list.push({key,dj:i,n:(ED[key]||{}).ur||x[1]})})));
+ (m.u||[]).forEach(g=>(g.items||[]).forEach(u=>list.push({key:'u.'+u.id,dj:-1,n:u.n})));
+ const given=list.filter(x=>d[x.key]&&d[x.key].g&&!d[x.key].c);
+ if(given.length)return'محفوظات: '+given.slice(0,3).map(x=>x.n).join('، ')+(given.length>3?' +'+(given.length-3):'');
+ const top=Math.max(0,...list.filter(x=>d[x.key]&&(d[x.key].c||d[x.key].g)).map(x=>x.dj));
+ const next=list.find(x=>x.dj>=top&&!(d[x.key]||{}).c);
+ return next?'محفوظات (اگلا): '+next.n:'محفوظات مکمل'}
+function study(sid,o){
+ if(isFri(o))return{text:mahText(sid),info:''};
+ try{const P=window.parent,D=P.eval('DataSrc.get()'),k=D.students.find(x=>String(x.id)===String(sid)),L=P.NIS.lists(D),d=(k.nis||{}).d||{},I=P.__spInfo(k,D);
+  const all=L.q.flat().concat(L.k.flat(),(L.b||[]).flatMap(b=>b.items||[]));
+  const cur=all.filter(x=>d[x.i]&&d[x.i][0]!==3&&(d[x.i][0]>0||d[x.i][2]>0)).map(x=>x.n+(d[x.i][0]===1?' (سننا ہے)':''));
+  const next=[L.q,L.k].map(a=>(a[I.j-1]||[]).find(x=>!d[x.i])).filter(Boolean).map(x=>x.n);
+  const old=plan(sid,rd('alnoor_rec'));
+  const text=cur.length?'سبق: '+cur.join('، '):I.has&&next.length?'اگلا: '+next.join('، '):'سٹڈی پلان میں ابھی کچھ درج نہیں';
+  return{text:text+(old==='سٹڈی پلان نہیں'?'':' · ہدف: '+old),info:I.has?I.pct+'%'+(I.g>0?' · '+I.g+'% پیچھے':''):''}
+ }catch(e){return{text:plan(sid,rd('alnoor_rec')),info:''}}}
+const done=sid=>(B.p['h'+sid]||{}).t===today();
+const tRow=(x,full,o)=>{const m=study(x.sid,o===true?0:o),k=hk(x);
+ return `<div class="bd-r"><button class="${!o&&done(x.sid)?'on':''}" ${o?'disabled':''} onclick="event.stopPropagation();bdDone(${+x.sid})">✓</button><div style="min-width:0"><div class="${full?'':'bd-s'}"><b>${E(x.n)}</b> · ${clock(x.time)}${x.live?' 🟢':''}${x.tm?' (مکمل)':''} <small>${m.info}</small></div><div class="${full?'':'bd-s'}">${E(m.text)}</div></div>${full?`<button onclick="bdEdit('${k}')">✎</button><button onclick="bdDel('${k}')">✕</button>`:''}</div>`};
 let SEL=new Set(),OB=null,TM='',OLD='',MSG='';
 const hk=x=>x.sid+'@'+x.time;
 const fam=s=>s.par||s.id;
@@ -80,34 +95,70 @@ async function sync(){
  if(B.q.length&&MSG[0]!=='⚠')sync()}
 const opP=k=>{B.q.push({pk:k,v:{...B.p[k]}});put();draw();sync()};
 const op=(k,e)=>{B.q.push({k,e});B.ht=B.ht.filter(x=>hk(x)!==k).concat(e?[e]:[]);put()};
-/* بورڈ: صرف اسی وقت کا کام */
+/* ہوم ٹیوشن کے دن: "Home Tuition" بیچ میں جو دن چنے ہیں (نہ ہو تو اتوار چھٹی) */
+function htOn(day){const L=db.batches.filter(b=>b.active!==false&&/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name));
+ return L.length?L.some(b=>!b.days||b.days.includes(day)):day!=='Sun'}
+/* جمعہ کا پلان: صرف عنوان تیار ہیں، تفصیل استاد خود لکھتے ہیں۔ محفوظ B.p میں، اس لیے Cloud پر بھی */
+const JC={t:['طریقہ',['وضو','غسل','تیمم','نماز']],a:['ادب',['مسجد کے آداب','استاد کے آداب','ماں باپ کے آداب','کھانے کے آداب']],s:['سنت',['کھانے کی سنتیں','سونے کی سنتیں','سلام کی سنتیں','جمعہ کی سنتیں']],w:['واقعہ',['حضرت آدم علیہ السلام','حضرت نوح علیہ السلام','حضرت ابراہیم علیہ السلام','حضرت یونس علیہ السلام']]};
+const jList=c=>(B.p['J_'+c]||{}).L||JC[c][1].map(n=>({n,d:''}));
+const isFri=o=>{const d=new Date();d.setDate(d.getDate()+(o||0));return d.getDay()===5};
+function jRow(x,c){const L=jList(c),key='j'+x.b.id+c,p=B.p[key]||(B.p[key]={i:0});
+ if(p.t&&p.t<today()){p.i=(p.i+1)%(L.length||1);delete p.t;put()}
+ const i=x.o&&p.t?p.i+1:p.i;return{key,p,len:L.length,it:L[i%(L.length||1)]||{n:'—',d:''}}}
+const jCard=cur=>Object.keys(JC).map(c=>{const m=jRow(cur,c);return `<div class="bd-g"><small>${JC[c][0]}</small><span>${E(m.it.n)}</span><button class="${m.p.t&&!cur.pre?'on':''}" ${cur.pre||!m.len?'disabled':''} onclick="event.stopPropagation();bdTick('${m.key}')">✓</button></div>`}).join('');
+const jFull=sel=>Object.keys(JC).map(c=>{const m=jRow(sel,c),open=window.JO===c;return `<div class="bd-r"><button class="${m.p.t&&!sel.pre?'on':''}" ${sel.pre||!m.len?'disabled':''} onclick="bdTick('${m.key}')">✓</button><div onclick="bdJO('${c}')"><small>${JC[c][0]}</small><br>${E(m.it.n)} ${open?'▲':'▼'}</div>${m.len?`<button onclick="bdMove('${m.key}',-1,${m.len})">›</button><button onclick="bdMove('${m.key}',1,${m.len})">‹</button>`:''}</div>`+(open?`<div style="white-space:pre-wrap" dir="auto">${E(m.it.d||'تفصیل ابھی نہیں لکھی')}</div>`:'')}).join('');
+let EC='t',EL=[];
+function jForm(){return '<div class="bd-h bd-top"><b>جمعہ کا پلان</b><button onclick="bdBack()">✕</button></div><div class="bd-c">'+Object.keys(JC).map(c=>`<button class="${c===EC?'on':''}" onclick="bdJCat('${c}')">${JC[c][0]}</button>`).join('')+'</div>'+
+ EL.map((x,i)=>`<div style="border-bottom:1px solid #eee3c0;padding:8px 0"><div class="bd-t" style="border:0"><small>${i+1}</small><button onclick="bdJDel(${i})">✕</button></div><input class="jn" dir="auto" value="${E(x.n)}" placeholder="عنوان"><textarea class="jd" dir="auto" rows="4" placeholder="پوری تفصیل">${E(x.d)}</textarea></div>`).join('')+
+ '<p><button onclick="bdJAdd()">＋ نیا عنوان</button> <button class="on" onclick="bdJSave()">محفوظ کریں</button></p>'}
+const jRead=()=>{const n=document.querySelectorAll('.jn'),d=document.querySelectorAll('.jd');EL=EL.map((x,i)=>n[i]?{n:n[i].value,d:d[i].value}:x)};
+const jShow=()=>{document.querySelector('.bd-o').innerHTML=css+jForm()};
+window.bdJO=c=>{window.JO=window.JO===c?'':c;draw()};
+window.bdJEdit=()=>{window.BADD=1;EC='t';EL=jList(EC).map(x=>({...x}));jShow()};
+window.bdJCat=c=>{jRead();if(JSON.stringify(EL)!==JSON.stringify(jList(EC))&&!confirm('محفوظ کیے بغیر دوسرا خانہ کھولیں؟'))return;EC=c;EL=jList(c).map(x=>({...x}));jShow()};
+window.bdJAdd=()=>{jRead();EL.push({n:'',d:''});jShow()};
+window.bdJDel=i=>{jRead();if(!confirm('یہ عنوان مٹائیں؟'))return;EL.splice(i,1);jShow()};
+window.bdJSave=()=>{jRead();B.p['J_'+EC]={L:EL.filter(x=>x.n.trim()||x.d.trim())};window.BADD=0;opP('J_'+EC)};
+function view(){
+ const live=liveBatch();if(live)return{bt:live};
+ const n=now();
+ for(let o=0;o<8;o++){const d=new Date();d.setDate(d.getDate()+o);const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+  const b=db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))&&!/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name)&&(o||mins(b.time)>n)).sort((a,b)=>mins(a.time)-mins(b.time))[0];
+  let T=htOn(day)?tuitions():[];T=o?T.map(x=>({...x,tm:false,live:false})).sort((a,b)=>mins(a.time)-mins(b.time)):T.filter(x=>!x.tm);
+  if(b)T=T.filter(x=>x.live||mins(x.time)<mins(b.time));
+  if(T.length)return{T:T.slice(0,3),o};
+  if(b)return{bt:{b,o,pre:true}}}
+ return{}}
+const day1=o=>o?(o===1?' (کل)':' (آئندہ)'):'';
+/* بورڈ: بیچ کے وقت صرف بیچ، ورنہ اگلے 3 ہوم ٹیوشن، ختم ہونے پر کچھ نہیں */
 function card(){
- const{cur}=pick(),h=tuitions()[0];
- let o='';
+ const V1=view(),cur=V1.bt;
  if(cur){const g=groups(cur),N={a:'ابتدائی',b:'درمیانی',c:'تجوید'};
-  o+=`<div class="bd-h"><b>${E(cur.b.name)} · ${clock(cur.b.time)} ${cur.live?'🟢 ابھی':cur.o?(cur.o===1?'(کل)':'(آئندہ)'):'(آج)'}</b><span>کل بچے ${g.total}${g.no?` · بغیر پلان ${g.no}`:''}</span></div>`;
+  let o=`<div class="bd-h"><b>${E(cur.b.name)} · ${clock(cur.b.time)}${cur.pre?day1(cur.o):' 🟢 ابھی'}</b><span>کل بچے ${g.total}${g.no?` · بغیر پلان ${g.no}`:''}</span></div>`;
+  if(isFri(cur.o))return o+jCard(cur);
   for(const k in N){const x=g.list.find(y=>y.g===k);
-   o+=`<div class="bd-g"><small>${N[k]} <b>${x?x.n:0}</b></small><span>${x?x.text:'—'}</span><button class="${x&&x.p.t?'on':''}" ${!x||cur.o?'disabled':''} onclick="event.stopPropagation();bdTick('${x?x.key:''}')">✓</button></div>`}
- }else o+='<div class="bd-h"><b>کوئی فعال بیچ نہیں</b></div>';
- if(h)o+=`<div class="bd-g bd-ht"><span>🏠 ${tuitions().filter(x=>x.time===h.time).map(x=>E(x.n)).join('، ')}</span><b>${h.tm?'کل ':''}${clock(h.time)}${h.live?' 🟢':''}</b></div>`;
- return o}
+   o+=`<div class="bd-g"><small>${N[k]} <b>${x?x.n:0}</b></small><span>${x?(cur.o&&x.p.t?G[x.g][1][(x.p.i+1)%x.len]:x.text):'—'}</span><button class="${x&&x.p.t&&!cur.pre?'on':''}" ${x&&!cur.pre?'':'disabled'} onclick="event.stopPropagation();bdTick('${x?x.key:''}')">✓</button></div>`}
+  return o}
+ const L=V1.T||[];
+ return L.length?'<div class="bd-h"><b>🏠 ہوم ٹیوشن'+day1(V1.o)+'</b></div>'+L.map(x=>tRow(x,0,V1.o)).join(''):'<div class="bd-h"><b>ابھی کوئی کلاس نہیں</b><span>＋</span></div>'}
 /* اندر: پوری تفصیل */
 function full(){
- const{S,cur,sel}=pick();let h='<div class="bd-h bd-top"><b>آج کی پڑھائی</b><button onclick="bdClose()">✕</button></div>';
- if(sel){const prev=S.filter(x=>x.end).pop();
-  h+=`<div class="bd-c">${S.filter(x=>x===prev||x===sel||(cur&&x.o===cur.o&&!x.end)).map(x=>`<button class="${x===sel?'on':''}" onclick="bdSel('${x.b.id}:${x.o}')">${clock(x.b.time)}</button>`).join('')}</div>`;
-  const g=groups(sel);
-  h+=`<div class="bd-h"><b>${E(sel.b.name)}</b><span>${g.total} بچے${g.no?` · ${g.no} بغیر پلان`:''}</span></div>`;
-  g.list.forEach(x=>{h+=`<div class="bd-r"><button class="${x.p.t?'on':''}" ${sel.o?'disabled':''} onclick="bdTick('${x.key}')">✓</button><div><small>${G[x.g][0]} · ${x.n}</small><br>${x.text}</div><button onclick="bdMove('${x.key}',-1,${x.len})">›</button><button onclick="bdMove('${x.key}',1,${x.len})">‹</button></div>`;const R=rd('alnoor_rec');db.students.filter(s=>s.active&&(s.bid==sel.b.id||s.b2==sel.b.id)&&level(String(s.id),R)===x.g).forEach(s=>h+=`<div class="bd-t"><span>${E(s.name)}</span><small>${E(plan(s.id,R))}</small></div>`)})
- }
- h+='<small>'+MSG+'</small><div class="bd-h bd-top"><b>ہوم ٹیوشن</b><button onclick="bdAdd()">＋</button></div>'+tuitions().map(tRow).join('');
+ const sel=view().bt;let h='<div class="bd-h bd-top"><b>آج کی پڑھائی</b><button onclick="bdClose()">✕</button></div><small>'+MSG+'</small>';
+ h+='<p><button onclick="bdJEdit()">✎ جمعہ کا پلان</button></p>';
+ if(sel&&isFri(sel.o))h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>جمعہ</span></div>`+jFull(sel);
+ else if(sel){const g=groups(sel),R=rd('alnoor_rec');
+  h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>${g.total} بچے${g.no?` · ${g.no} بغیر پلان`:''}</span></div>`;
+  g.list.forEach(x=>{h+=`<div class="bd-r"><button class="${x.p.t?'on':''}" ${sel.pre?'disabled':''} onclick="bdTick('${x.key}')">✓</button><div><small>${G[x.g][0]} · ${x.n}</small><br>${x.text}</div><button onclick="bdMove('${x.key}',-1,${x.len})">›</button><button onclick="bdMove('${x.key}',1,${x.len})">‹</button></div>`;
+   db.students.filter(s=>s.active&&(s.bid==sel.b.id||s.b2==sel.b.id)&&level(String(s.id),R)===x.g).forEach(s=>h+=`<div class="bd-t"><span>${E(s.name)}</span><small>${E(plan(s.id,R))}</small></div>`)})}
+ h+='<div class="bd-h bd-top"><b>ہوم ٹیوشن</b><button onclick="bdAdd()">＋</button></div>';
+ if(!sel||sel.pre){const on=htOn(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()]);h+=(on?'':'<small>آج ہوم ٹیوشن کی چھٹی ہے</small>')+tuitions().map(x=>tRow(on?x:{...x,tm:false,live:false},1,on?0:true)).join('')}
  return h}
-const css='<style>.bd-o select,.bd-o input{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c9a24b;border-radius:9px;background:#fff;color:#14522d}body .th .th-g{grid-template-rows:repeat(3,minmax(0,1fr))}body .th .th-t{gap:2px!important;padding:2px!important}body .th[dir] .th-t i{width:30px!important;height:30px!important}body .th[dir] .th-t .th-l{font-size:12.5px!important;line-height:1.3!important}.bd{flex:none;margin:6px 8px 0;padding:2px 8px;background:#fff;color:#14522d;border:1.5px solid #c9a24b;border-radius:13px;direction:rtl;font:12px/1.7 "Noto Nastaliq Urdu",serif;cursor:pointer}.bd .bd-h{line-height:2.2}.bd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bd-g{display:flex;align-items:center;gap:8px;height:29px;border-top:1px solid #eee3c0;white-space:nowrap}.bd-g small{width:74px;flex:none;color:#8a6d1d}.bd-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bd-g button{flex:none;width:34px;height:24px;border:1.5px solid #c9a24b;border-radius:8px;background:#f6efd8;color:#14522d}.bd-g button.on{background:#17603a;color:#fff}.bd-g button:disabled{opacity:.4}.bd-ht{justify-content:space-between}.bd em{background:none;color:#8a6d1d;font-size:20px}.bd-o{position:fixed;inset:0;z-index:50;overflow:auto;padding:12px;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.bd-o button{border:1px solid #c9a24b;border-radius:9px;background:#f6efd8;color:#14522d;min-width:36px;height:36px;line-height:1}.bd-o button.on{background:#17603a;color:#fff}.bd-c{display:flex;gap:6px}.bd-h,.bd-t,.bd-r{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-r,.bd-t{border-bottom:1px solid #eee3c0;padding:6px 0}.bd-r div{flex:1}.bd-o small{color:#8a6d1d}.bd-top{margin:8px 0}</style>';
+const css='<style>.bd-o select,.bd-o input,.bd-o textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c9a24b;border-radius:9px;background:#fff;color:#14522d}body .th .th-g{grid-template-rows:repeat(3,minmax(0,1fr))}body .th .th-t{gap:2px!important;padding:2px!important}body .th[dir] .th-t i{width:30px!important;height:30px!important}body .th[dir] .th-t .th-l{font-size:12.5px!important;line-height:1.3!important}.bd{flex:none;margin:6px 8px 0;padding:2px 8px;background:#fff;color:#14522d;border:1.5px solid #c9a24b;border-radius:13px;direction:rtl;font:12px/1.7 "Noto Nastaliq Urdu",serif;cursor:pointer}.bd .bd-h{line-height:2.2}.bd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bd-g{display:flex;align-items:center;gap:8px;height:29px;border-top:1px solid #eee3c0;white-space:nowrap}.bd-g small{width:74px;flex:none;color:#8a6d1d}.bd-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bd-g button{flex:none;width:34px;height:24px;border:1.5px solid #c9a24b;border-radius:8px;background:#f6efd8;color:#14522d}.bd-g button.on{background:#17603a;color:#fff}.bd-g button:disabled{opacity:.4}.bd-ht{justify-content:space-between}.bd em{background:none;color:#8a6d1d;font-size:20px}.bd-o{position:fixed;inset:0;z-index:50;overflow:auto;padding:12px;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.bd-o button{border:1px solid #c9a24b;border-radius:9px;background:#f6efd8;color:#14522d;min-width:36px;height:36px;line-height:1}.bd-o button.on{background:#17603a;color:#fff}.bd-c{display:flex;gap:6px}.bd-h,.bd-t,.bd-r{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-r,.bd-t{border-bottom:1px solid #eee3c0;padding:6px 0}.bd-r div{flex:1}.bd-o small{color:#8a6d1d}.bd-top{margin:8px 0}</style>';
 const draw=()=>{const e=document.querySelector('.bd'),o=document.querySelector('.bd-o');if(e)e.innerHTML=card();if(o&&!window.BADD)o.innerHTML=css+full()};
-window.bdOpen=()=>{window.BSEL='';const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
+window.bdOpen=()=>{const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
 window.bdBack=()=>{window.BADD=0;draw()};
-window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();window.BSEL='';draw()};
-window.bdSel=v=>{window.BSEL=v;draw()};
+window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();draw()};
+window.bdDone=id=>{const k='h'+id,p=B.p[k]||(B.p[k]={i:0});p.t===today()?delete p.t:p.t=today();opP(k)};
 window.bdTick=k=>{const p=B.p[k];if(!p)return;p.t?delete p.t:p.t=today();opP(k)};
 window.bdMove=(k,d,n)=>{const p=B.p[k];if(!p)return;p.i=(p.i+d+n)%n;delete p.t;opP(k)};
 const form=()=>{document.querySelector('.bd-o').innerHTML=css+addForm()};
@@ -122,7 +173,7 @@ window.bdSave=()=>{TM=document.getElementById('bdt').value;if(!SEL.size||!TM)ret
 window.bdDel=k=>{if(!confirm('یہ ٹیوشن مٹائیں؟'))return;op(k);draw();sync()};
 const home=V.home;
 V.home=()=>home().replace('<div class="th-g">',()=>css+'<div class="bd" onclick="bdOpen()">'+card()+'</div><div class="th-g">');
-setInterval(()=>{draw();sync()},60000);sync();
+setInterval(draw,5000);setInterval(sync,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();sync()}});sync();loadMah();
 try{if(st.length&&st[st.length-1][0]==='home')render()}catch(e){}
 }
 __SRC['src-mgmt']+='\n<script>('+board+')()<\/script>';
