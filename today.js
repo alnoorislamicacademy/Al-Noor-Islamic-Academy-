@@ -9,11 +9,16 @@ const rd=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){retur
 let B=rd(K);B.p=B.p||{};B.ht=B.ht||[];B.q=B.q||[];
 const put=()=>{try{localStorage.setItem(K,JSON.stringify(B))}catch(e){}};
 const num=s=>+String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[०-९]/g,c=>c.charCodeAt(0)-2406).match(/\d+/)?.[0]||0;
-function level(sid,R){
+function level(sid,R,st){
  const r=R[sid]||{},l=Object.values(r.log||{}).filter(x=>x&&!x.del&&x.b).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
  const p=l.find(x=>x.t==='p')||l[0];
  if(p){if(/قرآن|عم|पारा|क़ुरआन|कुरान|quran|amma/i.test(p.b))return'c';
   if(/قاعد|क़ायदा|कायदा|qaida/i.test(p.b)){const n=num(p.x)||num(p.b);if(n)return n<3?'a':'b'}}
+ /* نصاب کے ٹک */
+ const nd=((st||{}).nis||{}).d||{},nk=Object.keys(nd).filter(k=>nd[k]&&nd[k][0]);
+ if(nk.some(k=>/^q[23]-/.test(k)))return'c';
+ const nq=nk.filter(k=>k.startsWith('q1-')&&nd[k][0]===3).map(k=>+k.slice(3));
+ if(nq.length)return Math.max(...nq)<2?'a':'b';
  const d=(r.mah||{}).d||{},ids=Object.keys(d).filter(k=>d[k]&&d[k]!=='0');
  if(ids.some(k=>/^q[23]-/.test(k)))return'c';
  const q=ids.filter(k=>k.startsWith('q1-')).map(k=>+k.slice(3));
@@ -28,7 +33,7 @@ function liveBatch(){const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new D
 const tuitions=()=>{const T=B.ht.map(x=>({...x,tm:mins(x.time)+HT<=now(),live:now()>=mins(x.time)&&now()<mins(x.time)+HT})).filter(x=>db.students.some(s=>s.active&&s.id===x.sid)).sort((a,b)=>a.tm-b.tm||mins(a.time)-mins(b.time));return T};
 function groups(x){const R=rd('alnoor_rec'),t0=today(),c={a:0,b:0,c:0};let no=0;
  const st=db.students.filter(s=>s.active&&(s.bid==x.b.id||s.b2==x.b.id));
- st.forEach(s=>{const l=level(String(s.id),R);l?c[l]++:no++});
+ st.forEach(s=>{const l=level(String(s.id),R,s);l?c[l]++:no++});
  const list=Object.keys(G).filter(g=>c[g]).map(g=>{const key=x.b.id+g,p=B.p[key]||(B.p[key]={i:0}),L=G[g][1];
   if(p.t&&p.t<t0){p.i=(p.i+1)%L.length;delete p.t;put()}
   return{g,key,p,n:c[g],len:L.length,text:L[p.i%L.length]}});
@@ -175,7 +180,22 @@ window.abClose=()=>{document.querySelector('.ab-o')?.remove();draw()};
 window.abSend=()=>{const d=AB.filter(x=>ABS.has(x.i)).map(x=>({n:x.n,p:'+'+x.ph,m:x.m}));if(!d.length)return;
  const a=document.createElement('a');a.href='intent://send?d='+encodeURIComponent(JSON.stringify(d))+smsKey()+'#Intent;scheme=alnoorsms;package=com.alnoor.sms;end';a.target='_top';document.body.appendChild(a);a.click();a.remove();
  localStorage.setItem('alnoor_abs_sent',today());abClose()};
+const isOff=()=>{const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()],A=db.batches.filter(b=>b.active!==false&&!isHT(b));
+ return A.length>0&&!A.some(b=>!b.days||b.days.includes(day))};
+function week(){const D=[];for(let i=7;i>0;i--){const d=new Date();d.setDate(d.getDate()-i);D.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
+ let h='<div class="bd-h"><b>🌙 آج چھٹی ہے</b><span>پچھلے ۷ دن</span></div>';const miss=[];
+ db.batches.filter(b=>b.active!==false&&!isHT(b)).forEach(b=>{const st=db.students.filter(s=>s.active&&(s.bid==b.id||s.b2==b.id)),days=D.filter(d=>Object.keys(db.att[d+'|'+b.id]||{}).length);let p=0,a=0;
+  days.forEach(d=>st.forEach(s=>{const v=db.att[d+'|'+b.id][s.id];v==='Present'?p++:v==='Absent'&&a++}));
+  const n=Object.entries(B.p).filter(([k,v])=>{const q=k.split('|');return q[0]==='lg'&&v.on&&D.includes(q[1])&&['a','b','c'].some(g=>q[2]===b.id+g)}).length;
+  h+=`<div class="bd-h"><b>${E(b.name)}</b><span>${st.length} بچے</span></div><div>حاضر ${p} · غیر حاضر ${a} · سبق پڑھائے ${n}</div>`;
+  const l=days.slice(-3);if(l.length===3)st.forEach(s=>{const v=l.map(d=>db.att[d+'|'+b.id][s.id]);if(v.every(x=>x==='Absent'||x==='Leave'))miss.push(E(s.name)+' ('+E(b.name)+')')})});
+ const fee=db.fees.filter(f=>D.includes(f.date)).reduce((t,f)=>t+(+f.paid||0),0);
+ h+=`<div class="bd-h"><b>💰 جمع فیس</b><span>₹${fee}</span></div>`;
+ if(miss.length)h+='<div class="bd-h"><b>⚠️ آخری ۳ کلاس سے غیر حاضر</b></div><div>'+miss.join('<br>')+'</div>';
+ const c=view().bt;if(c)h+=bCard(c);
+ return '<div class="bd-rp" style="height:100%;overflow-y:auto" onscroll="bdHold()" ontouchstart="bdHold()">'+h+'</div>'}
 function card(){
+  if(isOff())return week();
  if(allDone())return donePanel();
  const V1=view(),cur=V1.bt,L=V1.T||[];
  if(!cur&&!L.length)return '<div class="bd-h"><b>ابھی کوئی کلاس نہیں</b><span>＋</span></div>';
@@ -185,20 +205,20 @@ function card(){
  return (cur?'':'<div class="bd-h"><b>🏠 ہوم ٹیوشن'+day1(o)+'</b></div>')+'<div class="bd-sc" data-s="'+i+'" data-n="'+n+'" ontouchstart="bdHold()" ontouchmove="bdHold()" onwheel="bdHold()" onscroll="bdScroll(this)">'+A.map(y=>y.x?tRow(y.x,0,y.o):'<div class="bd-b">'+bCard(y.bt)+'</div>').join('')+'</div>'}
 /* اندر: پوری تفصیل */
 function full(){
- const sel=view().bt;let h='<div class="bd-h bd-top"><b>آج کی پڑھائی</b><button onclick="bdClose()">✕</button></div><small>'+MSG+'</small>';
+ const sel=view().bt;let h='<div class="bd-h bd-top"><b>آج کی پڑھائی</b></div><small>'+MSG+'</small>';
  h+='<p><button onclick="bdJEdit()">✎ جمعہ کا پلان</button></p>';
  if(sel&&isFri(sel.o))h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>جمعہ</span></div>`+jFull(sel);
  else if(sel){const g=groups(sel),R=rd('alnoor_rec');
   h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>${g.total} بچے${g.no?` · ${g.no} بغیر پلان`:''}</span></div>`;
   g.list.forEach(x=>{h+=`<div class="bd-r"><button class="${x.p.t?'on':''}" ${sel.pre?'disabled':''} onclick="bdTick('${x.key}')">✓</button><div><small>${G[x.g][0]} · ${x.n}</small><br>${x.text}</div><button onclick="bdMove('${x.key}',-1,${x.len})">›</button><button onclick="bdMove('${x.key}',1,${x.len})">‹</button></div>`;
-   db.students.filter(s=>s.active&&(s.bid==sel.b.id||s.b2==sel.b.id)&&level(String(s.id),R)===x.g).forEach(s=>h+=`<div class="bd-t"><span>${E(s.name)}</span><small>${E(plan(s.id,R))}</small></div>`)})}
+   db.students.filter(s=>s.active&&(s.bid==sel.b.id||s.b2==sel.b.id)&&level(String(s.id),R,s)===x.g).forEach(s=>h+=`<div class="bd-t"><span>${E(s.name)}</span><small>${E(plan(s.id,R))}</small></div>`)})}
  h+='<div class="bd-h bd-top"><b>ہوم ٹیوشن</b><button onclick="bdAdd()">＋</button></div>';
  if(!sel||sel.pre){const on=htOn(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()]);h+=(on?'':'<small>آج ہوم ٹیوشن کی چھٹی ہے</small>')+tuitions().map(x=>tRow(on?x:{...x,tm:false,live:false},1,on?0:true)).join('')}
  return h}
 const css='<style>.bd-o select,.bd-o input,.bd-o textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c9a24b;border-radius:9px;background:#fff;color:#14522d}body .th .th-g{grid-template-rows:repeat(3,minmax(0,1fr))}body .th .th-t{gap:2px!important;padding:2px!important}body .th[dir] .th-t i{width:30px!important;height:30px!important}body .th[dir] .th-t .th-l{font-size:12.5px!important;line-height:1.3!important}.bd{flex:none;margin:6px 8px 0;padding:2px 8px;background:#fff;color:#14522d;border:1.5px solid #c9a24b;border-radius:13px;direction:rtl;font:12px/1.7 "Noto Nastaliq Urdu",serif;cursor:pointer;box-sizing:border-box;height:196px;display:flex;flex-direction:column;overflow:hidden}.bd .bd-h{line-height:2.2}.bd-b{border-bottom:1px solid #eee3c0}.bd-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.bd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bd-g{display:flex;align-items:center;gap:8px;height:29px;border-top:1px solid #eee3c0;white-space:nowrap}.bd-g small{width:74px;flex:none;color:#8a6d1d}.bd-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bd-g button{flex:none;width:34px;height:24px;border:1.5px solid #c9a24b;border-radius:8px;background:#f6efd8;color:#14522d}.bd-g button.on{background:#17603a;color:#fff}.bd-g button:disabled{opacity:.4}.bd-ht{justify-content:space-between}.bd em{background:none;color:#8a6d1d;font-size:20px}.bd-o{position:fixed;inset:0;z-index:50;overflow:auto;padding:12px;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.bd-o button{border:1px solid #c9a24b;border-radius:9px;background:#f6efd8;color:#14522d;min-width:36px;height:36px;line-height:1}.bd-o button.on{background:#17603a;color:#fff}.bd-c{display:flex;gap:6px}.bd-h,.bd-t,.bd-r{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-r,.bd-t{border-bottom:1px solid #eee3c0;padding:6px 0}.bd-r div{flex:1}.bd-o small{color:#8a6d1d}.bd-top{margin:8px 0}.bd-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.bd-done b{font-size:17px}.bd-done button{width:100%;height:48px;border:0;border-radius:12px;background:#17603a;color:#fff;font:700 16px "Noto Nastaliq Urdu",serif}.ab-o{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.ab-h,.ab-r{display:flex;align-items:center;gap:10px}.ab-h{justify-content:space-between}.ab-h button{width:40px;height:36px;border:1px solid #c9a24b;border-radius:9px;background:#f6efd8}.ab-s{flex:none;height:52px;border:0;border-radius:12px;background:#17603a;color:#fff;font:700 17px "Noto Nastaliq Urdu",serif}.ab-s:disabled{opacity:.4}.ab-l{flex:1;min-height:0;overflow:auto}.ab-r{border-bottom:1px solid #eee3c0;padding:8px 0}.ab-r i{flex:none;width:26px;height:26px;border:1.5px solid #c9a24b;border-radius:7px;display:grid;place-items:center;font-style:normal;line-height:1}.ab-r i.on{background:#17603a;color:#fff}.ab-r small{color:#8a6d1d}</style>';
 /* ہاتھ سے اسکرول کیا ہو تو 30 سیکنڈ تک وہیں رہے، پھر خود اپنی جگہ پر */
 let UT=0,SY=0,TID;
-function paint(e){e.innerHTML=card();const L=e.querySelector('.bd-sc');if(!L)return;
+function paint(e){const y=(e.querySelector('.bd-rp')||{}).scrollTop||0;e.innerHTML=card();const W=e.querySelector('.bd-rp');if(W)W.scrollTop=y;const L=e.querySelector('.bd-sc');if(!L)return;
  const R=L.children,i=+L.dataset.s,a=R[i];if(!a||!a.offsetHeight)return;
  /* आख़िर में ख़ाली जगह, ताकि कम बच्चे हों तब भी गुज़रे हुए ऊपर न झाँकें */
  const z=R[R.length-1],g=document.createElement('div');g.style.height=Math.max(0,L.clientHeight-(z.offsetTop+z.offsetHeight-a.offsetTop))+'px';L.appendChild(g);
@@ -209,8 +229,10 @@ const draw=auto=>{const e=document.querySelector('.bd'),o=document.querySelector
 window.bdOpen=()=>{const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
 window.bdBack=()=>{window.BADD=0;draw()};
 window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();draw()};
+const ab=window.appBack;window.appBack=()=>{if(document.querySelector('.bd-o')){window.BADD?bdBack():bdClose();return true}return ab?ab():false};
 window.bdDone=id=>{const k='h'+id,p=B.p[k]||(B.p[k]={i:0});p.t===today()?delete p.t:p.t=today();opP(k)};
-window.bdTick=k=>{const p=B.p[k];if(!p)return;p.t?delete p.t:p.t=today();opP(k)};
+window.bdTick=k=>{const p=B.p[k];if(!p)return;p.t?delete p.t:p.t=today();
+ const g=G[k.slice(-1)],l='lg|'+today()+'|'+k;if(g){B.p[l]={t:today(),on:p.t?1:0,x:g[1][p.i%g[1].length]};opP(l)}opP(k)};
 window.bdMove=(k,d,n)=>{const p=B.p[k];if(!p)return;p.i=(p.i+d+n)%n;delete p.t;opP(k)};
 const form=()=>{document.querySelector('.bd-o').innerHTML=css+addForm()};
 window.bdAdd=()=>{window.BADD=1;SEL=new Set();OB=null;TM='';OLD='';form()};
