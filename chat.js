@@ -91,10 +91,24 @@ const idle=()=>cur&&me()==='p'?kidOf(cur).name:'';
 
 /* कीबोर्ड खुले तो chat उसके ऊपर सिमट जाए */
 const vv=window.visualViewport;
-function fit(){if(!vv||box.hidden)return;const end=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+let real=false;
+function fit(){if(!vv||box.hidden||real)return;const end=list.scrollHeight-list.scrollTop-list.clientHeight<80;
  box.style.top=vv.offsetTop+'px';box.style.height=vv.height+'px';box.style.bottom='auto';if(end)list.scrollTop=list.scrollHeight}
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
-inp.addEventListener('focus',()=>setTimeout(()=>{fit();list.scrollTop=list.scrollHeight},350));
+/* कुछ फ़ोन कीबोर्ड की ऊँचाई बताते ही नहीं: तब chat को ख़ुद ऊपर के हिस्से में समेटो */
+let full=window.innerHeight;
+/* Chrome की VirtualKeyboard API: कीबोर्ड की असली ऊँचाई */
+const vk=navigator.virtualKeyboard;
+if(vk){vk.overlaysContent=true;vk.addEventListener('geometrychange',()=>{const k=vk.boundingRect.height;if(k>0)real=true;if(!real)return;
+ if(k>0){box.style.top='0px';box.style.bottom='auto';box.style.height=(window.innerHeight-k)+'px';list.scrollTop=list.scrollHeight}
+ else box.style.top=box.style.height=box.style.bottom=''})}
+inp.addEventListener('focus',()=>setTimeout(()=>{if(document.activeElement!==inp||real)return;
+ full=Math.max(full,window.innerHeight);const h=vv?vv.height:window.innerHeight;
+ if(matchMedia('(pointer:coarse)').matches&&h>full*.8){box.style.top='0px';box.style.bottom='auto';box.style.height=Math.round(full*.58)+'px'}else fit();
+ list.scrollTop=list.scrollHeight},600));
+inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp){box.style.top=box.style.height=box.style.bottom='';fit()}},150));
+sb.addEventListener('pointerdown',e=>e.preventDefault());sb.addEventListener('mousedown',e=>e.preventDefault());
+list.addEventListener('click',()=>inp.blur());
 function show(){document.body.classList.add('cx-on');setTimeout(fit,0);if(box.hidden){box.hidden=false;history.pushState({chat:1},'')}}
 function close(){document.body.classList.remove('cx-on');box.hidden=true;cur=null;clearTimeout(timer)}
 addEventListener('popstate',e=>{if(!box.hidden){e.stopImmediatePropagation();const up=cur&&me()==='t';close();if(up)openList()}},true);
