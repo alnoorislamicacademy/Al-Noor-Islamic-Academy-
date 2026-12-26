@@ -1459,7 +1459,7 @@ async function rpSheet(el){
         const col=rpRGB(cs.color);let dark=false;for(let a=p;a&&a!==box;a=a.parentElement){const b=rpRGB(getComputedStyle(a).backgroundColor);if(b.a>.5){dark=b.l<.5&&(sh?a!==cl:a.offsetWidth<W*.6);break}}
         x.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;x.fillStyle=col.l>.6&&!dark?'#111':cs.color;x.textBaseline='middle';x.textAlign='left';
         const re=/\S+/g;let m;while((m=re.exec(n.data))){const r=doc.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getClientRects()[0];if(!q||!q.width)continue;
-          x.direction=/[\u0590-\u08FF\uFB50-\uFEFF]/.test(m[0])?'rtl':'ltr';x.textAlign='center';
+          x.direction=/[\u05D0-\u05EA\u0620-\u064A\u0671-\u06D3\uFB50-\uFDFF\uFE70-\uFEFC]/.test(m[0])?'rtl':'ltr';x.textAlign='center';
           x.fillText(m[0],q.left-o.left+q.width/2,q.top-o.top+q.height/2,q.width+2);keep.push([q.top-o.top,q.bottom-o.top])}
         return}
       if(n.nodeType!==1||n.tagName==='STYLE'||n.tagName==='SCRIPT')return;

@@ -1274,7 +1274,7 @@ const report=(s,db,rm)=>{rm=rm||today().slice(0,7);
   const{L,rows}=sum(s,db),d=(s.nis&&s.nis.d)||{},T=(s.nis&&s.nis.t)||{},H=(s.nis&&s.nis.h)||[],X=(s.nis&&s.nis.x)||{};
   const org={...(s.nis&&s.nis.org),...(sess.role==='teacher'?db.set:{})},bn=((db.batches||[]).find(b=>String(b.id)===String(s.bid))||{}).name;
   const h4=t=>`<div style="margin:16px 0 6px;background:#14532d;color:#fff;padding:6px 10px;border-radius:6px;font-weight:700;break-after:avoid">${t}</div>`;
-  const row=(a,b)=>`<tr style="break-inside:avoid"><td style="border-bottom:1px solid #d5e0d5;padding:5px 4px;vertical-align:top;width:66%">${a}</td><td style="border-bottom:1px solid #d5e0d5;padding:5px 4px;vertical-align:top;text-align:end">${b||''}</td></tr>`;
+  const row=(a,b)=>`<tr style="break-inside:avoid"><td style="border-bottom:1px solid #d5e0d5;padding:5px 4px;vertical-align:top;width:66%;white-space:normal;overflow-wrap:anywhere">${a}</td><td style="border-bottom:1px solid #d5e0d5;padding:5px 4px;vertical-align:top;text-align:end;white-space:normal">${b||''}</td></tr>`;
   const table=x=>`<table style="width:100%;table-layout:fixed;border-collapse:collapse">${x}</table>`,sec=(t,x)=>x?h4(t)+table(x):'';
   const bar=(n,v)=>`<div style="margin:7px 0;break-inside:avoid"><div style="display:flex;justify-content:space-between;gap:8px"><span>${E(n)}</span><b>${v}%</b></div><div style="height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden"><div style="width:${v}%;height:100%;background:#15803d"></div></div></div>`;
   const head=`<div style="text-align:center;border-bottom:3px double #14532d;padding-bottom:8px"><img class="lg-img" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><h2 style="margin:4px 0;color:#14532d">${E(org.name||'Al Noor Islamic Academy')}</h2><div style="font-size:.85em">${E(org.addr||(db.set&&db.set.addr)||'')}<br>📞 <span dir="ltr">${E(org.phone||(db.set&&db.set.phone)||'')}</span></div></div>`;
@@ -1296,7 +1296,7 @@ const report=(s,db,rm)=>{rm=rm||today().slice(0,7);
     if(!c){live.push(row(E(n),ST()[1]));return}const key=g+'|'+dmy(c);(mg[key]=mg[key]||[]).push(n)});
   const mahRows=Object.entries(mg).map(([k,a])=>{const[g,w]=k.split('|');return row((g?`<b>${E(g)}</b><br>`:'')+a.map(E).join('، '),`<span dir="ltr">${w}</span>`)}).join('');
   const hz=hifz(X),paras=RK30.map((N,i)=>{const b=at(RK30,i);let n=0;for(let j=0;j<N;j++)if(hz.all.has(b+j))n++;return n?row(Z('پارہ','पारा','Para')+' '+(i+1),n===N?'✅ '+Z('مکمل','मुकम्मल','Mukammal'):n+'/'+N+' '+Z('رکوع','रुकू','Ruku')):''}).join('');
-  const P=planOf(s),plan=t=>P.r.filter(x=>x.t===t).sort((a,b)=>b.d.localeCompare(a.d)).map(x=>row(P.c.filter(c=>x.v[c.i]).map(c=>E(c.n)+': '+E(x.v[c.i])).join('<br>'),dmy(x.d)+(x.ok?' ✅':''))).join('');
+  const P=planOf(s),plan=t=>P.r.filter(x=>x.t===t).sort((a,b)=>b.d.localeCompare(a.d)).map(x=>{const h=[x.n?'<b>'+E(x.n)+'</b>':'',...(x.it||[]).filter(y=>y.n||y.v).map(y=>E(y.n||'')+(y.v?': '+E(y.v):'')+(y.ok?' ✅':'')),...P.c.filter(c=>x.v&&x.v[c.i]).map(c=>E(c.n)+': '+E(x.v[c.i]))].filter(Boolean).join('<br>');return h?row(h,dmy(x.d)+(x.ok?' ✅':'')):''}).join('');
   const tg=P.r.filter(x=>x.t==='x').sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>row((x.n?'<b>'+E(x.n)+'</b><br>':'')+(x.it||[]).filter(t=>t.n||t.v).map(t=>E(t.n||'')+(t.v?': '+E(t.v):'')+(t.ok?' ✅':'')).join('<br>'),dmy(x.e||x.d)+(x.ok?' ✅':''))).join('');
   /* उर्दू व दीनी की हर किताब अलग, नई जोड़ी हुई भी */
   const kb=L.k.flat().filter(x=>d[x.i]&&(d[x.i][0]||d[x.i][2])).map(x=>bar(tn(x.n),pct(s,[x]))).join('');
@@ -1344,7 +1344,7 @@ window.pdfPick=sid=>{
 const pdfMake=async(sid,sel,mon,N)=>{
   if(sel.includes('prog'))await loadMN();
   const db=DataSrc.get(),s=find(sid),inM=d=>!mon||String(d||'').startsWith(mon);
-  const tbl=(h,r)=>r.length?`<table style="width:100%;border-collapse:collapse">${[h,...r].map((x,i)=>`<tr style="break-inside:avoid;${i?'':'background:#f6efd8;font-weight:700'}">${x.map(c=>`<td style="border:1px solid #c9a24b;padding:4px 6px">${c}</td>`).join('')}</tr>`).join('')}</table>`:'<div>—</div>';
+  const tbl=(h,r)=>r.length?`<table style="width:100%;border-collapse:collapse">${[h,...r].map((x,i)=>`<tr style="break-inside:avoid;${i?'':'background:#f6efd8;font-weight:700'}">${x.map(c=>`<td style="border:1px solid #c9a24b;padding:4px 6px;white-space:normal">${c}</td>`).join('')}</tr>`).join('')}</table>`:'<div>—</div>';
   const date=Z('تاریخ','तारीख़','Tareekh','Date');
   const part=async k=>{
     if(k==='att'){
