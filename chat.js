@@ -72,6 +72,7 @@ el('style','',`
 .cmenu{position:absolute;right:10px;top:calc(62px + env(safe-area-inset-top));z-index:2;background:#fff;color:#a32020;border:1px solid #c89a2b;border-radius:12px;padding:14px 18px;font:inherit;box-shadow:0 6px 18px #0004}
 .cbar.csel button{flex:1;width:auto;border-radius:24px;background:#777;box-shadow:none;font-size:16px}.cbar.csel button+button{background:#b02a2a}.cbar.csel button:disabled{opacity:.5}
 .cm.pick{cursor:pointer;margin-left:30px;position:relative;overflow:visible}.cm.pick::before{content:'○';position:absolute;left:-27px;top:8px;font-size:20px}.cm.pick.on{outline:2px solid #b02a2a}.cm.pick.on::before{content:'●';color:#b02a2a}.cm.dim{opacity:.45}
+body.cx-on #gd-b{display:none!important}
 #cfab{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9000;width:56px;height:56px;border-radius:50%;border:2px solid #f6dc8d;background:#17603a;font-size:25px;box-shadow:0 4px 12px #0005}
 #cfab .dot{position:absolute;top:0;right:0}
 @media(prefers-color-scheme:dark){#cx{background:#0f1713;color:#e8efe9}.cm,.row,.cbar textarea{background:#1c2821}.cm.me{background:#1f4d35}.cf,.row small{color:#a3b3a8}}
@@ -88,8 +89,14 @@ const kidOf=id=>kids().find(k=>String(k.id)===String(id));
 const title=k=>me()==='t'?k.name:L('النور اسلامک اکیڈمی','अल-नूर इस्लामिक अकादमी','Al Noor Islamic Academy','Al Noor Islamic Academy');
 const idle=()=>cur&&me()==='p'?kidOf(cur).name:'';
 
-function show(){if(box.hidden){box.hidden=false;history.pushState({chat:1},'')}}
-function close(){box.hidden=true;cur=null;clearTimeout(timer)}
+/* कीबोर्ड खुले तो chat उसके ऊपर सिमट जाए */
+const vv=window.visualViewport;
+function fit(){if(!vv||box.hidden)return;const end=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+ box.style.top=vv.offsetTop+'px';box.style.height=vv.height+'px';box.style.bottom='auto';if(end)list.scrollTop=list.scrollHeight}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+inp.addEventListener('focus',()=>setTimeout(()=>{fit();list.scrollTop=list.scrollHeight},350));
+function show(){document.body.classList.add('cx-on');setTimeout(fit,0);if(box.hidden){box.hidden=false;history.pushState({chat:1},'')}}
+function close(){document.body.classList.remove('cx-on');box.hidden=true;cur=null;clearTimeout(timer)}
 addEventListener('popstate',e=>{if(!box.hidden){e.stopImmediatePropagation();const up=cur&&me()==='t';close();if(up)openList()}},true);
 back.onclick=()=>history.back();
 
