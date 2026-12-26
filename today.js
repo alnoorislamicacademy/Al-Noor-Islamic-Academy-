@@ -1,7 +1,7 @@
 /* Al Noor: Home par "آج کی پڑھائی" board */
 (function(){
 function board(){
-const K='alnoor_board',HT=90;
+const K='alnoor_board',HT=30;
 const START=['ا ب ت ث','ج ح خ','د ذ ر ز','س ش ص ض','ط ظ ع غ','ف ق ک ل','م ن و ہ','ء ی','تختی ۲: صفحہ ۸','تختی ۲: صفحہ ۹','تختی ۲: صفحہ ۱۰','تختی ۲: دہرائی'];
 const RULES=['حرکات: زبر، زیر، پیش','حروفِ مدہ','حروفِ لین','مشقِ حرکات','تنوین','تنوین و نون ساکن','اظہار','اخفاء','جزم / سکون','قلقلہ','تشدید','را کے قاعدے','لام تعریف و لفظ اللہ','وقف','تشدید مع التشدید و مد','مشقِ مدات و مقطعات','میم ساکن','اقلاب','ادغام یرملون','رسم الخط','علاماتِ وقف','اجرائے قواعد','کلماتِ اسلام'];
 const G={a:['ابتدائی (تختی ۱-۲)',START],b:['درمیانی (تختی ۳+)',RULES],c:['تجوید (قرآن)',RULES]};
@@ -124,9 +124,11 @@ function view(){
  const n=now();
  for(let o=0;o<8;o++){const d=new Date();d.setDate(d.getDate()+o);const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
   const b=db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))&&!/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name)&&(o||mins(b.time)>n)).sort((a,b)=>mins(a.time)-mins(b.time))[0];
-  let T=htOn(day)?tuitions():[];T=o?T.map(x=>({...x,tm:false,live:false})).sort((a,b)=>mins(a.time)-mins(b.time)):T.filter(x=>!x.tm);
+  let T=htOn(day)?tuitions():[];let p;if(o)T=T.map(x=>({...x,tm:false,live:false})).sort((a,b)=>mins(a.time)-mins(b.time));
+  else{p=T.filter(x=>x.tm).sort((a,b)=>mins(a.time)-mins(b.time)).pop();T=T.filter(x=>!x.tm)}
   if(b)T=T.filter(x=>x.live||mins(x.time)<mins(b.time));
-  if(T.length)return{T:T.slice(0,3),o};
+  /* बीच में अभी वाला: पीछे पिछला बच्चा, आगे अगला। एक साथ 3 चालू हों तो तीनों */
+  if(T.length){if(p&&T.filter(x=>x.live).length<3)T=[p,...T];return{T:T.slice(0,3),o}}
   if(b)return{bt:{b,o,pre:true}}}
  return{}}
 const day1=o=>o?(o===1?' (کل)':' (آئندہ)'):'';
