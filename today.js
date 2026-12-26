@@ -124,11 +124,10 @@ function view(){
  const n=now();
  for(let o=0;o<8;o++){const d=new Date();d.setDate(d.getDate()+o);const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
   const b=db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))&&!/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name)&&(o||mins(b.time)>n)).sort((a,b)=>mins(a.time)-mins(b.time))[0];
-  let T=htOn(day)?tuitions():[];let p;if(o)T=T.map(x=>({...x,tm:false,live:false})).sort((a,b)=>mins(a.time)-mins(b.time));
-  else{p=T.filter(x=>x.tm).sort((a,b)=>mins(a.time)-mins(b.time)).pop();T=T.filter(x=>!x.tm)}
+  let T=htOn(day)?tuitions():[];if(o)T=T.map(x=>({...x,tm:false,live:false})).sort((a,b)=>mins(a.time)-mins(b.time));else T=T.filter(x=>!x.tm);
   if(b)T=T.filter(x=>x.live||mins(x.time)<mins(b.time));
-  /* बीच में अभी वाला: पीछे पिछला बच्चा, आगे अगला। एक साथ 3 चालू हों तो तीनों */
-  if(T.length){if(p&&T.filter(x=>x.live).length<3)T=[p,...T];return{T:T.slice(0,3),o}}
+  /* चालू बच्चे सब दिखें; 30 मिनट पर एक वक़्त वाले सब साथ हटें */
+  if(T.length)return{T:T.slice(0,Math.max(3,T.filter(x=>x.live).length)),o};
   if(b)return{bt:{b,o,pre:true}}}
  return{}}
 const day1=o=>o?(o===1?' (کل)':' (آئندہ)'):'';
