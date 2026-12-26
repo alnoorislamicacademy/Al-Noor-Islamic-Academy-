@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font:20px/1.8 sans-serif;padding:20px;text-align:center">
+<p id="m">नया version लाया जा रहा है… इस पन्ने को बंद न करें।</p>
+<script>
+(async()=>{const m=document.getElementById('m');
+try{
+ /* पहले पक्का करो कि internet से नई फ़ाइलें पूरी उतर रही हैं, तभी पुरानी हटाओ */
+ for(const f of ['sw.js','index.html','app.js','today.js','mgmt-src.js']){
+  m.textContent='उतर रही है: '+f;
+  const r=await fetch(f,{cache:'reload'});if(!r.ok)throw f;await r.text()}
+ if('serviceWorker' in navigator)for(const g of await navigator.serviceWorker.getRegistrations())if(location.href.startsWith(g.scope))await g.unregister();
+ if(window.caches)for(const k of await caches.keys())if(/^alnoor-v/.test(k))await caches.delete(k);
+ m.innerHTML='✅ हो गया।<br><br><a href="./">App खोलें</a>';
+}catch(e){m.textContent='❌ Internet से फ़ाइल नहीं उतरी। कुछ हटाया नहीं गया। अच्छे internet पर इस पन्ने को reload करें।'}
+})();
+</script>
