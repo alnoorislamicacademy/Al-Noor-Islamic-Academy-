@@ -1189,11 +1189,18 @@ function feeShort(sid,data){
 /* ⚙️ सेटिंग: फ़ीस रिमाइंडर का मैसेज टीचर ख़ुद लिखे */
 const REMDEF='*Fee ki yaad dihani*\n{नाम} ki Rs:{रकम} fee pending hai. Barah e karam fee Waqt par jama kar dein.\n(Fee Online UPI Is Number par Kar Sakte hain: {UPI})';
 function remCustom(){return S.get('alnoor_remt','')}
+/* ⚙️ सेटिंग: ग़ैरहाज़िरी का पैग़ाम (फ़ीस रिमाइंडर वाली cloud फ़ाइल में ही) */
+const ABSM=["{naam} aaj ghair haazir hai. Aap ki tawajjoh se taleem behtar hogi.", "{naam} aaj ghair haazir hai. Wajah zarur batayen.", "{naam} aaj ghair haazir hai. Kal waqt par bhejen. JazakAllah.", "{naam} aaj ghair haazir hai. Sab khairiyat hai na? Khabar den.", "{naam} ka aaj ka sabaq reh gaya. Ghar par dohra den.", "{naam} aaj ghair haazir hai. Rozana haazri se sabaq pakka hota hai.", "{naam} aaj ghair haazir hai. Chhutti ho to pehle bata diya karen.", "Aaj {naam} ki kami mehsoos hui. Kal zarur bhejen.", "{naam} aaj ghair haazir hai. Deen ki taleem me nagha na hone den.", "{naam} aaj ghair haazir hai. Tabiyat kharab ho to Allah shifa de.", "{naam} aaj ghair haazir hai. Meherbani karke wajah batayen.", "{naam} aaj class me haazir nahi hai. Kal zarur bhejen."].map(m=>'Assalamu alaikum. '+m+' - Al Noor Islamic Academy');
+function saveAbs(v){v=v.trim();
+ if(!v.includes('{naam}'))return toast('⚠️ पैग़ाम में {naam} ज़रूर लिखें');
+ if(/[^\x20-\x7e]/.test(v))return toast('⚠️ सिर्फ़ रोमन सादे अक्षर, एक ही लाइन में');
+ if(v.length+14>160)return toast('⚠️ पैग़ाम लंबा है, थोड़ा छोटा करें');
+ S.set('alnoor_absm',v===ABSM[0]?'':v);S.set('alnoor_remd',true);pushRem()}
 /* मैसेज cloud में private/reminder में, ताकि हर फ़ोन पर एक जैसा रहे */
 async function pushRem(){
  if(!S.get('alnoor_rt',''))return toast('⚠️ मैसेज सिर्फ़ इसी फ़ोन में है। टीचर ईमेल से लॉग-इन करें');
  const v=remCustom();
- try{await fsPut(await fsHead(),'private/reminder','',{t:v});if(remCustom()===v)S.set('alnoor_remd',false);toast('✅ मैसेज सब फ़ोन के लिए सेव हो गया')}
+ try{await fsPut(await fsHead(),'private/reminder','',{t:v,a:S.get('alnoor_absm','')});if(remCustom()===v)S.set('alnoor_remd',false);toast('✅ मैसेज सब फ़ोन के लिए सेव हो गया')}
  catch(e){toast('⚠️ अभी cloud में नहीं गया, इंटरनेट आने पर दोबारा भेजेंगे')}
 }
 function saveRem(v){S.set('alnoor_remt',v.trim()===REMDEF?'':v.trim());S.set('alnoor_remd',true);pushRem()}
@@ -1201,7 +1208,7 @@ async function pullRem(){
  if(!S.get('alnoor_rt','')||!navigator.onLine)return;
  if(S.get('alnoor_remd',false))return pushRem();
  try{const r=await fetch(FS+'private/reminder',{headers:await fsHead(),cache:'no-store'});if(!r.ok)return;
-  const t=JSON.parse((await r.json()).fields.j.stringValue).t;if(!S.get('alnoor_remd',false))S.set('alnoor_remt',t||'')}catch(e){}
+  const j=JSON.parse((await r.json()).fields.j.stringValue);if(!S.get('alnoor_remd',false)){S.set('alnoor_remt',j.t||'');if('a' in j)S.set('alnoor_absm',j.a||'')}}catch(e){}
 }
 setTimeout(pullRem,3000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)pullRem()});
@@ -1211,6 +1218,9 @@ renderSet=()=>{oldRenderSet();if(!sess||sess.role!=='teacher')return;
  const d=document.createElement('div');
  d.innerHTML=`<details><summary class="sr"><span>📝 फ़ीस रिमाइंडर का मैसेज</span><small>›</small></summary><textarea id="remt" rows="6" style="width:100%;box-sizing:border-box;padding:10px;font:inherit">${E(remCustom()||REMDEF)}</textarea><p class="mu">{नाम} = बच्चे का नाम, {रकम} = बाकी फ़ीस, {UPI} = UPI ID. ये शब्द ऐसे ही रहने दें। फ़ीस का लिंक आख़िर में अपने-आप जुड़ेगा।</p><button class="btn" onclick="saveRem($('remt').value)">मैसेज सेव करें</button><button class="btn alt" onclick="saveRem('');renderSet()">पहले वाला मैसेज वापस लाएँ</button></details>`;
  $('remslot').appendChild(d);
+ const a=document.createElement('div');
+ a.innerHTML=`<details><summary class="sr"><span>✉️ ग़ैरहाज़िरी का पैग़ाम</span><small>›</small></summary><select id="abss" onchange="if(this.value!=='')$('abst').value=ABSM[this.value]" style="width:100%;box-sizing:border-box;padding:10px;font:inherit"><option value="">नमूना चुनें</option>${ABSM.map((m,i)=>`<option value="${i}">${E(m.slice(18,-26))}</option>`).join('')}</select><textarea id="abst" rows="5" style="width:100%;box-sizing:border-box;padding:10px;font:inherit">${E(S.get('alnoor_absm','')||ABSM[0])}</textarea><p class="mu">{naam} = बच्चे का नाम। सिर्फ़ रोमन अक्षर।</p><button class="btn" onclick="saveAbs($('abst').value)">पैग़ाम सेव करें</button></details>`;
+ $('remslot').appendChild(a);
 };
 
 /* हर बच्चे का लिंक-कोड सब फ़ोन में एक ही रहे: private/feecodes */
