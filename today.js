@@ -3,15 +3,47 @@
 function board(){
 const K='alnoor_board',HT=30;
 const START=['ا ب ت ث','ج ح خ','د ذ ر ز','س ش ص ض','ط ظ ع غ','ف ق ک ل','م ن و ہ','ء ی','تختی ۲: صفحہ ۸','تختی ۲: صفحہ ۹','تختی ۲: صفحہ ۱۰','تختی ۲: دہرائی'];
-const RULES=['حرکات: زبر، زیر، پیش','حروفِ مدہ','حروفِ لین','مشقِ حرکات','تنوین','تنوین و نون ساکن','اظہار','اخفاء','جزم / سکون','قلقلہ','تشدید','را کے قاعدے','لام تعریف و لفظ اللہ','وقف','تشدید مع التشدید و مد','مشقِ مدات و مقطعات','میم ساکن','اقلاب','ادغام یرملون','رسم الخط','علاماتِ وقف','اجرائے قواعد','کلماتِ اسلام'];
+const RULES=['حرکات: زبر، زیر، پیش','حروفِ مدہ','حروفِ لین','مشقِ حرکات','تنوین','تنوین و نون ساکن','اظہار','اخفاء','جزم / سکون','قلقلہ','تشدید','را کے قاعدے','لام تعریف و لفظ اللہ','وقف','تشدید مع التشدید و مد','مشقِ مدات و مقطعات','میم ساکن','اقلاب','ادغام یرملون','رسم الخط','علاماتِ وقف','اجرائے قواعد'];
+/* تجوید کے 3 قدم اور ہر سبق کا اشارہ */
+const STEP=['سمجھائیں','مشق','جوڑ کر مشق'],HINT={"حرکات: زبر، زیر، پیش": ["زبر، زیر، پیش والے حرف کو بغیر کھینچے، جھٹکے سے پڑھیں۔", "كَتَبَ ، خَلَقَ", "حرکت کو کھینچنا: کَتَبَ کو کاتابا پڑھنا"], "حروفِ مدہ": ["زبر کے بعد الف، پیش کے بعد واو ساکن، زیر کے بعد یا ساکن: ایک الف کھینچیں۔", "قَالَ ، يَقُولُ ، قِيلَ", "مدہ کو جھٹکے سے پڑھ دینا"], "حروفِ لین": ["زبر کے بعد واو ساکن یا یا ساکن: نرمی سے، بغیر کھینچے۔", "خَوْف ، بَيْت", "خَوف کو خُوف یا بَیت کو بِیت پڑھنا"], "مشقِ حرکات": ["حرکت، مدہ اور لین ملا کر پڑھوائیں۔", "قَالُوا ، كَيْفَ", "چھوٹی اور لمبی آواز کو برابر کر دینا"], "تنوین": ["دو زبر، دو زیر، دو پیش: آخر میں نون کی آواز۔", "كِتَابًا ، كِتَابٍ ، كِتَابٌ", "نون کی آواز چھوڑ دینا یا حرکت کھینچنا"], "تنوین و نون ساکن": ["تنوین اور نون ساکن کی آواز ایک جیسی ہے۔ ان کے چار قاعدے آگے آئیں گے۔", "مِنْ ، أَنْتَ ، عَلِيمٌ", "ہر جگہ ایک ہی طرح پڑھنا"], "اظہار": ["نون ساکن یا تنوین کے بعد ء ہ ع ح غ خ ہو تو نون صاف پڑھیں، غنہ نہ بڑھائیں۔", "مَنْ آمَنَ ، أَنْعَمْتَ ، مِنْ خَوْفٍ", "اظہار میں غنہ کر دینا"], "اخفاء": ["نون ساکن یا تنوین کے بعد اخفاء کے 15 حرف ہوں تو آواز ناک میں چھپا کر غنہ کریں۔", "مِنْ قَبْلُ ، أَنْتُمْ ، مِنْ شَرِّ", "نون کو صاف پڑھ دینا"], "جزم / سکون": ["جزم والا حرف پچھلے حرف سے ملا کر ایک بار پڑھیں، ہلائیں نہیں۔", "أَلَمْ ، قُلْ", "ساکن حرف پر حرکت لگا دینا"], "قلقلہ": ["ق ط ب ج د ساکن ہوں تو آواز میں ہلکی اچھال دیں۔", "يَخْلُقْ ، أَحَدْ ، وَتَبَّ", "اچھال کو پوری حرکت بنا دینا"], "تشدید": ["تشدید والا حرف دو بار: پہلے ملا کر، پھر حرکت کے ساتھ۔ نون اور میم مشدد میں غنہ۔", "رَبِّ ، إِنَّ ، ثُمَّ", "تشدید کو ہلکا پڑھنا یا غنہ چھوڑنا"], "را کے قاعدے": ["را پر زبر یا پیش ہو تو موٹی، زیر ہو تو باریک۔", "رَبِّ ، رُزِقُوا ، رِجَالٌ", "ہر را کو ایک جیسا پڑھنا"], "لام تعریف و لفظ اللہ": ["اللہ کا لام: زبر یا پیش کے بعد موٹا، زیر کے بعد باریک۔ لام تعریف: قمری حرف پر ظاہر، شمسی پر مل جاتا ہے۔", "هُوَ اللّٰهُ ، بِسْمِ اللّٰهِ ، الْقَمَر ، الشَّمْس", "شمسی حرف پر لام پڑھ دینا"], "وقف": ["رکتے وقت آخری حرف ساکن کریں۔ دو زبر الف بن جاتا ہے، گول تا ہ بن جاتی ہے۔", "أَحَدْ ، أَفْوَاجَا ، رَحْمَهْ", "رکتے وقت حرکت پڑھ دینا"], "تشدید مع التشدید و مد": ["مد کے بعد تشدید ہو تو خوب لمبا کھینچ کر تشدید ادا کریں۔", "وَلَا الضَّالِّينَ ، الْحَاقَّةُ", "مد کو چھوٹا کر دینا"], "مشقِ مدات و مقطعات": ["مد والے حرف لمبے کریں۔ حروفِ مقطعات الگ الگ نام سے پڑھیں۔", "الٓمٓ ، حٰمٓ ، جَآءَ", "مقطعات کو لفظ کی طرح پڑھنا"], "میم ساکن": ["میم ساکن کے بعد ب ہو تو اخفاء، م ہو تو ادغام، باقی حرف پر اظہار۔", "تَرْمِيهِمْ بِحِجَارَةٍ ، لَهُمْ مَا ، أَلَمْ تَرَ", "اظہار میں غنہ کر دینا"], "اقلاب": ["نون ساکن یا تنوین کے بعد ب ہو تو نون کو میم بنا کر غنہ کریں۔", "مِنْ بَعْدِ ، لَيُنْبَذَنَّ", "نون ہی پڑھ دینا"], "ادغام یرملون": ["نون ساکن یا تنوین کے بعد ی ر م ل و ن ہو تو ملا دیں۔ ی ن م و میں غنہ، ل ر میں غنہ نہیں۔", "مَنْ يَقُولُ ، مِنْ رَبِّهِمْ", "ر اور ل میں غنہ کرنا"], "رسم الخط": ["کچھ لفظ لکھے ایک طرح اور پڑھے دوسری طرح جاتے ہیں۔", "الصَّلٰوةَ ، أَنَا (رکے بغیر: أَنَ)", "لکھا ہوا ہر حرف پڑھ دینا"], "علاماتِ وقف": ["م پر ضرور رکیں، لا پر نہ رکیں، ط پر رکنا بہتر، ج پر اختیار ہے۔", "م ، لا ، ط ، ج", "نشان دیکھے بغیر سانس توڑنا"], "اجرائے قواعد": ["ایک آیت پڑھوائیں اور بچہ خود قاعدے پہچانے۔", "سورۃ الفلق", "صرف رٹ کر پڑھنا، قاعدہ نہ بتا پانا"], "کلماتِ اسلام": ["روزمرہ کے اسلامی کلمات صحیح مخارج سے پڑھوائیں۔", "سُبْحَانَ اللّٰهِ ، الْحَمْدُ لِلّٰهِ", "ح کو ہ اور ع کو الف پڑھنا"]};
+const label=(g,i,st)=>G[g][1][i]+(g==='c'?' · '+STEP[st||0]:'');
+const nx=(g,p,len)=>g!=='c'?{i:(p.i+1)%len,s:0}:(p.s||0)<2?{i:p.i%len,s:(p.s||0)+1}:{i:(p.i+1)%len,s:0};
+function hint(g,i,st){if(g!=='c')return'';const L=G.c[1],t=L[i],h=HINT[t]||[],own=(B.p['T_'+t]||{}).x;
+ const prev=[1,2].map(k=>i-k>=0?L[i-k]:'').filter(Boolean).join('، ');
+ const body=own?E(own).replace(/\n/g,'<br>'):h.length?`<b>سمجھائیں:</b> ${h[0]}<br><b>مثال:</b> <span dir="rtl">${h[1]}</span><br><b>عام غلطی:</b> ${h[2]}`:'اس سبق کا اشارہ ابھی نہیں لکھا۔';
+ const now=[`آج: قاعدہ سمجھائیں۔`,`آج: ہر بچے سے مثالیں اور قرآن کی ایک آیت پڑھوائیں، قاعدہ پہچانے۔`,`آج: اس قاعدے کے ساتھ پچھلے سبق بھی پہچانوائیں${prev?': '+E(prev):''}۔`][st||0];
+ return `<div style="background:#fff;border:1px solid #eee3c0;border-radius:9px;padding:8px;margin:4px 0;line-height:2"><small>${now}</small><br>${body}<br><button onclick="bdHEdit(${i})">✎ اشارہ بدلیں</button></div>`}
+/* کس تاریخ کو کیا پڑھایا */
+const lgKey=(k,i)=>'lg|'+today()+'|'+k+'|'+i;
 const G={a:['ابتدائی (تختی ۱-۲)',START],b:['درمیانی (تختی ۳+)',RULES],c:['تجوید (قرآن)',RULES]};
 const rd=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 let B=rd(K);B.p=B.p||{};B.ht=B.ht||[];B.q=B.q||[];
 const put=()=>{try{localStorage.setItem(K,JSON.stringify(B))}catch(e){}};
+/* پڑھائی کا ریکارڈ: ہر مہینے کی الگ فائل private/boardlog_YYYY-MM (1MB کی حد سے بچنے کو) */
+const LK='alnoor_lg';let R=rd(LK);R.e=R.e||{};R.q=R.q||{};R.o=R.o||{};const GOT=new Set();
+const p2=n=>String(n).padStart(2,'0'),ym=d=>d.getFullYear()+'-'+p2(d.getMonth()+1),mOf=k=>k.slice(3,10);
+const curM=()=>ym(new Date()),prevM=()=>{const d=new Date();d.setDate(0);return ym(d)};
+const recs=()=>({...R.o,...R.e,...R.q});
+const rput=()=>{const keep=Object.fromEntries(Object.entries(R.e).filter(([k])=>mOf(k)>=prevM()));try{localStorage.setItem(LK,JSON.stringify({e:keep,q:R.q,o:R.o}))}catch(e){}};
+const addLog=(k,v)=>{R.q[k]=v;R.e[k]=v;rput()};
+/* پرانا ریکارڈ (ایک ہی فائل والا) مہینوں میں منتقل */
+const moveOld=M=>{Object.keys(M||{}).forEach(k=>{if(k.startsWith('lg|'))R.o[k]=M[k]})};
+const noLg=M=>Object.fromEntries(Object.entries(M).filter(([k])=>!k.startsWith('lg|')));
+async function getM(url,H,m){const r=await fetch(url+m,{headers:H,cache:'no-store'});if(r.status===404)return{};if(!r.ok)throw r.status;return JSON.parse((await r.json()).fields.j.stringValue)}
+async function syncMonth(url,H,m){const C=await getM(url,H,m),pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>mOf(k)===m)),q=pick(R.q),o=pick(R.o),M={...o,...C,...q},j=JSON.stringify(M);
+ if(j!==JSON.stringify(C)){const w=await fetch(url+m,{method:'PATCH',headers:H,body:JSON.stringify({fields:{j:{stringValue:j}}})});if(!w.ok)throw w.status}
+ for(const k in q)if(R.q[k]===q[k])delete R.q[k];for(const k in o)delete R.o[k];Object.assign(R.e,M,pick(R.q));GOT.add(m);rput()}
+async function syncLog(url,H){const S=new Set([curM(),...Object.keys({...R.q,...R.o}).map(mOf)]);if(!GOT.has(prevM()))S.add(prevM());for(const m of S)await syncMonth(url,H,m)}
+const firstM=()=>[(B.p.M0||{}).L,...Object.keys(recs()).map(mOf),curM()].filter(Boolean).sort()[0];
+function months(){const L=[];let[y,m]=firstM().split('-').map(Number);while(y+'-'+p2(m)<=curM()){L.push(y+'-'+p2(m));if(++m>12){m=1;y++}}return L.reverse()}
+let LD='';
+async function loadAll(){if(!navigator.onLine){LD='⚠️ انٹرنیٹ نہیں: صرف فون والا ریکارڈ';return draw()}
+ try{const P=window.parent,url=P.eval('FS')+'private/boardlog_',H=await P.fsHead();const L=months().filter(m=>!GOT.has(m));if(L.length){LD='⏳ پرانا ریکارڈ آ رہا ہے…';draw();for(const m of L)await syncMonth(url,H,m)}LD=''}catch(e){LD='⚠️ پورا ریکارڈ نہیں آ سکا، دوبارہ دبائیں'}draw()}
+moveOld(B.p);moveOld(Object.fromEntries(B.q.filter(o=>o.pk).map(o=>[o.pk,o.v])));B.p=noLg(B.p);B.q=B.q.filter(o=>!(o.pk&&o.pk.startsWith('lg|')));rput();put();
 const num=s=>+String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[०-९]/g,c=>c.charCodeAt(0)-2406).match(/\d+/)?.[0]||0;
 /* استاد کے بدلے ہوئے اسباق (S_a, S_b, S_c) */
 const DEF={a:START,b:RULES,c:RULES};
-const applyS=()=>{for(const g in G)G[g][1]=((B.p['S_'+g]||{}).L)||DEF[g]};
+const applyS=()=>{for(const g in G)G[g][1]=(((B.p['S_'+g]||{}).L)||DEF[g]).filter(x=>x!=='کلماتِ اسلام')};
 function level(sid,R,st){
  const r=R[sid]||{},l=Object.values(r.log||{}).filter(x=>x&&!x.del&&x.b).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
  const p=l.find(x=>x.t==='p')||l[0];
@@ -39,8 +71,8 @@ function groups(x){applyS();const R=rd('alnoor_rec'),t0=today(),c={a:0,b:0,c:0};
  const st=db.students.filter(s=>s.active&&(s.bid==x.b.id||s.b2==x.b.id));
  st.forEach(s=>{const l=level(String(s.id),R,s);l?c[l]++:no++});
  const list=Object.keys(G).filter(g=>c[g]).map(g=>{const key=x.b.id+g,p=B.p[key]||(B.p[key]={i:0}),L=G[g][1];
-  if(p.t&&p.t<t0){p.i=(p.i+1)%L.length;delete p.t;put()}
-  return{g,key,p,n:c[g],len:L.length,text:L[p.i%L.length]}});
+  if(p.t&&p.t<t0){Object.assign(p,nx(g,p,L.length));delete p.t;put()}
+  return{g,key,p,n:c[g],len:L.length,text:label(g,p.i%L.length,p.s)}});
  return{list,no,total:st.length}}
 /* ایک بچے کا سٹڈی پلان اور آج کا سبق */
 function plan(sid,R){const p=Object.values((R[sid]||{}).log||{}).filter(x=>x&&!x.del&&x.t==='p').sort((a,b)=>String(b.d).localeCompare(String(a.d)))[0];return p?[p.b,p.x].filter(Boolean).join(' — '):'سٹڈی پلان نہیں'}
@@ -92,11 +124,12 @@ async function sync(){
   const r=await fetch(url,{headers:H,cache:'no-store'});
   if(!r.ok&&r.status!==404)throw r.status;
   let C=r.ok?JSON.parse((await r.json()).fields.j.stringValue):{ht:[],p:{}};if(Array.isArray(C))C={ht:C,p:{}};
+  moveOld(C.p);await syncLog(P.eval('FS')+'private/boardlog_',H);
   if(!B.v){B.q=B.ht.map(e=>({k:hk(e),e})).concat(B.q);B.v=1;put()}
   const apply=(L,ops)=>ops.reduce((a,o)=>o.pk?a:a.filter(x=>hk(x)!==o.k).concat(o.e?[o.e]:[]),L);
   const applyP=(M,ops)=>ops.reduce((a,o)=>o.pk?{...a,[o.pk]:o.v}:a,M);
   const ops=B.q.slice(),mineP=Object.fromEntries(Object.entries(B.p).filter(([k,v])=>v.i||v.t));
-  const L=apply(C.ht,ops),M=applyP({...mineP,...C.p},ops),j=JSON.stringify({ht:L,p:M});
+  const L=apply(C.ht,ops),M=noLg(applyP({...mineP,...C.p},ops));M.M0={L:[(C.p.M0||{}).L,firstM()].filter(Boolean).sort()[0]};const j=JSON.stringify({ht:L,p:M});
   if(j!==JSON.stringify({ht:C.ht,p:C.p})){const w=await fetch(url,{method:'PATCH',headers:H,body:JSON.stringify({fields:{j:{stringValue:j}}})});if(!w.ok)throw w.status}
   B.q.splice(0,ops.length);B.ht=apply(L,B.q);B.p=applyP({...B.p,...M},B.q);put();MSG='☁️ Cloud سے ملا ہوا';
  }catch(e){MSG='⚠️ Cloud پر ابھی نہیں گیا ('+E(String(e&&e.message||e))+')'}
@@ -145,7 +178,7 @@ function bCard(cur){const g=groups(cur),N={a:'ابتدائی',b:'درمیانی'
   let o=`<div class="bd-h"><b>${E(cur.b.name)} · ${clock(cur.b.time)}${cur.pre?day1(cur.o):now()<mins(cur.b.time)+60?' 🟢 ابھی':' (مکمل)'}</b><span>کل بچے ${g.total}${g.no?` · بغیر پلان ${g.no}`:''}</span></div>`;
   if(isFri(cur.o))return o+jCard(cur);
   for(const k in N){const x=g.list.find(y=>y.g===k);
-   o+=`<div class="bd-g"><small>${N[k]} <b>${x?x.n:0}</b></small><span>${x?(cur.o&&x.p.t?G[x.g][1][(x.p.i+1)%x.len]:x.text):'—'}</span><button class="${x&&x.p.t&&!cur.pre?'on':''}" ${x&&!cur.pre?'':'disabled'} onclick="event.stopPropagation();bdTick('${x?x.key:''}')">✓</button></div>`}
+   o+=`<div class="bd-g"><small>${N[k]} <b>${x?x.n:0}</b></small><span>${x?(cur.o&&x.p.t?(n=>label(x.g,n.i,n.s))(nx(x.g,x.p,x.len)):x.text):'—'}</span><button class="${x&&x.p.t&&!cur.pre?'on':''}" ${x&&!cur.pre?'':'disabled'} onclick="event.stopPropagation();bdTick('${x?x.key:''}')">✓</button></div>`}
   return o}
 /* ایک دن کی سب چیزیں وقت کی ترتیب میں: بیچ اور ہوم ٹیوشن */
 function line(o){const d=new Date();d.setDate(d.getDate()+o);const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],n=now();
@@ -192,7 +225,7 @@ function week(){const D=[];for(let i=7;i>0;i--){const d=new Date();d.setDate(d.g
  const miss=[];let rows='',les=0;
  db.batches.filter(b=>b.active!==false&&!isHT(b)).sort((x,y)=>mins(x.time)-mins(y.time)).forEach(b=>{const st=db.students.filter(s=>s.active&&(s.bid==b.id||s.b2==b.id)),days=D.filter(d=>Object.keys(db.att[d+'|'+b.id]||{}).length);let p=0,a=0;
   days.forEach(d=>st.forEach(s=>{const v=db.att[d+'|'+b.id][s.id];v==='Present'?p++:v==='Absent'&&a++}));
-  les+=Object.entries(B.p).filter(([k,v])=>{const q=k.split('|');return q[0]==='lg'&&v.on&&D.includes(q[1])&&['a','b','c'].some(g=>q[2]===b.id+g)}).length;
+  les+=Object.entries(recs()).filter(([k,v])=>{const q=k.split('|');return q[0]==='lg'&&v.on&&D.includes(q[1])&&['a','b','c'].some(g=>q[2]===b.id+g)}).length;
   rows+=`<div class="wl"><span>${E(b.name)} <small>${st.length}</small></span><span><i>حاضر <b>${p}</b></i><i class="r">غیر حاضر <b>${a}</b></i></span></div>`;
   const l=days.slice(-3);if(l.length===3)st.forEach(s=>{const v=l.map(d=>db.att[d+'|'+b.id][s.id]);if(v.every(x=>x==='Absent'||x==='Leave')&&!miss.some(m=>m.s.id===s.id))miss.push({s,b:b.name})})});
  WM=miss;[...WS].forEach(i=>miss.some(m=>m.s.id==i)||WS.delete(i));
@@ -233,35 +266,55 @@ function syl(sel){applyS();
  if(b)h+='<div class="bd-c">'+L.map(x=>`<button class="${x.id==b.id?'on':''}" onclick="bdSB(${+x.id})">${E(x.name)}</button>`).join('')+'</div>';
  for(const g in G){const l=G[g][1],p=b&&B.p[b.id+g],i=(p?p.i:0)%l.length;
   h+=`<div class="bd-t" onclick="bdSO('${g}')"><b>${G[g][0]}</b><small>${l.length} اسباق ${SO===g?'▲':'▼'}</small></div>`;
-  if(SO===g)h+=l.map((t,n)=>`<div class="bd-t"><span>${n+1}. ${E(t)}</span>${b?`<button class="${n===i?'on':''}" onclick="bdSet(${+b.id},'${g}',${n})">${n===i?'✓ مقرر':'مقرر کریں'}</button>`:''}</div>`).join('')+`<p><button onclick="bdSEdit('${g}')">✎ اسباق بدلیں / جوڑیں</button></p>`}
+  if(SO===g)h+=l.map((t,n)=>`<div class="bd-t"><span>${n+1}. ${E(t)}</span>${b?`<span style="white-space:nowrap"><button class="${(recs()[lgKey(b.id+g,n)]||{}).on?'on':''}" onclick="bdTaught(${+b.id},'${g}',${n})">✓ آج پڑھایا</button> <button class="${n===i?'on':''}" onclick="bdSet(${+b.id},'${g}',${n})">${n===i?'اگلا':'مقرر'}</button></span>`:''}</div>`).join('')+`<p><button onclick="bdSEdit('${g}')">✎ اسباق بدلیں / جوڑیں</button></p>`}
  return h}
 window.bdSB=id=>{SB=id;draw()};
 window.bdSO=g=>{SO=SO===g?'':g;draw()};
-window.bdSet=(id,g,n)=>{const k=id+g,p=B.p[k]||(B.p[k]={i:0});p.i=n;delete p.t;opP(k)};
+window.bdSet=(id,g,n)=>{const k=id+g,p=B.p[k]||(B.p[k]={i:0});p.i=n;p.s=0;delete p.t;opP(k)};
 window.bdSEdit=g=>{applyS();window.BADD=1;document.querySelector('.bd-o').innerHTML=css+`<div class="bd-h bd-top"><b>${G[g][0]}</b><button onclick="bdBack()">✕</button></div><p>ہر سطر میں ایک سبق</p><textarea id="syl" dir="auto" rows="16">${E(G[g][1].join('\n'))}</textarea><p><button onclick="bdSSave('${g}')">محفوظ کریں</button></p>`};
 window.bdSSave=g=>{const L=document.getElementById('syl').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return alert('کم از کم ایک سبق لکھیں');B.p['S_'+g]={L};window.BADD=0;applyS();opP('S_'+g)};
 /* اندر کے تین حصے: آج، اسباق، ہوم ٹیوشن */
 let TB='t';
-window.bdTab=t=>{TB=t;draw();const o=document.querySelector('.bd-o');if(o)o.scrollTop=0};
-/* پچھلے ۷ دن میں کیا پڑھایا (✓ لگانے سے خود درج) */
-function hist(){const D=new Date();D.setDate(D.getDate()-6);const p2=n=>String(n).padStart(2,'0'),from=D.getFullYear()+'-'+p2(D.getMonth()+1)+'-'+p2(D.getDate()),days={};
- Object.entries(B.p).forEach(([k,v])=>{const q=k.split('|');if(q[0]!=='lg'||!v.on||q[1]<from)return;const g=q[2].slice(-1),x=db.batches.find(y=>y.id+g===q[2]);if(x&&G[g])(days[q[1]]=days[q[1]]||[]).push(`<div class="bd-t"><span>${E(v.x)}</span><small>${E(x.name)} · ${G[g][0]}</small></div>`)});
- const K=Object.keys(days).sort().reverse(),N=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','سنیچر'];
- return '<div class="bd-h bd-top"><b>پچھلے ۷ دن میں پڑھایا</b></div>'+(K.length?K.map(k=>`<p><b>${N[new Date(k+'T12:00').getDay()]} ${+k.slice(8)}/${+k.slice(5,7)}</b></p>`+days[k].join('')).join(''):'<small>ابھی کچھ درج نہیں۔ سبق پر ✓ لگائیں تو یہاں آئے گا۔</small>')}
+window.bdTab=t=>{TB=t;draw();if(t==='r')loadAll();const o=document.querySelector('.bd-o');if(o)o.scrollTop=0};
+/* ریکارڈ: ۷ دن، مہینہ وار، کورس وار */
+const DN=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','سنیچر'],CN={a:'ابتدائی',b:'درمیانی',c:'تجوید'};
+const dmy=k=>+k.slice(8)+'/'+ +k.slice(5,7)+'/'+k.slice(0,4);
+const bName=id=>(db.batches.find(y=>String(y.id)===id)||{name:'پرانا بیچ'}).name;
+const rows=()=>Object.entries(recs()).filter(([k,v])=>v.on).map(([k,v])=>{const q=k.split('|');return{d:q[1],b:q[2].slice(0,-1),g:q[2].slice(-1),i:+q[3]||0,v}});
+function byDay(L){const D={};L.forEach(r=>(D[r.d]=D[r.d]||[]).push(r));return Object.keys(D).sort().reverse().map(k=>`<p><b>${DN[new Date(k+'T12:00').getDay()]} ${dmy(k)}</b></p>`+D[k].map(r=>`<div class="bd-t"><span>${E(r.v.x)}</span><small>${E(bName(r.b))} · ${CN[r.g]}</small></div>`).join('')).join('')}
+function hist(){const D=new Date();D.setDate(D.getDate()-6);const from=ym(D)+'-'+p2(D.getDate()),h=byDay(rows().filter(r=>r.d>=from));
+ return '<div class="bd-h bd-top"><b>پچھلے ۷ دن میں پڑھایا</b><button onclick="bdTab(\'r\')">پورا ریکارڈ</button></div>'+(h||'<small>ابھی کچھ درج نہیں۔</small>')}
+let RV='m',RM='',RO='';
+window.bdRV=v=>{RV=v;draw()};window.bdRM=m=>{RM=m;draw()};window.bdRO=k=>{RO=RO===k?'':k;draw()};
+function record(){let h=`<div class="bd-c"><button class="${RV==='m'?'on':''}" onclick="bdRV('m')">مہینہ وار</button><button class="${RV==='k'?'on':''}" onclick="bdRV('k')">کورس وار</button></div><small>${LD}</small>`;
+ const all=rows();
+ if(RV==='m'){const M=months(),m=M.includes(RM)?RM:M[0];
+  return h+'<div class="bd-c" style="flex-wrap:wrap">'+M.map(x=>`<button class="${x===m?'on':''}" onclick="bdRM('${x}')">${+x.slice(5)}/${x.slice(0,4)}</button>`).join('')+'</div>'+(byDay(all.filter(r=>r.d.startsWith(m)))||'<p>اس مہینے میں کچھ درج نہیں۔</p>')}
+ /* کورس وار: آخری سبق مکمل ہوتے ہی دور پورا، اگلا ریکارڈ نئے دور میں */
+ const keys=[...new Set(all.map(r=>r.b+'|'+r.g))].sort();
+ keys.forEach(key=>{const[b,g]=key.split('|'),L=all.filter(r=>r.b===b&&r.g===g).sort((x,y)=>x.d.localeCompare(y.d)||(x.v.at||0)-(y.v.at||0)||x.i-y.i),T=[];let c=null;
+  L.forEach(r=>{if(!c)T.push(c={L:[],done:0});c.L.push(r);if(r.i===(r.v.n||G[g][1].length)-1&&(r.v.s==null||r.v.s===2)){c.done=1;c=null}});
+  h+=`<div class="bd-h bd-top"><b>${E(bName(b))} · ${CN[g]}</b><span>${T.filter(x=>x.done).length} دور مکمل</span></div>`;
+  T.map((x,n)=>({x,n})).reverse().forEach(({x,n})=>{const id=key+'|'+n,days=new Set(x.L.map(r=>r.d)).size,les=new Set(x.L.map(r=>r.i)).size;
+   h+=`<div class="bd-t" onclick="bdRO('${id}')"><span><b>دور ${n+1}</b> ${x.done?'✓ مکمل':'⏳ جاری'}<br><small>شروع ${dmy(x.L[0].d)} · ${x.done?'ختم':'آخری'} ${dmy(x.L[x.L.length-1].d)}</small></span><small>${les} سبق · ${days} دن ${RO===id?'▲':'▼'}</small></div>`;
+   if(RO===id)h+=byDay(x.L)})});
+ return h+(keys.length?'':'<p>ابھی کچھ درج نہیں۔ سبق پر ✓ لگائیں تو یہاں آئے گا۔</p>')}
 /* جن بچوں کا پلان نہیں: ایک دبانے میں درجہ چنیں */
 function noPlan(){const R=rd('alnoor_rec'),L=db.students.filter(s=>{if(!s.active)return false;const id=String(s.id);return B.p['L_'+id]?true:!level(id,R,s)});
  if(!L.length)return'';
  return `<div class="bd-h bd-top"><b>بغیر پلان بچے اور چنا ہوا درجہ</b><span>${L.length}</span></div>`+L.map(s=>{const c=(B.p['L_'+s.id]||{}).L;return `<div class="bd-t"><span>${E(s.name)}</span><span>${[['a','ابتدائی'],['b','درمیانی'],['c','تجوید']].map(([g,n])=>`<button class="${c===g?'on':''}" onclick="bdLv(${+s.id},'${g}')">${n}</button>`).join(' ')}</span></div>`}).join('')}
 window.bdLv=(id,g)=>{const k='L_'+id;B.p[k]={L:(B.p[k]||{}).L===g?'':g};opP(k)};
 function full(){
- const sel=view().bt,head='<div class="bd-c">'+[['t','آج'],['s','اسباق'],['h','ہوم ٹیوشن']].map(([k,n])=>`<button class="${TB===k?'on':''}" onclick="bdTab('${k}')">${n}</button>`).join('')+'</div><small>'+MSG+'</small>';
+ const sel=view().bt,head='<div class="bd-c">'+[['t','آج'],['s','اسباق'],['h','ہوم ٹیوشن'],['r','ریکارڈ']].map(([k,n])=>`<button class="${TB===k?'on':''}" onclick="bdTab('${k}')">${n}</button>`).join('')+'</div><small>'+MSG+'</small>';
  if(TB==='s')return head+'<p><button onclick="bdJEdit()">✎ جمعہ کا پلان</button></p>'+syl(sel);
  if(TB==='h')return head+htView();
+ if(TB==='r')return head+record();
  let h=head;
  if(sel&&isFri(sel.o))h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>جمعہ</span></div>`+jFull(sel);
  else if(sel){const g=groups(sel),R=rd('alnoor_rec');
   h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>${g.total} بچے${g.no?` · ${g.no} بغیر پلان`:''}</span></div>`;
   g.list.forEach(x=>{h+=`<div class="bd-r"><button class="${x.p.t?'on':''}" ${sel.pre?'disabled':''} onclick="bdTick('${x.key}')">✓</button><div><small>${G[x.g][0]} · ${x.n}</small><br>${x.text}</div><button onclick="bdMove('${x.key}',-1,${x.len})">›</button><button onclick="bdMove('${x.key}',1,${x.len})">‹</button></div>`;
+   h+=hint(x.g,x.p.i%x.len,x.p.s);
    db.students.filter(s=>s.active&&(s.bid==sel.b.id||s.b2==sel.b.id)&&level(String(s.id),R,s)===x.g).forEach(s=>h+=`<div class="bd-t"><span>${E(s.name)}</span><small>${E(plan(s.id,R))}</small></div>`)})}
  else h+='<p>کوئی بیچ نہیں</p>';
  return h+hist()+noPlan()}
@@ -286,8 +339,16 @@ window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();draw(
 const ab=window.appBack;window.appBack=()=>{if(document.querySelector('.bd-o')){window.BADD?bdBack():bdClose();return true}return ab?ab():false};
 window.bdDone=id=>{const k='h'+id,p=B.p[k]||(B.p[k]={i:0});p.t===today()?delete p.t:p.t=today();opP(k)};
 window.bdTick=k=>{const p=B.p[k];if(!p)return;p.t?delete p.t:p.t=today();
- const g=G[k.slice(-1)],l='lg|'+today()+'|'+k;if(g){B.p[l]={t:today(),on:p.t?1:0,x:g[1][p.i%g[1].length]};opP(l)}opP(k)};
-window.bdMove=(k,d,n)=>{const p=B.p[k];if(!p)return;p.i=(p.i+d+n)%n;delete p.t;opP(k)};
+ const c=k.slice(-1),g=G[c];if(g){const i=p.i%g[1].length,l=lgKey(k,i);addLog(l,{at:Date.now(),t:today(),on:p.t?1:0,x:label(c,i,p.s),s:c==='c'?p.s||0:undefined,n:g[1].length});sync()}opP(k)};
+/* فہرست سے "آج پڑھایا": جتنے چاہیں؛ اگلا سبق خود اس کے بعد والا */
+window.bdTaught=(id,c,n)=>{applyS();const k=id+c,len=G[c][1].length,l=lgKey(k,n),on=(recs()[l]||{}).on?0:1;
+ addLog(l,{at:Date.now(),t:today(),on,x:G[c][1][n],n:len});
+ const A=recs(),done=Object.keys(A).filter(x=>x.startsWith('lg|'+today()+'|'+k+'|')&&A[x].on).sort((x,y)=>(A[x].at||0)-(A[y].at||0)).map(x=>+x.split('|')[3]);
+ const p=B.p[k]||(B.p[k]={i:0});p.i=(done.length?done[done.length-1]+1:n)%len;p.s=0;delete p.t;opP(k)};
+window.bdHEdit=i=>{applyS();const t=G.c[1][i],h=HINT[t]||[],v=(B.p['T_'+t]||{}).x||(h.length?'سمجھائیں: '+h[0]+'\nمثال: '+h[1]+'\nعام غلطی: '+h[2]:'');
+ window.BADD=1;window.HT2=t;document.querySelector('.bd-o').innerHTML=css+`<div class="bd-h bd-top"><b>${E(t)}</b><button onclick="bdBack()">✕</button></div><textarea id="hnt" dir="auto" rows="10">${E(v)}</textarea><p><button onclick="bdHSave()">محفوظ کریں</button></p>`};
+window.bdHSave=()=>{const k='T_'+window.HT2;B.p[k]={x:document.getElementById('hnt').value.trim()};window.BADD=0;opP(k)};
+window.bdMove=(k,d,n)=>{const p=B.p[k];if(!p)return;p.i=(p.i+d+n)%n;p.s=0;delete p.t;opP(k)};
 const form=()=>{document.querySelector('.bd-o').innerHTML=css+addForm()};
 window.bdAdd=()=>{window.BADD=1;SEL=new Set();OB=null;TM='';OLD='';form()};
 window.bdEdit=k=>{const x=B.ht.find(y=>hk(y)===k);if(!x)return;window.BADD=1;SEL=new Set([x.sid]);OB=null;TM=x.time;OLD=k;form()};
