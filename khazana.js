@@ -32,6 +32,8 @@ function show(cat){
   const soon='<p class="kzs">'+T('جلد آ رہا ہے، ان شاء اللہ','जल्द आ रहा है, इन शा अल्लाह')+'</p>';
   if(!cat){b.innerHTML='<div class="kzg">'+CATS.filter(c=>c[0]!=='other'||items('other').length).map(c=>'<button data-c="'+c[0]+'">'+T(c[1],c[2])+(items(c[0]).length?'':'<small>'+T('جلد','जल्द')+'</small>')+'</button>').join('')+'</div>';return}
   b.innerHTML=items(cat).map(x=>'<details><summary>'+x[ur()?1:0]+'</summary><div class="kzpg"><div class="kza" dir="rtl">'+(x[2]||'')+'</div>'+(x[ur()?4:3]?'<div class="kzl"><span>'+T('ترجمہ','तर्जुमा')+'</span></div><p>'+x[ur()?4:3]+'</p>':'')+'</div></details>').join('')||soon;
+  /* खाने में एक ही चीज़ हो तो सीधे खुली दिखे */
+  const d=b.querySelectorAll('details');if(d.length===1){d[0].open=true;d[0].querySelector('summary').style.display='none'}
   box.scrollTop=0;
 }
 const push=()=>history.pushState({kz:1},'');
