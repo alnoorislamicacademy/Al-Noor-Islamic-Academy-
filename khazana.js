@@ -1,0 +1,49 @@
+/* पढ़ने का ख़ज़ाना — सिर्फ़ पढ़ने के लिए। मवाद mahfuzat.html से आता है। */
+(function(){'use strict';
+/* ===== नया मवाद यहाँ डालें (AI के लिए): key के आगे [['हिंदी नाम','اردو نام','عربی متن','हिंदी तर्जुमा','اردو ترجمہ'], ...]
+   मवाद डालते ही "जल्द आ रहा है" ख़ुद हट जाएगा। ===== */
+const EXTRA={wazu:[],masail:[],adab:[],sunnat:[],waqiat:[]};
+const CATS=[['kalima','کلمے','कलिमे',/कलमे|ईमान/],['namaz','نماز','नमाज़',/कलमात-ए-नमाज़|जनाज़ा|ईदैन|रकअत/],
+['dua','دعائیں','दुआएँ',/दुआ/],['hadith','احادیث','अहादीस',/हदीस|अहादीस/],['wazu','وضو و غسل','वुज़ू व ग़ुस्ल',/वुज़ू|ग़ुस्ल/],
+['masail','مسائل','मसाइल',/मसाइल/],['adab','آداب','आदाब',/आदाब|अख़लाक़/],['sunnat','سنتیں','सुन्नतें',/सुन्नत/],['waqiat','واقعات','वाक़िआत',/वाक़|सीरत/],['other','مزید','और',null]];
+let data,box;
+const ur=()=>typeof LG!=='string'||LG==='ur', T=(u,h)=>ur()?u:h;
+async function load(){
+  const h=await(await fetch('mahfuzat.html')).text();
+  const src=h.match(/<script>\s*(var L=1[\s\S]*?)<\/script>/)[1].replace(/draw\(\);\s*$/,'');
+  const el={addEventListener(){}},doc={getElementById:()=>el,addEventListener(){}};
+  const d=new Function('document','localStorage','window','location',src+';return{N:N,C:C}')(doc,{getItem:()=>null,setItem(){}},el,{hash:''});
+  d.css=(h.match(/\.bk\d*\{[^}]*\}/g)||[]).join('');return d;
+}
+function items(cat){
+  const seen={},out=[];
+  data.N.forEach((lv,d)=>lv.forEach((s,i)=>{
+    const c=CATS.find(c=>!c[3]||c[3].test(s[0]));if(c[0]!==cat)return;
+    s[2].forEach((x,j)=>{const v=data.C[d+'.'+i+'.'+j]||data.C[x[0]];if(v&&!seen[x[0]]){seen[x[0]]=1;out.push([x[0],x[1],...v.split('|')])}});
+  }));
+  return out.concat(EXTRA[cat]||[]);
+}
+function show(cat){
+  const b=box.querySelector('.kzb');box.dataset.c=cat||'';box.dir=ur()?'rtl':'ltr';
+  box.querySelector('h2').textContent=cat?T(...CATS.find(c=>c[0]===cat).slice(1,3)):T('پڑھنے کا خزانہ','पढ़ने का ख़ज़ाना');
+  const soon='<p class="kzs">'+T('جلد آ رہا ہے، ان شاء اللہ','जल्द आ रहा है, इन शा अल्लाह')+'</p>';
+  if(!cat){b.innerHTML='<div class="kzg">'+CATS.filter(c=>c[0]!=='other'||items('other').length).map(c=>'<button data-c="'+c[0]+'">'+T(c[1],c[2])+(items(c[0]).length?'':'<small>'+T('جلد','जल्द')+'</small>')+'</button>').join('')+'</div>';return}
+  b.innerHTML=items(cat).map(x=>'<details><summary>'+x[ur()?1:0]+'</summary><div class="kza" dir="rtl">'+(x[2]||'')+'</div><p>'+(x[ur()?4:3]||'')+'</p></details>').join('')||soon;
+  box.scrollTop=0;
+}
+const push=()=>history.pushState({kz:1},'');
+function back(){if(box.dataset.c)show('');else{box.remove();box=null}}
+/* मोबाइल का Back: पहले खाना बंद, फिर ख़ज़ाना। app.js से पहले लगता है */
+addEventListener('popstate',e=>{if(box){e.stopImmediatePropagation();back()}},true);
+window.openKhazana=async function(){
+  if(box)box.remove();
+  box=document.createElement('div');box.id='kz';
+  box.innerHTML='<style>#kz{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f9f6ea;color:#14532d;padding:0 12px 24px}#kz header{position:sticky;top:0;background:#f9f6ea;display:flex;gap:12px;align-items:center;padding:10px 0}#kz h2{margin:0;font-size:20px}#kz button{font:inherit;background:#fff;color:#14532d;border:2px solid #c9a24a;border-radius:14px;padding:8px 14px}#kz .kzg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kz .kzg button{padding:22px 6px;font-weight:700}#kz small{display:block;opacity:.6}#kz details{background:#fff;border:1px solid #c9a24a;border-radius:12px;padding:10px;margin:8px 0}#kz .kza{font-family:"Amiri Quran",serif;font-size:24px;line-height:2.2}#kz .kzs{text-align:center;padding:40px 0}</style><header><button class="kzx">←</button><h2></h2></header><div class="kzb">…</div>';
+  box.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.className==='kzx')back();else if(t.dataset.c){show(t.dataset.c);push()}};
+  document.body.appendChild(box);push();
+  try{
+    if(!data){data=await load();const l=document.createElement('link');l.rel='stylesheet';l.href='mahfuzat-img.css';const s=document.createElement('style');s.textContent=data.css;document.head.append(l,s)}
+    if(box)show('');
+  }catch(e){if(box)box.querySelector('.kzb').textContent=T('مواد نہیں کھلا، انٹرنیٹ دیکھ کر دوبارہ کھولیں','मवाद नहीं खुला, इंटरनेट देखकर दोबारा खोलें')}
+};
+})();

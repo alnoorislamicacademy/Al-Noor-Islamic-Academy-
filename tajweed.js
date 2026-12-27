@@ -29,7 +29,7 @@ function draw(){
   var l=lang(),d=D[l],u=U[l],ur=l==='ur';box.dir=ur?'rtl':'ltr';
   view.classList.toggle('tj-pick',mode==='pick');view.classList.toggle('tj-read',mode==='read');
   if(mode==='old')return;
-  if(mode==='pick'){box.style.fontSize='';box.innerHTML='<h2>'+u.pick+'</h2><button class="card" data-tj="old">📖 '+u.old+'<small>'+u.oldS+'</small></button><button class="card" data-tj="read">🎓 '+d.title+'<small>'+d.sub+'</small></button>';return}
+  if(mode==='pick'){box.style.fontSize='';box.innerHTML='<h2>'+u.pick+'</h2><button class="card" data-tj="old">📖 '+u.old+'<small>'+u.oldS+'</small></button><button class="card" data-tj="read">🎓 '+d.title+'<small>'+d.sub+'</small></button><button class="card" onclick="event.stopPropagation();parent.openUrdu()">🔤 '+({ur:'اردو سیکھیں',hi:'उर्दू सीखें'}[l]||'Urdu Seekhein')+'</button>';return}
   box.style.fontSize=zoom+'px';
   var h='<div class="bar"><button class="b" data-tj="pick">'+u.list+'</button><span><button class="b" data-tj="minus">A−</button> <button class="b" data-tj="plus">A+</button></span></div><h2>'+d.title+'</h2><a class="dl" href="tajweed-6-'+l+'.pdf" download>'+u.pdf+'</a>';
   h+=det('in',d.intro,'<b>'+d.h1+'</b><p>'+d.p1+'</p><b>'+d.h2+'</b>'+d.steps.map(function(s,i){return '<p>'+(i+1)+'. '+s+'</p>'}).join('')+'<b>'+d.h4+'</b><p>'+d.p4+'<br>'+d.addr+'<br><span dir="ltr">9608480708</span></p>');
@@ -66,3 +66,11 @@ window.appBack=function(){if(view.classList.contains('on')){
   if(mode==='old'){if(window.qbBack&&window.qbBack())return true;set('pick');return true}}
   return back?back():false};
 })();
+
+/* तालीम के बटन: फ़ीस हटी, पढ़ने का ख़ज़ाना आया, तय तरतीब */
+(function(){var g=document.querySelector('#v-home .grid')||document.querySelector('.grid'),f=g&&g.querySelector('[data-go="v-fee"]');if(!f)return;
+var b=document.createElement('button');b.className='gb';b.innerHTML='<i class="fas fa-book-open"></i><span></span>';
+var s=b.lastChild;s.dataset.u='پڑھنے کا خزانہ';s.dataset.h='पढ़ने का ख़ज़ाना';s.dataset.r='Padhne Ka Khazana';
+var l=document.documentElement.lang;s.textContent=l==='hi'?s.dataset.h:l==='en'?s.dataset.r:s.dataset.u;
+b.onclick=function(){parent.openKhazana()};f.remove();g.appendChild(b);
+['courses',0,'free','nisab','sabaq','books','videos','time','modes','rules','faq','fb'].forEach(function(k){var e=k?g.querySelector('[data-go="v-'+k+'"]'):b;if(e)g.appendChild(e)});})();
