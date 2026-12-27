@@ -9,6 +9,9 @@ const rd=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){retur
 let B=rd(K);B.p=B.p||{};B.ht=B.ht||[];B.q=B.q||[];
 const put=()=>{try{localStorage.setItem(K,JSON.stringify(B))}catch(e){}};
 const num=s=>+String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[०-९]/g,c=>c.charCodeAt(0)-2406).match(/\d+/)?.[0]||0;
+/* استاد کے بدلے ہوئے اسباق (S_a, S_b, S_c) */
+const DEF={a:START,b:RULES,c:RULES};
+const applyS=()=>{for(const g in G)G[g][1]=((B.p['S_'+g]||{}).L)||DEF[g]};
 function level(sid,R,st){
  const r=R[sid]||{},l=Object.values(r.log||{}).filter(x=>x&&!x.del&&x.b).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
  const p=l.find(x=>x.t==='p')||l[0];
@@ -23,7 +26,8 @@ function level(sid,R,st){
  if(ids.some(k=>/^q[23]-/.test(k)))return'c';
  const q=ids.filter(k=>k.startsWith('q1-')).map(k=>+k.slice(3));
  if(q.length)return Math.max(...q)<2?'a':'b';
- return null}
+ /* استاد کا خود چنا ہوا درجہ */
+ return (B.p['L_'+sid]||{}).L||null}
 const mins=t=>{const[h,m]=String(t||'0:0').split(':');return h*60+ +m};
 const clock=t=>{const m=mins(t);return((Math.floor(m/60)+11)%12+1)+':'+String(m%60).padStart(2,'0')};
 const now=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
@@ -31,7 +35,7 @@ function liveBatch(){const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new D
  const b=db.batches.filter(b=>b.active!==false&&(!b.days||b.days.includes(day))&&!/tuition|tution|ٹیوشن|ट्यूशन/i.test(b.name)&&n>=mins(b.time)&&n<mins(b.time)+60).sort((a,b)=>mins(b.time)-mins(a.time))[0];
  return b?{b,o:0}:null}
 const tuitions=()=>{const T=B.ht.map(x=>({...x,tm:mins(x.time)+HT<=now(),live:now()>=mins(x.time)&&now()<mins(x.time)+HT})).filter(x=>db.students.some(s=>s.active&&s.id===x.sid)).sort((a,b)=>a.tm-b.tm||mins(a.time)-mins(b.time));return T};
-function groups(x){const R=rd('alnoor_rec'),t0=today(),c={a:0,b:0,c:0};let no=0;
+function groups(x){applyS();const R=rd('alnoor_rec'),t0=today(),c={a:0,b:0,c:0};let no=0;
  const st=db.students.filter(s=>s.active&&(s.bid==x.b.id||s.b2==x.b.id));
  st.forEach(s=>{const l=level(String(s.id),R,s);l?c[l]++:no++});
  const list=Object.keys(G).filter(g=>c[g]).map(g=>{const key=x.b.id+g,p=B.p[key]||(B.p[key]={i:0}),L=G[g][1];
@@ -193,7 +197,7 @@ function week(){const D=[];for(let i=7;i>0;i--){const d=new Date();d.setDate(d.g
   const l=days.slice(-3);if(l.length===3)st.forEach(s=>{const v=l.map(d=>db.att[d+'|'+b.id][s.id]);if(v.every(x=>x==='Absent'||x==='Leave')&&!miss.some(m=>m.s.id===s.id))miss.push({s,b:b.name})})});
  WM=miss;[...WS].forEach(i=>miss.some(m=>m.s.id==i)||WS.delete(i));
  const fee=db.fees.filter(f=>D.includes(f.date)).reduce((t,f)=>t+(+f.paid||0),0);
- let h=`<div class="wh"><span onclick="bdOpen()">🌙 آج چھٹی ہے</span>${miss.length?`<button onclick="wJump(this)">۳ دن غیر حاضر: ${miss.length}</button>`:''}<small>۷ دن</small></div>`+rows+
+ let h=`<div class="wh"><span onclick="bdOpen()">🌙 آج چھٹی ہے</span>${miss.length?`<button onclick="wJump(this)">۳ دن غیر حاضر: ${miss.length}</button>`:''}<button onclick="bdOpen();bdTab('s')">📚 اسباق</button><small>۷ دن</small></div>`+rows+
   `<div class="wl"><span>💰 جمع فیس</span><b>₹${fee}</b></div><div class="wl"><span>📖 سبق پڑھائے</span><b>${les}</b></div>`;
  if(miss.length){h+=`<div class="wl wt"><span onclick="wAll()"><em class="${WS.size===miss.length?'on':''}">✓</em> سب چنیں</span><span><button onclick="wSend('w')">WhatsApp</button><button onclick="wSend('s')">SMS</button> <small>${WS.size}</small></span></div>`+
   miss.map((m,i)=>`<div class="wl"><span class="wn" onclick="wPick(${i})"><em class="${WS.has(m.s.id)?'on':''}">✓</em> ${E(m.s.name)} <small>${E(m.b)}</small></span><span><button onclick="wOne(${i},'w')">WhatsApp</button><button onclick="wOne(${i},'s')">SMS</button></span></div>`).join('')}
@@ -221,15 +225,48 @@ function card(){
  const i=cur?A.findIndex(y=>y.bt&&y.o===o&&y.bt.b.id===cur.b.id):at(L[0]),n=cur?1:at(L[L.length-1])-i+1;
  return (cur?'':'<div class="bd-h"><b>🏠 ہوم ٹیوشن'+day1(o)+'</b></div>')+'<div class="bd-sc" data-s="'+i+'" data-n="'+n+'" ontouchstart="bdHold()" ontouchmove="bdHold()" onwheel="bdHold()" onscroll="bdScroll(this)">'+A.map(y=>y.x?tRow(y.x,0,y.o):'<div class="bd-b">'+bCard(y.bt)+'</div>').join('')+'</div>'}
 /* اندر: پوری تفصیل */
+/* سارے اسباق: دیکھیں، اگلا سبق چنیں، بدلیں */
+let SB=null,SO='';
+function syl(sel){applyS();
+ const L=db.batches.filter(b=>b.active!==false&&!isHT(b)),b=L.find(x=>x.id==SB)||(sel&&sel.b)||L[0];
+ let h='<div class="bd-h bd-top"><b>📚 سارے اسباق</b></div>';
+ if(b)h+='<div class="bd-c">'+L.map(x=>`<button class="${x.id==b.id?'on':''}" onclick="bdSB(${+x.id})">${E(x.name)}</button>`).join('')+'</div>';
+ for(const g in G){const l=G[g][1],p=b&&B.p[b.id+g],i=(p?p.i:0)%l.length;
+  h+=`<div class="bd-t" onclick="bdSO('${g}')"><b>${G[g][0]}</b><small>${l.length} اسباق ${SO===g?'▲':'▼'}</small></div>`;
+  if(SO===g)h+=l.map((t,n)=>`<div class="bd-t"><span>${n+1}. ${E(t)}</span>${b?`<button class="${n===i?'on':''}" onclick="bdSet(${+b.id},'${g}',${n})">${n===i?'✓ مقرر':'مقرر کریں'}</button>`:''}</div>`).join('')+`<p><button onclick="bdSEdit('${g}')">✎ اسباق بدلیں / جوڑیں</button></p>`}
+ return h}
+window.bdSB=id=>{SB=id;draw()};
+window.bdSO=g=>{SO=SO===g?'':g;draw()};
+window.bdSet=(id,g,n)=>{const k=id+g,p=B.p[k]||(B.p[k]={i:0});p.i=n;delete p.t;opP(k)};
+window.bdSEdit=g=>{applyS();window.BADD=1;document.querySelector('.bd-o').innerHTML=css+`<div class="bd-h bd-top"><b>${G[g][0]}</b><button onclick="bdBack()">✕</button></div><p>ہر سطر میں ایک سبق</p><textarea id="syl" dir="auto" rows="16">${E(G[g][1].join('\n'))}</textarea><p><button onclick="bdSSave('${g}')">محفوظ کریں</button></p>`};
+window.bdSSave=g=>{const L=document.getElementById('syl').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return alert('کم از کم ایک سبق لکھیں');B.p['S_'+g]={L};window.BADD=0;applyS();opP('S_'+g)};
+/* اندر کے تین حصے: آج، اسباق، ہوم ٹیوشن */
+let TB='t';
+window.bdTab=t=>{TB=t;draw();const o=document.querySelector('.bd-o');if(o)o.scrollTop=0};
+/* پچھلے ۷ دن میں کیا پڑھایا (✓ لگانے سے خود درج) */
+function hist(){const D=new Date();D.setDate(D.getDate()-6);const p2=n=>String(n).padStart(2,'0'),from=D.getFullYear()+'-'+p2(D.getMonth()+1)+'-'+p2(D.getDate()),days={};
+ Object.entries(B.p).forEach(([k,v])=>{const q=k.split('|');if(q[0]!=='lg'||!v.on||q[1]<from)return;const g=q[2].slice(-1),x=db.batches.find(y=>y.id+g===q[2]);if(x&&G[g])(days[q[1]]=days[q[1]]||[]).push(`<div class="bd-t"><span>${E(v.x)}</span><small>${E(x.name)} · ${G[g][0]}</small></div>`)});
+ const K=Object.keys(days).sort().reverse(),N=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','سنیچر'];
+ return '<div class="bd-h bd-top"><b>پچھلے ۷ دن میں پڑھایا</b></div>'+(K.length?K.map(k=>`<p><b>${N[new Date(k+'T12:00').getDay()]} ${+k.slice(8)}/${+k.slice(5,7)}</b></p>`+days[k].join('')).join(''):'<small>ابھی کچھ درج نہیں۔ سبق پر ✓ لگائیں تو یہاں آئے گا۔</small>')}
+/* جن بچوں کا پلان نہیں: ایک دبانے میں درجہ چنیں */
+function noPlan(){const R=rd('alnoor_rec'),L=db.students.filter(s=>{if(!s.active)return false;const id=String(s.id);return B.p['L_'+id]?true:!level(id,R,s)});
+ if(!L.length)return'';
+ return `<div class="bd-h bd-top"><b>بغیر پلان بچے اور چنا ہوا درجہ</b><span>${L.length}</span></div>`+L.map(s=>{const c=(B.p['L_'+s.id]||{}).L;return `<div class="bd-t"><span>${E(s.name)}</span><span>${[['a','ابتدائی'],['b','درمیانی'],['c','تجوید']].map(([g,n])=>`<button class="${c===g?'on':''}" onclick="bdLv(${+s.id},'${g}')">${n}</button>`).join(' ')}</span></div>`}).join('')}
+window.bdLv=(id,g)=>{const k='L_'+id;B.p[k]={L:(B.p[k]||{}).L===g?'':g};opP(k)};
 function full(){
- const sel=view().bt;let h='<div class="bd-h bd-top"><b>آج کی پڑھائی</b></div><small>'+MSG+'</small>';
- h+='<p><button onclick="bdJEdit()">✎ جمعہ کا پلان</button></p>';
+ const sel=view().bt,head='<div class="bd-c">'+[['t','آج'],['s','اسباق'],['h','ہوم ٹیوشن']].map(([k,n])=>`<button class="${TB===k?'on':''}" onclick="bdTab('${k}')">${n}</button>`).join('')+'</div><small>'+MSG+'</small>';
+ if(TB==='s')return head+'<p><button onclick="bdJEdit()">✎ جمعہ کا پلان</button></p>'+syl(sel);
+ if(TB==='h')return head+htView();
+ let h=head;
  if(sel&&isFri(sel.o))h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>جمعہ</span></div>`+jFull(sel);
  else if(sel){const g=groups(sel),R=rd('alnoor_rec');
   h+=`<div class="bd-h"><b>${E(sel.b.name)} · ${clock(sel.b.time)}${sel.pre?day1(sel.o):''}</b><span>${g.total} بچے${g.no?` · ${g.no} بغیر پلان`:''}</span></div>`;
   g.list.forEach(x=>{h+=`<div class="bd-r"><button class="${x.p.t?'on':''}" ${sel.pre?'disabled':''} onclick="bdTick('${x.key}')">✓</button><div><small>${G[x.g][0]} · ${x.n}</small><br>${x.text}</div><button onclick="bdMove('${x.key}',-1,${x.len})">›</button><button onclick="bdMove('${x.key}',1,${x.len})">‹</button></div>`;
    db.students.filter(s=>s.active&&(s.bid==sel.b.id||s.b2==sel.b.id)&&level(String(s.id),R,s)===x.g).forEach(s=>h+=`<div class="bd-t"><span>${E(s.name)}</span><small>${E(plan(s.id,R))}</small></div>`)})}
- h+='<div class="bd-h bd-top"><b>ہوم ٹیوشن</b><button onclick="bdAdd()">＋</button></div>';
+ else h+='<p>کوئی بیچ نہیں</p>';
+ return h+hist()+noPlan()}
+function htView(){const sel=view().bt;
+ let h='<div class="bd-h bd-top"><b>ہوم ٹیوشن</b><button onclick="bdAdd()">＋</button></div>';
  if(!sel||sel.pre){const on=htOn(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()]);h+=(on?'':'<small>آج ہوم ٹیوشن کی چھٹی ہے</small>')+tuitions().map(x=>tRow(on?x:{...x,tm:false,live:false},1,on?0:true)).join('')}
  return h}
 const css='<style>.bd-o select,.bd-o input,.bd-o textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c9a24b;border-radius:9px;background:#fff;color:#14522d}body .th .th-g{grid-template-rows:repeat(3,minmax(0,1fr))}body .th .th-t{gap:2px!important;padding:2px!important}body .th[dir] .th-t i{width:30px!important;height:30px!important}body .th[dir] .th-t .th-l{font-size:12.5px!important;line-height:1.3!important}.bd{flex:none;margin:6px 8px 0;padding:2px 8px;background:#fff;color:#14522d;border:1.5px solid #c9a24b;border-radius:13px;direction:rtl;font:12px/1.7 "Noto Nastaliq Urdu",serif;cursor:pointer;box-sizing:border-box;height:196px;display:flex;flex-direction:column;overflow:hidden}.bd .bd-h{line-height:2.2}.bd-b{border-bottom:1px solid #eee3c0}.bd-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.bd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.bd-g{display:flex;align-items:center;gap:8px;height:29px;border-top:1px solid #eee3c0;white-space:nowrap}.bd-g small{width:74px;flex:none;color:#8a6d1d}.bd-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bd-g button{flex:none;width:34px;height:24px;border:1.5px solid #c9a24b;border-radius:8px;background:#f6efd8;color:#14522d}.bd-g button.on{background:#17603a;color:#fff}.bd-g button:disabled{opacity:.4}.bd-ht{justify-content:space-between}.bd em{background:none;color:#8a6d1d;font-size:20px}.bd-o{position:fixed;inset:0;z-index:50;overflow:auto;padding:12px;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.bd-o button{border:1px solid #c9a24b;border-radius:9px;background:#f6efd8;color:#14522d;min-width:36px;height:36px;line-height:1}.bd-o button.on{background:#17603a;color:#fff}.bd-c{display:flex;gap:6px}.bd-h,.bd-t,.bd-r{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-r,.bd-t{border-bottom:1px solid #eee3c0;padding:6px 0}.bd-r div{flex:1}.bd-o small{color:#8a6d1d}.bd-top{margin:8px 0}.bd-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.bd-done b{font-size:17px}.bd-done button{width:100%;height:48px;border:0;border-radius:12px;background:#17603a;color:#fff;font:700 16px "Noto Nastaliq Urdu",serif}.ab-o{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box;background:#faf6e8;color:#14522d;direction:rtl;font:15px/2.1 "Noto Nastaliq Urdu",serif}.ab-h,.ab-r{display:flex;align-items:center;gap:10px}.ab-h{justify-content:space-between}.ab-h button{width:40px;height:36px;border:1px solid #c9a24b;border-radius:9px;background:#f6efd8}.ab-s{flex:none;height:52px;border:0;border-radius:12px;background:#17603a;color:#fff;font:700 17px "Noto Nastaliq Urdu",serif}.ab-s:disabled{opacity:.4}.ab-l{flex:1;min-height:0;overflow:auto}.ab-r{border-bottom:1px solid #eee3c0;padding:8px 0}.ab-r i{flex:none;width:26px;height:26px;border:1.5px solid #c9a24b;border-radius:7px;display:grid;place-items:center;font-style:normal;line-height:1}.ab-r i.on{background:#17603a;color:#fff}.ab-r small{color:#8a6d1d}.bd{border-width:2px}.bd .bd-h{background:#17603a;color:#fff;border-radius:7px;padding:0 8px;flex:none}.bd .bd-h span,.bd .bd-h b{color:#fff}.wk{border:1px solid #c9a24b;border-radius:9px;margin:4px 0;padding:0 6px;background:#fbf8ea}.wk-n{display:flex;gap:6px;margin-bottom:5px}.wk-n span{flex:1;text-align:center;border-radius:7px;background:#e3f1e6;color:#17603a}.wk-n .r{background:#fbe9e9;color:#a32d2d}.wk-n b{font-size:21px}.wk-r{background:#a32d2d;color:#fff;border-radius:7px;padding:0 8px;margin-top:3px}.wk-m{background:#fbe9e9;color:#a32d2d;padding:0 8px;border-radius:0 0 7px 7px}.wk-f{display:flex;justify-content:space-between;background:#f3e6bc;border-radius:7px;padding:0 8px;margin:3px 0}.bd .bd-g{border:1px solid #c9a24b;border-radius:6px;margin-top:2px;padding:0 5px;background:#fbf8ea}.bd .bd-g button,.bd .bd-r>button:first-child,.bd-o .bd-r>button:first-child{width:26px;height:26px;min-width:26px;flex:none;padding:0;border:2px solid #17603a;border-radius:3px;background:#fff;color:#a9bfb1;font-size:17px;line-height:1}.bd .bd-g button.on,.bd .bd-r>button.on:first-child,.bd-o .bd-r>button.on:first-child{background:#17603a;color:#fff}.bd-done span{background:#fbe9e9;color:#a32d2d;border-radius:8px;padding:0 14px;font-size:18px}.bd{border:0!important;border-radius:0!important;background:transparent!important}.bd-rp{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent);padding-bottom:22px}.wh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:6px;background:#17603a;color:#fff;border-radius:10px;padding:0 10px;line-height:2.3}.wh button{background:#fbe9e9;color:#a32d2d;border:0;border-radius:20px;padding:0 10px;font:inherit;line-height:1.9}.wl{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #e9dfba;padding:0 6px;min-height:30px;line-height:2}.wl i{font-style:normal;color:#17603a;margin-inline-start:12px}.wl i.r{color:#a32d2d}.wl b{font-size:14px}.wl small{color:#8a6d1d}.wl em{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border:2px solid #17603a;border-radius:3px;font-style:normal;color:transparent;vertical-align:middle}.wl em.on{background:#17603a;color:#fff}.wl button{font:11px sans-serif;border:1px solid #17603a;border-radius:6px;background:#fff;color:#17603a;padding:4px 7px;margin-inline-start:5px}.wn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wt{background:#f3e6bc;margin-top:6px}</style>';
@@ -243,7 +280,7 @@ function paint(e){const y=(e.querySelector('.bd-rp')||{}).scrollTop||0;e.innerHT
 window.bdHold=()=>{UT=1;clearTimeout(TID);TID=setTimeout(()=>{UT=0;draw()},30000)};
 window.bdScroll=L=>{if(UT){SY=L.scrollTop;bdHold()}};
 const draw=auto=>{const e=document.querySelector('.bd'),o=document.querySelector('.bd-o');if(e&&!(auto&&UT))paint(e);if(o&&!window.BADD)o.innerHTML=css+full()};
-window.bdOpen=()=>{const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
+window.bdOpen=()=>{TB='t';const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
 window.bdBack=()=>{window.BADD=0;draw()};
 window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();draw()};
 const ab=window.appBack;window.appBack=()=>{if(document.querySelector('.bd-o')){window.BADD?bdBack():bdClose();return true}return ab?ab():false};
