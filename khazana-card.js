@@ -5,8 +5,8 @@ const INFO={phone:'9608480708',link:'https://al-noor-islamic-academy.alnooracade
 ur:{name:'النور اسلامک اکیڈمی',place:'اوکھلا، نئی دہلی',tag:'اپنے بچوں کو قرآن اور دینی تعلیم دلانے کے لیے رابطہ کریں',mode:'مکتب میں بھی، آن لائن بھی',info:'داخلہ اور معلومات کے لیے',scan:'ہماری ایپ کے لیے QR اسکین کریں'},
 hi:{name:'अल-नूर इस्लामिक अकादमी',place:'ओखला, नई दिल्ली',tag:'अपने बच्चों को क़ुरआन और दीनी तालीम दिलाने के लिए राब्ता करें',mode:'मकतब में भी, ऑनलाइन भी',info:'दाख़िले और मालूमात के लिए',scan:'हमारी ऐप के लिए QR स्कैन करें'}};
 const QR='data:image/png;base64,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';
-const CSS=`.kzc{width:1080px;height:1920px;display:flex;flex-direction:column;background:#f9f6ea;color:#14532d;font-family:'Noto Sans Devanagari','Noto Nastaliq Urdu',sans-serif;line-height:1.6;text-align:center}
-.kzc *{box-sizing:border-box;margin:0;padding:0}.kzc.ur{font-family:'Noto Nastaliq Urdu','Amiri',serif;line-height:2.2}
+const CSS=`.kzc{width:1080px;height:1920px;display:flex;flex-direction:column;background:#f9f6ea;color:#14532d;font-family:KzHindi,KzNastaliq,sans-serif;line-height:1.6;text-align:center}
+.kzc *{box-sizing:border-box;margin:0;padding:0}.kzc.ur{font-family:KzNastaliq,serif;line-height:2.2}
 .kzc .hd{background:#14532d;color:#fff;padding:34px 40px 24px;border-bottom:10px solid #c9a24a}
 .kzc .top{display:flex;align-items:center;gap:30px}.kzc .top img{width:196px;height:196px;border-radius:50%;background:#fff;padding:6px}
 .kzc .top div{flex:1}.kzc .nm{font-size:54px;font-weight:700;line-height:1.5}.kzc.ur .nm{line-height:2}.kzc .pl{font-size:32px}
@@ -15,24 +15,25 @@ const CSS=`.kzc{width:1080px;height:1920px;display:flex;flex-direction:column;ba
 .kzc .mn{flex:1;min-height:0;position:relative;margin:34px;border:4px solid #c9a24a;border-radius:30px;background:#fffdf6;display:flex;flex-direction:column;padding:16px 34px 26px;overflow:hidden}
 .kzc .wm{position:absolute;width:760px;left:50%;top:50%;margin:-380px 0 0 -380px;opacity:.08}
 .kzc h3{position:relative;font-size:46px;font-weight:700;border-bottom:3px solid #c9a24a;padding-bottom:8px}
-.kzc h3 small{font-size:28px;color:#8a6a14;display:block;direction:ltr}
+.kzc h3 small{font-size:28px;color:#8a6a14;display:block}
 .kzc .bd{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.kzc .nx{position:relative;font-size:32px;font-weight:700;color:#8a6a14;border-top:3px solid #c9a24a;padding-top:6px}
 .kzc .fl{display:flow-root;color:#1f2937;font-size:calc(36px*var(--s,1))}
 .kzc .fl p{padding:6px 0}
-.kzc .kza{font-family:'Amiri Quran','Amiri',serif;font-size:calc(54px*var(--s,1));line-height:2.3;color:#10231a;padding:6px 0}
+.kzc .kza{font-family:KzQuran,serif;font-size:calc(54px*var(--s,1));line-height:2.3;color:#10231a;padding:6px 0}
 .kzc .kzl{color:#8a6a14;font-size:28px;border-top:2px solid #c9a24a;margin-top:12px}
 .kzc .kzn{display:flex;gap:16px;text-align:start;padding:8px 0;border-bottom:2px dashed #d9c48c}.kzc .kzn b{flex:0 0 1.8em}.kzc .kzn span{flex:1}
 .kzc ul{list-style:none}.kzc li{padding:10px 0;border-bottom:2px dashed #d9c48c}
 .kzc .two{display:grid;grid-auto-flow:column;column-gap:30px}
-.kzc .two div{display:flex;align-items:center;gap:18px;border-bottom:2px dashed #d9c48c;font-family:'Amiri Quran','Noto Sans Devanagari','Noto Nastaliq Urdu',serif;font-size:calc(46px*var(--s,1));text-align:start;padding:6px 0}
-.kzc.ur .two div{font-family:'Amiri Quran','Noto Nastaliq Urdu',serif}
+.kzc .two div{display:flex;align-items:center;gap:18px;border-bottom:2px dashed #d9c48c;font-family:KzQuran,KzHindi,KzNastaliq,serif;font-size:calc(46px*var(--s,1));text-align:start;padding:6px 0}
+.kzc.ur .two div{font-family:KzQuran,KzNastaliq,serif}
 .kzc .two b{flex:0 0 60px;height:60px;border-radius:50%;background:#14532d;color:#fff;font:700 28px/60px sans-serif;text-align:center}
 .kzc table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:28px}.kzc th,.kzc td{border:2px solid #c9a24a;padding:10px 0}.kzc th{background:#f4ecd2;color:#14532d;font-size:23px}.kzc tr>*:first-child{width:120px}
 .kzc td i{font-style:normal;display:inline-block;min-width:46px;height:46px;line-height:42px;border:3px solid #14532d;border-radius:50%}
 .kzc .bk{background-position:center;background-size:100% 100%;background-repeat:no-repeat;margin:8px auto}
 .kzc .ft{background:#14532d;color:#fff;display:flex;align-items:center;gap:34px;padding:26px 40px;border-top:10px solid #c9a24a}
 .kzc .ft img{width:250px;height:250px;border-radius:18px}.kzc .ft div{flex:1}.kzc .ft p{font-size:31px}
-.kzc .ft .ph{direction:ltr;font:700 68px/1.5 'Poppins',sans-serif;background:#c9a24a;color:#0d2e1a;border-radius:60px;margin:8px 0}
+.kzc .ft .ph{direction:ltr;font:700 68px/1.5 KzHindi,sans-serif;background:#c9a24a;color:#0d2e1a;border-radius:60px;margin:8px 0}
 .kzc .ln{direction:ltr;font:22px/1.4 sans-serif;background:#0d3b20;color:#fff;padding:14px}`;
 const ur=()=>typeof LG!=='string'||LG==='ur';
 const blobURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
@@ -41,27 +42,18 @@ let logo,fonts,style;
 async function assets(){
   if(!style){style=document.createElement('style');style.textContent=CSS;document.head.append(style)}
   if(!logo)logo=await blobURL(await(await fetch('icon-512.png')).blob());
-  if(fonts===undefined){
-    try{
-      let css='';
-      for(const l of document.querySelectorAll('link[href*="fonts.googleapis.com/css"]')){
-        const t=await(await fetch(l.href)).text();
-        for(const m of t.matchAll(/\/\*\s*(arabic|devanagari|latin)\s*\*\/\s*(@font-face\s*\{[^}]*\})/g))
-          if(/Amiri|Nastaliq|Devanagari|Poppins/.test(m[2]))css+=m[2];
-      }
-      const got={};
-      await Promise.all([...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))].map(async u=>{const r=await fetch(u);if(!r.ok)throw 0;got[u]=await blobURL(await r.blob())}));
-      fonts=css.replace(/url\((https:[^)]+)\)/g,(a,u)=>'url('+got[u]+')');
-      if(!css)fonts=undefined;
-    }catch(e){fonts=undefined} /* इंटरनेट न हो तो फ़ोन के फ़ॉन्ट से बनेगा, अगली बार फिर कोशिश */
+  /* फ़ॉन्ट ऐप की अपनी फ़ाइल से: न आए तो कार्ड न बने, सादे फ़ॉन्ट वाला कार्ड बाहर न जाए */
+  if(!fonts){
+    if(!window.KZFONTS)await new Promise((ok,no)=>{const j=el('script');j.src='khazana-fonts.js';j.onload=ok;j.onerror=()=>{j.remove();no(new Error('fonts'))};document.head.append(j)});
+    const f=el('style');f.textContent=window.KZFONTS;document.head.append(f);fonts=window.KZFONTS;
   }
-  await Promise.all(["'Amiri Quran'","'Noto Nastaliq Urdu'","'Noto Sans Devanagari'"].map(f=>document.fonts.load('40px '+f,'بِسْمِ क़').catch(()=>{})));
+  await Promise.all([['KzNastaliq','اردو 1'],['KzQuran','بِسْمِ'],['KzHindi','क़ 1']].flatMap(([f,t])=>[400,700].map(w=>document.fonts.load(w+' 40px '+f,t))));
 }
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 function card(title){
   const L=ur()?INFO.ur:INFO.hi,c=el('div','kzc'+(ur()?' ur':''));c.dir=ur()?'rtl':'ltr';
   c.innerHTML=`<div class="hd"><div class="top"><img src="${logo}"><div><p class="nm">${L.name}</p><p class="pl">${L.place}</p></div></div><div class="tg"><p>${L.tag}</p><p class="md">${L.mode}</p></div></div>
-<div class="mn"><img class="wm" src="${logo}"><h3><span></span><small></small></h3><div class="bd"><div class="fl"></div></div></div>
+<div class="mn"><img class="wm" src="${logo}"><h3><span></span><small></small></h3><div class="bd"><div class="fl"></div></div><p class="nx"></p></div>
 <div class="ft"><img src="${QR}"><div><p>${L.info}</p><p class="ph">📞 ${INFO.phone}</p><p>${L.scan}</p></div></div><p class="ln">${INFO.link}</p>`;
   c.querySelector('h3 span').textContent=title;return c;
 }
@@ -91,46 +83,92 @@ function grid(list){
   const g=el('div','two'),half=Math.ceil(list.length/2);g.style.gridTemplateRows=`repeat(${half},auto)`;
   list.forEach(([n,h])=>{const d=el('div');d.append(el('b','',n),el('span','',h));g.append(d)});return g;
 }
+const ORD={ur:['پہلا','دوسرا','تیسرا','چوتھا','پانچواں','چھٹا','ساتواں','آٹھواں','نواں','دسواں'],hi:['पहला','दूसरा','तीसरा','चौथा','पाँचवाँ','छठा','सातवाँ','आठवाँ','नौवाँ','दसवाँ']};
+/* "पहला हिस्सा (कुल 3)" और नीचे "बाक़ी अगले कार्ड में" */
+function label(c,i,k){
+  const u=ur();
+  c.querySelector('h3 small').textContent=(ORD[u?'ur':'hi'][i]||i+1)+(u?' حصہ (کل ':' हिस्सा (कुल ')+k+')';
+  c.querySelector('.nx').textContent=i<k-1?(u?'باقی اگلے کارڈ میں ←':'बाक़ी अगले कार्ड में →'):(u?'✓ مکمل ہوا':'✓ पूरा हुआ');
+}
+/* आधा करो: पहले लाइनों (<br>) से, वरना शब्दों से */
+function halves(u){
+  if(u.two){if(u.two.length<=2)return null;const h=Math.ceil(u.two.length/4)*2;return [{two:u.two.slice(0,h)},{two:u.two.slice(h)}]}
+  if(u.node.classList.contains('bk')||u.node.querySelector('table')||u.node.matches('table,.kzn,.kzl,ul'))return null;
+  let parts=u.node.innerHTML.split(/<br\s*\/?>/),sep='<br>';
+  if(parts.length<2){parts=u.node.textContent.trim().split(/\s+/);sep=' '}
+  if(parts.length<2)return null;
+  const m=Math.ceil(parts.length/2);
+  return [parts.slice(0,m),parts.slice(m)].map(p=>{const x=u.node.cloneNode(false);x.innerHTML=p.join(sep);return {node:x}});
+}
+/* n टुकड़ों को k कार्डों में ऐसे बाँटो कि हर कार्ड पर लगभग बराबर मवाद आए */
+function split(h,H,k){
+  const n=h.length,sum=[0];h.forEach(x=>sum.push(sum[sum.length-1]+x));
+  const avg=sum[n]/k;let best=[0],from=[];
+  for(let j=1;j<=k;j++){
+    const next=[],f=[];
+    for(let i=j;i<=n;i++)for(let p=j-1;p<i;p++){
+      const w=sum[i]-sum[p];if(best[p]===undefined||(w>H&&i-p>1))continue;
+      const v=best[p]+(w-avg)**2;if(next[i]===undefined||v<next[i]){next[i]=v;f[i]=p}
+    }
+    best=next;from[j]=f;
+  }
+  const cuts=[n];for(let j=k,i=n;j>0;j--){i=from[j][i];cuts.unshift(i)}
+  return cuts.slice(1).map((e,i)=>[cuts[i],e]);
+}
 function pages(list,title){
   const host=el('div');host.style.cssText='position:fixed;left:-3000px;top:0;visibility:hidden';document.body.append(host);
-  const out=[];let c,fl,bd;
-  const fresh=()=>{c=card(title);host.replaceChildren(c);fl=c.querySelector('.fl');bd=c.querySelector('.bd');c.querySelector('h3 small').textContent='0/0';out.push(c)};
-  const fits=()=>fl.offsetHeight<=bd.clientHeight;
-  const size=b=>{const w=Math.min(fl.clientWidth,(bd.clientHeight-20)*b.dataset.r);b.style.width=w+'px';b.style.height=w/b.dataset.r+'px'};
-  function add(u){
-    const node=u.two?grid(u.two):u.node.cloneNode(true);fl.append(node);
-    if(node.classList.contains('bk'))size(node);
-    if(fits())return;
-    node.remove();
-    if(fl.children.length){fresh();return add(u)}
-    /* अकेला टुकड़ा भी न आए तो उसे आधा करो */
-    if(u.two&&u.two.length>2){const h=Math.ceil(u.two.length/4)*2;add({two:u.two.slice(0,h)});add({two:u.two.slice(h)});return}
-    const h=u.node&&u.node.innerHTML;
-    if(h){
-      let parts=h.split(/(<br\s*\/?>)/),sep='';
-      if(parts.length<3){parts=u.node.textContent.split(/\s+/);sep=' '}
-      if(parts.length>1){const m=Math.ceil(parts.length/2);[parts.slice(0,m),parts.slice(m)].forEach(p=>{const x=u.node.cloneNode(false);x.innerHTML=p.join(sep);add({node:x})});return}
-    }
-    fl.append(node);
+  const probe=card(title);host.append(probe);
+  const fl=probe.querySelector('.fl'),bd=probe.querySelector('.bd');
+  const size=(node,H)=>{const w=Math.min(fl.clientWidth,(H-20)*node.dataset.r);node.style.width=w+'px';node.style.height=w/node.dataset.r+'px'};
+  const build=(u,H)=>{const x=u.two?grid(u.two):u.node.cloneNode(true);if(x.classList.contains('bk'))size(x,H);return x};
+  const height=(nodes,s)=>{fl.style.setProperty('--s',s);fl.replaceChildren(...nodes);return fl.offsetHeight};
+  let out;
+  /* सब एक कार्ड में आ जाए तो वही सबसे अच्छा: थोड़ा मवाद हो तो अक्षर बड़े, ज़रा ज़्यादा हो तो ज़रा छोटे */
+  const whole=bd.clientHeight,all=list.map(u=>build(u,whole));
+  const one=[1.5,1.35,1.2,1.1,1,.92,.85].find(s=>height(all,s)<=whole);
+  if(one){
+    fl.style.setProperty('--s',one);probe.querySelector('h3 small').remove();probe.querySelector('.nx').remove();out=[probe];
+  }else{
+    label(probe,0,9); /* "हिस्सा" वाली लाइनों की जगह छोड़कर नापो */
+    const H=bd.clientHeight;
+    const plan=(s,max)=>{
+      const atoms=[];
+      const add=u=>{const h=height([build(u,H)],s),two=h>max-90&&halves(u);if(two)two.forEach(add);else atoms.push({u,h})};
+      list.forEach(add);
+      /* "तर्जुमा" की सुर्ख़ी अकेली नीचे न रह जाए */
+      const g=[];for(let i=0;i<atoms.length;i++){const a=atoms[i];if(a.u.node&&a.u.node.matches('.kzl')&&atoms[i+1])g.push({us:[a.u,atoms[i+1].u],h:a.h+atoms[++i].h});else g.push({us:[a.u],h:a.h})}
+      let k=1,w=0;for(const a of g){if(w&&w+a.h>H){k++;w=0}w+=a.h}
+      const cuts=split(g.map(a=>a.h),H,k),load=cuts.map(([x,y])=>g.slice(x,y).reduce((n,a)=>n+a.h,0));
+      return {s,k,g,cuts,even:Math.min(...load)/Math.max(...load)};
+    };
+    let best=plan(1,H);
+    for(const s of [.92,.85]){const p=plan(s,H);if(p.k<best.k)best=p}
+    /* फिर भी कोई कार्ड लगभग ख़ाली रहे तो बड़े टुकड़ों को और तोड़ो */
+    for(const f of [2,3,4]){if(best.even>=.6)break;const p=plan(best.s,H/f);if(p.k<=best.k&&p.even>best.even)best=p}
+    out=best.cuts.map(([x,y],i)=>{
+      const c=card(title),f=c.querySelector('.fl');f.style.setProperty('--s',best.s);
+      best.g.slice(x,y).forEach(a=>a.us.forEach(u=>f.append(build(u,H))));label(c,i,best.k);return c;
+    });
   }
-  fresh();list.forEach(add);
-  /* थोड़ा मवाद हो तो अक्षर बड़े करो */
-  if(out.length===1)for(const s of [1.5,1.35,1.2,1.1,1]){fl.style.setProperty('--s',s);if(fits())break}
-  out.forEach((p,i)=>{const s=p.querySelector('h3 small');if(out.length>1)s.textContent=(i+1)+'/'+out.length;else s.remove()});
   host.remove();return out;
 }
 async function png(c){
   const x=new XMLSerializer().serializeToString(c);
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><style>${(fonts||'')+CSS}</style><foreignObject width="1080" height="1920">${x}</foreignObject></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><style>${fonts+CSS}</style><foreignObject width="1080" height="1920">${x}</foreignObject></svg>`;
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
   const v=document.createElement('canvas');v.width=1080;v.height=1920;const g=v.getContext('2d');
   g.drawImage(img,0,0);await new Promise(r=>setTimeout(r,350));g.drawImage(img,0,0); /* दूसरी बार: अंदर के फ़ॉन्ट/तस्वीरें पक्के लग जाएँ */
   return new Promise((ok,no)=>v.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
 }
-async function make(d){
+/* पहले सिर्फ़ बाँटकर देखो कि कितने कार्ड बनेंगे (जल्दी होता है) */
+async function plan(d){
   await assets();
-  const title=d.querySelector('summary').textContent,list=pages(units(d.querySelector('.kzpg'),d.closest('#kz').dataset.c),title),files=[];
-  for(let i=0;i<list.length;i++)files.push(new File([await png(list[i])],'AlNoor-'+Date.now()+'-'+(i+1)+'.png',{type:'image/png'}));
+  const title=d.querySelector('summary').textContent;
+  return {title,list:pages(units(d.querySelector('.kzpg'),d.closest('#kz').dataset.c),title)};
+}
+async function make({title,list}){
+  const files=[],t=Date.now();
+  for(let i=0;i<list.length;i++)files.push(new File([await png(list[i])],'AlNoor-'+t+'-'+(i+1)+'-of-'+list.length+'.png',{type:'image/png'}));
   return {title,files};
 }
 async function save(files){
@@ -141,13 +179,24 @@ window.kzButtons=function(root){
   root.querySelectorAll('details').forEach(d=>{
     const pg=d.querySelector('.kzpg');
     if(!pg||pg.textContent.includes('⚠️'))return; /* जिस मवाद को उस्ताद ने अभी जाँचा नहीं, वह बाहर न जाए */
-    const u=ur(),bar=el('div','kzact'),dl=el('button','','⬇ '+(u?'ڈاؤن لوڈ':'डाउनलोड')),sh=el('button','','📤 '+(u?'شیئر':'शेयर')),msg=el('small');
+    const u=ur(),bar=el('div','kzact'),dl=el('button','','⬇ '+(u?'ڈاؤن لوڈ':'डाउनलोड')),sh=el('button','','📤 '+(u?'شیئر':'शेयर')),msg=el('small');msg.style.opacity=1;
     dl.type=sh.type='button';bar.append(dl,sh,msg);pg.prepend(bar);
-    let ready,at=0;
+    let planned,ready,at=0;
+    /* एक से ज़्यादा कार्ड हों तो पहले बता दो */
+    const ask=async share=>{
+      const u=ur();dl.disabled=sh.disabled=true;msg.textContent=u?'ذرا رکیے…':'ज़रा रुकिए…';
+      try{
+        planned=planned||plan(d);const k=(await planned).list.length;
+        if(k===1||ready)return run(share);
+        const yes=el('button','',share?(u?'سب بھیجیں':'सब भेजें'):(u?'سب ڈاؤن لوڈ کریں':'सब डाउनलोड करें')),no=el('button','',u?'رہنے دیں':'रहने दें');
+        yes.type=no.type='button';yes.onclick=()=>run(share);no.onclick=()=>{msg.textContent='';dl.disabled=sh.disabled=false};
+        msg.textContent=u?`یہ لمبا ہے، اس کے ${k} کارڈ (حصے) بنیں گے۔ `:`यह लंबा है, इसके ${k} कार्ड (हिस्से) बनेंगे। `;msg.append(yes,' ',no);
+      }catch(e){planned=null;console.error(e);msg.textContent=u?'کارڈ نہیں بنا، دوبارہ کوشش کریں':'कार्ड नहीं बना, दोबारा कोशिश करें';dl.disabled=sh.disabled=false}
+    };
     const run=async share=>{
       dl.disabled=sh.disabled=true;msg.textContent=u?'کارڈ بن رہا ہے…':'कार्ड बन रहा है…';
       try{
-        ready=ready||make(d);const r=await ready;msg.textContent='';
+        ready=ready||make(await planned);const r=await ready;msg.textContent='';
         const L=u?INFO.ur:INFO.hi,group=r.files.slice(at,at+10);
         if(share&&navigator.canShare&&navigator.canShare({files:group})){
           try{
@@ -156,12 +205,12 @@ window.kzButtons=function(root){
             if(at)msg.textContent=u?'باقی کارڈ کے لیے دوبارہ شیئر دبائیں':'बाक़ी कार्ड के लिए दोबारा शेयर दबाएँ';
           }catch(e){if(e.name==='NotAllowedError')msg.textContent=u?'کارڈ تیار ہے، دوبارہ شیئر دبائیں':'कार्ड तैयार है, दोबारा शेयर दबाएँ';else if(e.name!=='AbortError')throw e}
         }else{
-          await save(r.files);msg.textContent=(u?'ڈاؤن لوڈ ہو گیا':'डाउनलोड हो गया')+(r.files.length>1?' ('+r.files.length+')':'');
+          await save(r.files);msg.textContent=r.files.length>1?(u?`${r.files.length} تصویریں Downloads میں محفوظ ہو گئیں`:`${r.files.length} तस्वीरें Downloads में सेव हो गईं`):(u?'ڈاؤن لوڈ ہو گیا':'डाउनलोड हो गया');
         }
       }catch(e){ready=null;console.error(e);msg.textContent=u?'کارڈ نہیں بنا، دوبارہ کوشش کریں':'कार्ड नहीं बना, दोबारा कोशिश करें'}
       dl.disabled=sh.disabled=false;
     };
-    dl.onclick=()=>run(false);sh.onclick=()=>run(true);
+    dl.onclick=()=>ask(false);sh.onclick=()=>ask(true);
   });
 };
 })();
