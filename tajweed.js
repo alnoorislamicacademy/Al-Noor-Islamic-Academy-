@@ -73,4 +73,4 @@ var b=document.createElement('button');b.className='gb';b.innerHTML='<i class="f
 var s=b.lastChild;s.dataset.u='پڑھنے کا خزانہ';s.dataset.h='पढ़ने का ख़ज़ाना';s.dataset.r='Padhne Ka Khazana';
 var l=document.documentElement.lang;s.textContent=l==='hi'?s.dataset.h:l==='en'?s.dataset.r:s.dataset.u;
 b.onclick=function(){parent.openKhazana()};f.remove();g.appendChild(b);
-['courses',0,'free','nisab','sabaq','books','videos','time','modes','rules','faq','fb'].forEach(function(k){var e=k?g.querySelector('[data-go="v-'+k+'"]'):b;if(e)g.appendChild(e)});})();
+['courses',0,'free','hz','nisab','sabaq','books','videos','time','modes','faq','fb'].forEach(function(k){var e=k?g.querySelector(k==='hz'?'[data-hz]':'[data-go="v-'+k+'"]'):b;if(e)g.appendChild(e)});})();

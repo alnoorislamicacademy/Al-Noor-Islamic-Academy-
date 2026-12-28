@@ -870,6 +870,11 @@ const SURAH='الفاتحہ البقرہ آل‌عمران النساء الما
 const SR=('1 40 20 24 16 20 24 10 16 11 10 12 6 7 6 16 12 12 6 8 7 10 6 9 6 11 7 9 7 6 4 3 9 6 5 5 5 5 8 9 6 5 7 3 4 4 4 4 2 3 3 2 3 3 3 3 4 3 3 2 '+'2 '.repeat(19)+'1 '.repeat(35)).trim().split(' ').map(Number);
 const at=(a,i)=>a.slice(0,i).reduce((x,y)=>x+y,0);
 const hifz=x=>{const pa=new Set(),su=new Set();Object.entries(x.hz||{}).forEach(([n,d])=>{const b=at(RK30,n-1);for(let i=0;i<d;i++)pa.add(b+i)});Object.keys(x.su||{}).forEach(n=>{const b=at(SR,n-1);for(let i=0;i<SR[n-1];i++)su.add(b+i)});const all=new Set([...pa,...su]);return{pa,su,all,pct:Math.round(100*all.size/558)}};
+/* हिफ़्ज़ निशाना: बच्चे के रिकॉर्ड (nis.hg) में, और स्टडी प्लान के "लक्ष्य" में भी */
+window.__hz={RK30,get:x=>hifz(x),setGoal:(sid,g,text)=>{const R=all(),r=R[sid]=merge({},R[sid]),s0=DataSrc.get().students.find(x=>String(x.id)===String(sid));if(!s0)return false;
+  const old=s0.nis&&s0.nis.hg&&s0.nis.hg.k;if(old&&r.log[old])r.log[old]={...r.log[old],del:1};
+  if(g){g.k='hz'+Date.now().toString(36);r.log[g.k]={t:'p',d:today(),b:'',x:text,p:'',r:'',mk:'',mt:''}}
+  S.set(RK,R);dirty(sid);save(sid,s=>{if(g)s.nis.hg=g;else delete s.nis.hg});return true}};
 /* स्टडी प्लान लिस्ट के कार्ड की जानकारी */
 /* तख़्ती का नाम एक लाइन में आए: बटन छोटे */
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.rcv [data-c],.rcv [data-u]{width:auto!important;flex:none!important;min-height:40px;margin:0!important;padding:6px 8px!important;font-size:13px!important;white-space:nowrap}.rcv #bk,.rcv #pl{width:auto!important;padding:6px 12px!important}'}));
@@ -1495,7 +1500,7 @@ window.renderPar=function(){
   const nsc=`<div class="rc" id="nsc"><b>🗂️ ${Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi')}</b>${sum(s,DataSrc.get()).rows.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([n,v])=>`<div class="rrow"><span>${n}</span><span>${v}%</span></div><progress value="${v}" max="100" style="width:100%"></progress>`).join('')}${send(s.id)}</div>`,
    tm=host.querySelector('#ptm');
   tm?tm.insertAdjacentHTML('afterend',nsc):host.insertAdjacentHTML('beforeend',nsc);
-  mahCard(host);phome(host);mCard(host);
+  mahCard(host);phome(host);mCard(host);window.__hzCard&&window.__hzCard(host,s);
 };
 if(sess&&sess.role==='parent')window.renderPar();
 const or0=window.openRec;
