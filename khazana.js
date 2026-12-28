@@ -22,7 +22,11 @@ function items(cat){
   const seen={},out=[];
   data.N.forEach((lv,d)=>lv.forEach((s,i)=>{
     const sec=CATS.find(c=>!c[3]||c[3].test(s[0]))[0];
-    s[2].forEach((x,j)=>{if(((ONE.find(o=>o[1].test(x[0]))||[])[0]||sec)!==cat)return;const v=data.C[d+'.'+i+'.'+j]||data.C[x[0]];if(v&&!seen[x[0]]){seen[x[0]]=1;out.push([x[0],x[1],...v.split('|')])}});
+    s[2].forEach((x,j)=>{if(((ONE.find(o=>o[1].test(x[0]))||[])[0]||sec)!==cat)return;const v=data.C[d+'.'+i+'.'+j]||data.C[x[0]];if(v&&!seen[x[0]]){seen[x[0]]=1;const p=v.split('|');
+      /* तर्जुमा अगर असल मतन ही का दोहराव हो तो न दिखाएँ */
+      const n=t=>(t||'').normalize('NFD').replace(/[^\p{L}]|\u0640/gu,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[هةھۃ]/g,'ہ');
+      if(n(p[2])&&n(p[0])===n(p[2]))p[1]=p[2]='';
+      out.push([x[0],x[1],...p])}});
   }));
   return out.concat(EXTRA[cat]||[]);
 }
