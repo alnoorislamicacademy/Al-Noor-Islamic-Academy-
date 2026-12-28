@@ -1,0 +1,30 @@
+name: Tajweed PDF
+on:
+  push:
+    paths: [tajweed-data.js, tajweed-pdf.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install weasyprint==70.0 "qrcode[pil]"
+      - run: python tajweed-pdf.py
+      - name: cache number badhao aur save karo
+        run: |
+          python - <<'P'
+          import re
+          s=open('sw.js',encoding='utf-8').read()
+          open('sw.js','w',encoding='utf-8').write(re.sub(r"alnoor-v(\d+)",lambda m:'alnoor-v%d'%(int(m[1])+1),s,count=1))
+          P
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add tajweed-6-*.pdf tajweed-10-*.pdf sw.js
+          git commit -m "Tajweed PDF dobara bani" || exit 0
+          git pull --rebase
+          git push
