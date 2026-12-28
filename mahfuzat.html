@@ -306,9 +306,11 @@ iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
 var AL=null;try{AL=window.parent!==window&&parent.ALMAH||null}catch(e){}
 function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function put(k,v){if(AL&&k=='r1sdone'){targets().forEach(function(i){AL.put(i,v[i]||{})});return}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('सेव नहीं हुआ / محفوظ نہیں ہوا')}}
-var S=get('r1stu',[]),SD=get('r1sdone',{}),ED=get('r1edit',{}),CL=get('r1dates',{}),sid='',batch='',hist=0,
+var S=get('r1stu',[]),SD=get('r1sdone',{}),ED={},CL=get('r1dates',{}),sid='',batch='',hist=0,
 lang=get('r1lang',null)||(L?'hi':'ur'),baseDraw=draw,baseClick=m.onclick;
 function $(i){return document.getElementById(i)}
+/* असल मतन ऐप से नहीं बदलता (सिर्फ़ कोड से): सेव किए डेटा में से सिर्फ़ वीडियो लिंक लिया जाता है */
+(function(){var a=get('r1edit',{});for(var k in a)if(a[k]&&a[k].yt)ED[k]={yt:a[k].yt}})();
 var cur='',curN='';if(AL){S=AL.kids;SD={};S.forEach(function(s){SD[s.id]=JSON.parse(JSON.stringify(AL.d(s.id)))});sid=cur=AL.sid||''}
 function item(k){var p=k.split('.');return p[0]=='u'?null:N[p[0]][p[1]][2][p[2]]}
 function apply(k){var e=ED[k],x=item(k);if(!e||!x)return;if(e.hi)x[0]=e.hi;if(e.ur)x[1]=e.ur;
@@ -334,22 +336,20 @@ draw=function(){done=view();L=lang=='ur'?0:1;
   if(lang=='en'&&e.me&&p[1]){p[1].textContent=e.me;p[1].dataset.keep=1}
   var v=(e.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);
   if(v)d.insertAdjacentHTML('beforeend','<nav><button data-yt="'+v[1]+'">▶ वीडियो देखें</button></nav>');
-  if(!V&&k[0]!='u')d.insertAdjacentHTML('beforeend','<nav><button data-ed="'+k+'">✏️ बदलें / वीडियो लिंक</button></nav>')});
- if(lang=='ur'){var UR=[['टीचर व्यू','استاد ویو'],['टीचर','استاد'],['पैरेंट','والدین'],['अभी का सबक़','ابھی کا سبق'],['पिछले सबक़ (दोहराने के लिए)','پچھلے سبق (دہرانے کے لیے)'],['अभी कोई सबक़ नहीं।','ابھی کوئی سبق نہیں۔'],['अभी कोई नहीं।','ابھی کوئی نہیں۔'],['सबक़ दिया','سبق دیا'],['दिया:','دیا:'],['मुकम्मल','مکمل'],['इसका मतन अभी नहीं जोड़ा गया।','اس کا متن ابھی شامل نہیں کیا گیا۔'],['वीडियो देखें','ویڈیو دیکھیں'],['बदलें / वीडियो लिंक','بدلیں / ویڈیو لنک']],u=document.createTreeWalker(m,4),t;while(t=u.nextNode())UR.forEach(function(x){t.nodeValue=t.nodeValue.replace(x[0],x[1])})}
+  if(!V&&k[0]!='u')d.insertAdjacentHTML('beforeend','<nav><button data-ed="'+k+'">🎬 वीडियो लिंक</button></nav>')});
+ if(lang=='ur'){var UR=[['टीचर व्यू','استاد ویو'],['टीचर','استاد'],['पैरेंट','والدین'],['अभी का सबक़','ابھی کا سبق'],['पिछले सबक़ (दोहराने के लिए)','پچھلے سبق (دہرانے کے لیے)'],['अभी कोई सबक़ नहीं।','ابھی کوئی سبق نہیں۔'],['अभी कोई नहीं।','ابھی کوئی نہیں۔'],['सबक़ दिया','سبق دیا'],['दिया:','دیا:'],['मुकम्मल','مکمل'],['इसका मतन अभी नहीं जोड़ा गया।','اس کا متن ابھی شامل نہیں کیا گیا۔'],['वीडियो देखें','ویڈیو دیکھیں'],['वीडियो लिंक','ویڈیو لنک']],u=document.createTreeWalker(m,4),t;while(t=u.nextNode())UR.forEach(function(x){t.nodeValue=t.nodeValue.replace(x[0],x[1])})}
  if(lang=='rm'||lang=='en'){var w=document.createTreeWalker(m,4),n;while(n=w.nextNode())if(!n.parentNode.dataset.keep&&!n.parentNode.closest('textarea'))n.nodeValue=rom(n.nodeValue)}};
 function kind(t){return /[ٹڈڑںھہےپچگژ]/.test(t)?'ur':/[\u064B-\u0652\u0670]|[ةىيك]/.test(t)?'ar':/[\u0600-\u06FF]/.test(t)?'ur':''}
-function editor(d,k){var e=ED[k]||{},x=item(k),c=(C[k]||'||').split('|'),
- cur=function(v){return /<(span|small)/.test(v)?'':v.replace(/<br>/g,'\n')},
- F=[['hi','नाम (हिंदी)',x[0]],['ur','نام (اردو)',x[1]],['a','अरबी मतन',cur(c[0]||'')],['mh','तर्जुमा हिंदी',cur(c[1]||'')],['mu','اردو ترجمہ',cur(c[2]||'')],['me','English meaning',e.me||''],['yt','YouTube link',e.yt||'']];
- var f=document.createElement('div');f.innerHTML=F.map(function(a){return '<small>'+a[1]+'</small><textarea rows="'+(a[0]=='a'?3:1)+'" data-f="'+a[0]+'" data-o="'+esc(a[2])+'" dir="auto">'+esc(a[2])+'</textarea>'}).join('')+'<nav><button data-ok="'+k+'">सेव करें</button><button data-x="1">रद्द</button></nav>';
+function editor(d,k){var e=ED[k]||{},
+ F=[['yt','YouTube link',e.yt||'']];
+ var f=document.createElement('div');f.innerHTML=F.map(function(a){return '<small>'+a[1]+'</small><textarea rows="1" data-f="'+a[0]+'" dir="ltr">'+esc(a[2])+'</textarea>'}).join('')+'<nav><button data-ok="'+k+'">सेव करें</button><button data-x="1">रद्द</button></nav>';
  function font(t){t.className=kind(t.value)}
  f.querySelectorAll('textarea').forEach(font);f.oninput=function(ev){font(ev.target)};d.appendChild(f)}
 m.onclick=function(ev){var t=ev.target.closest('button');if(!t)return;var q=t.dataset;
  if(q.yt){t.parentNode.outerHTML='<iframe src="https://www.youtube.com/embed/'+q.yt+'" allow="fullscreen;encrypted-media" allowfullscreen></iframe><a href="https://youtu.be/'+q.yt+'" target="_blank" rel="noopener">YouTube</a>';return}
  if(q.ed){editor(t.closest('details'),q.ed);t.remove();return}
  if(q.x){draw();return}
- if(q.ok){var e=ED[q.ok]=ED[q.ok]||{};t.closest('details').querySelectorAll('textarea').forEach(function(a){var v=a.value.trim().replace(/\|/g,' ');if(v!=a.dataset.o.trim())e[a.dataset.f]=v});put('r1edit',ED);
-  /* खाली किया हुआ खाना असल मतन लौटाता है */location.reload();return}
+ if(q.ok){var v=t.closest('details').querySelector('textarea[data-f="yt"]').value.trim(),all=get('r1edit',{});(all[q.ok]=all[q.ok]||{}).yt=v;put('r1edit',all);location.reload();return}
  if(q.k){var on=!(view()[q.k]||{})[q.f],ids=targets();
   (sid||batch?ids.map(function(i){return SD[i]=SD[i]||{}}):[CL]).forEach(function(o){var r=o[q.k]=o[q.k]||{};if(on){r[q.f]=r[q.f]||day();if(q.f=='c')r.g=r.g||r.c}else delete r[q.f]});
   put(sid||batch?'r1sdone':'r1dates',sid||batch?SD:CL);draw();return}

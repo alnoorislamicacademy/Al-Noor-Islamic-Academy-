@@ -10,6 +10,35 @@ const CATS=[['kalima','کلمے','कलिमे',/कलमे|ईमान/],
 /* हिस्से से अलग, चीज़ के नाम से खाना (यह पहले लगता है) */
 const ONE=[['wazu',/^किताब: (तयम्मुम|वुज़ू का तरीक़ा|ग़ुस्ल का)/],['kalima',/^किताब: सिफ़त-ए-ईमान/],['namaz',/^किताब: (औरतों की नमाज़|अज़ान|नमाज़ का|वित्र|सलातुत|जनाज़े|आख़िरी दरूद|रब्बना|फ़र्ज़ों)/],['asma',/अस्मा-ए-हुस्ना/],['mahine',/महीनों के नाम/],['rakat',/रकअत/],['dua',/^आयतुल कुर्सी|^नमाज़ के बाद/]];
 let data,box;
+  /* अरबी मतन न हो तो यह आम बात है, तर्जुमा नहीं: बिना सुर्ख़ी के दिखाएँ */
+  function plain(v){const m=v.match(/(<br\s*\/?>\s*)*<(small|span)[\s\S]*$/),note=m?m[0].replace(/^(<br\s*\/?>\s*)+/,''):'',t=m?v.slice(0,m.index):v;
+    /* गिनती वाली सूची: हर नंबर एक सीध में, अगली लाइन भी मतन के नीचे से */
+    const g=t.split(/<br\s*\/?>/),re=/^\s*(\d+)\.\s*/;
+    if(g.filter(y=>re.test(y)).length>1)return g.map(y=>{const n=y.match(re);return n?'<div class="kzn"><b>'+n[1]+'.</b><span>'+y.slice(n[0].length)+'</span></div>':'<p>'+y+'</p>'}).join('')+(note?'<p>'+note+'</p>':'');
+    const a=t.split(/[،,]\s*|<br\s*\/?>/).map(y=>y.trim()).filter(Boolean);
+    const list=a.length>2&&a.every(y=>y.length<60&&!y.includes('<')&&y.split('(').length===y.split(')').length);
+    return (list?'<ul class="kzu">'+a.map(y=>'<li>'+y+'</li>').join('')+'</ul>':'<p>'+t+'</p>')+(note?'<p>'+note+'</p>':'')}
+/* रकअतों का नक़्शा, किताब (मुआविन-ए-नमाज़ पन्ना 38) की तरह। नंबर mahfuzat.html की लाइनों से आते हैं:
+   "नाम: 4 सुन्नत*, 4 फ़र्ज़ = 8" (* = मुअक्कदा, दायरा)। कोई लाइन समझ न आए तो सादा मतन दिखता है */
+function naqsha(t){
+  const N=s=>s.normalize('NFD'),num=s=>s.replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);
+  const COL=['s','f','s','n','s','w','n'],KIND=[['s',/^(سنت|सुन्नत)/],['f',/^(فرض|फ़र्ज़)/],['n',/^(نفل|नफ़्ल)/],['w',/^(وتر|वित्र)/]].map(k=>[k[0],new RegExp(N(k[1].source))]);
+  const rows=[],rest=[];
+  for(const line of t.split(/<br\s*\/?>/)){
+    const m=num(N(line)).match(/^\s*([^:]+):\s*(\d.*?)\s*=\s*(\d+)\s*[۔।.]?\s*$/);
+    if(!m){if(/=/.test(line))return plain(t);rest.push(line);continue}
+    const c=['','','','','','',''];let at=0;
+    for(const part of m[2].split(/[،,]/)){
+      const p=part.trim().match(/^(\d+)\s*(.+?)\s*(\*?)$/),k=p&&KIND.find(x=>x[1].test(p[2])),i=k?COL.indexOf(k[0],at):-1;
+      if(i<0)return plain(t);
+      c[i]=p[1]+p[3];at=i+1;
+    }
+    rows.push([m[1],c,m[3]]);
+  }
+  if(!rows.length)return plain(t);
+  const cell=v=>!v?'·':v.endsWith('*')?'<i>'+v.slice(0,-1)+'</i>':v,S=T('سنت','सुन्नत'),F=T('نفل','नफ़्ल');
+  const head=[T('نماز','नमाज़'),S,T('فرض','फ़र्ज़'),S,F,S,T('وتر','वित्र'),F,T('میزان','कुल')];
+  return '<table class="kzt"><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+r[1].map(v=>'<td>'+cell(v)+'</td>').join('')+'<td>'+r[2]+'</td></tr>').join('')+'</table>'+rest.map(y=>'<p>'+y.replace(/\s*\([^)]*\*[^)]*\)/,'')+'</p>').join('')}
 const ur=()=>typeof LG!=='string'||LG==='ur', T=(u,h)=>ur()?u:h;
 async function load(){
   const h=await(await fetch('mahfuzat.html')).text();
@@ -35,12 +64,7 @@ function show(cat){
   box.querySelector('h2').textContent=cat?T(...CATS.find(c=>c[0]===cat).slice(1,3)):T('پڑھنے کا خزانہ','पढ़ने का ख़ज़ाना');
   const soon='<p class="kzs">'+T('جلد آ رہا ہے، ان شاء اللہ','जल्द आ रहा है, इन शा अल्लाह')+'</p>';
   if(!cat){b.innerHTML='<div class="kzg">'+CATS.filter(c=>c[0]!=='other'||items('other').length).map(c=>'<button data-c="'+c[0]+'">'+T(c[1],c[2])+(items(c[0]).length?'':'<small>'+T('جلد','जल्द')+'</small>')+'</button>').join('')+'</div>';return}
-  /* अरबी मतन न हो तो यह आम बात है, तर्जुमा नहीं: बिना सुर्ख़ी के दिखाएँ */
-  function plain(v){const m=v.match(/(<br\s*\/?>\s*)*<(small|span)[\s\S]*$/),note=m?m[0].replace(/^(<br\s*\/?>\s*)+/,''):'',t=m?v.slice(0,m.index):v;
-    const a=t.split(/[،,]\s*|<br\s*\/?>/).map(y=>y.trim()).filter(Boolean);
-    const list=a.length>2&&a.every(y=>y.length<60&&!y.includes('<')&&y.split('(').length===y.split(')').length);
-    return (list?'<ul class="kzu">'+a.map(y=>'<li>'+y+'</li>').join('')+'</ul>':'<p>'+t+'</p>')+(note?'<p>'+note+'</p>':'')}
-  b.innerHTML=items(cat).map(x=>'<details><summary>'+x[ur()?1:0]+'</summary><div class="kzpg">'+(x[2]?'<div class="kza" dir="rtl">'+x[2]+'</div>'+(x[ur()?4:3]?'<div class="kzl"><span>'+T('ترجمہ','तर्जुमा')+'</span></div><p>'+x[ur()?4:3]+'</p>':''):plain(x[ur()?4:3]||''))+'</div></details>').join('')||soon;
+  b.innerHTML=items(cat).map(x=>'<details><summary>'+x[ur()?1:0]+'</summary><div class="kzpg">'+(x[2]?'<div class="kza" dir="rtl">'+x[2]+'</div>'+(x[ur()?4:3]?'<div class="kzl"><span>'+T('ترجمہ','तर्जुमा')+'</span></div><p>'+x[ur()?4:3]+'</p>':''):(x[0]==='किताब: रकअतों का नक़्शा'?naqsha:plain)(x[ur()?4:3]||''))+'</div></details>').join('')||soon;
   /* खाने में एक ही चीज़ हो तो सीधे खुली दिखे */
   const d=b.querySelectorAll('details');if(d.length===1){d[0].open=true;d[0].querySelector('summary').style.display='none'}
   box.scrollTop=0;
@@ -52,13 +76,13 @@ addEventListener('popstate',e=>{if(box){e.stopImmediatePropagation();back()}},tr
 async function ensure(){
   if(data)return;data=await load();
   const l=document.createElement('link');l.rel='stylesheet';l.href='mahfuzat-img.css';const s=document.createElement('style');s.textContent=data.css;const q=document.createElement('link');q.rel='stylesheet';q.href='https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap';
-  document.head.append(q,l,s);
+  document.head.append(q,s,l);
 }
 window.kzList=async()=>{await ensure();return CATS.flatMap(c=>items(c[0]).map(x=>({id:c[0],cat:c[1]+' '+c[2],hi:x[0],ur:x[1],extra:/</.test(x[2]||'')?'':x.slice(2).join(' ')})))};
 window.openKhazana=async function(cat,name){
   if(box)box.remove();
   box=document.createElement('div');box.id='kz';
-  box.innerHTML='<style>#kz{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f9f6ea;color:#14532d;padding:0 12px 24px}#kz header{position:sticky;top:0;background:#f9f6ea;display:flex;gap:12px;align-items:center;padding:10px 0}#kz h2{margin:0;font-size:20px}#kz button{font:inherit;background:#fff;color:#14532d;border:2px solid #c9a24a;border-radius:14px;padding:8px 14px}#kz .kzg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kz .kzg button{padding:22px 6px;font-weight:700}#kz small{display:block;opacity:.6}#kz details{background:#fff;border:1px solid #c9a24a;border-radius:12px;padding:10px;margin:8px 0}#kz summary{font-weight:700}#kz .kzpg{margin-top:10px;border:3px double #c9a24a;border-radius:10px;padding:14px 12px;background:#fffdf6}#kz .kza{font-family:"Amiri Quran","Amiri",serif;font-size:26px;line-height:2.3;text-align:justify;text-align-last:center;color:#10231a}#kz .kzl{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:#8a6a14;font-size:14px}#kz .kzl:before,#kz .kzl:after{content:"";flex:1;border-top:1px solid #c9a24a}#kz .kzpg p{margin:0;text-align:justify;text-align-last:center;line-height:2;color:#1f2937}#kz .kzu{margin:0;padding:0;list-style:none;color:#1f2937}#kz .kzu li{padding:8px 4px;line-height:2;border-bottom:1px solid #eadfbe}#kz .kzu li:last-child{border-bottom:0}#kz .kzu li:before{content:"◆";color:#c9a24a;font-size:10px;margin-inline-end:10px}#kz .kzs{text-align:center;padding:40px 0}</style><header><button class="kzx">←</button><h2></h2></header><div class="kzb">…</div>';
+  box.innerHTML='<style>#kz{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f9f6ea;color:#14532d;padding:0 12px 24px}#kz header{position:sticky;top:0;background:#f9f6ea;display:flex;gap:12px;align-items:center;padding:10px 0}#kz h2{margin:0;font-size:20px}#kz button{font:inherit;background:#fff;color:#14532d;border:2px solid #c9a24a;border-radius:14px;padding:8px 14px}#kz .kzg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#kz .kzg button{padding:22px 6px;font-weight:700}#kz small{display:block;opacity:.6}#kz details{background:#fff;border:1px solid #c9a24a;border-radius:12px;padding:10px;margin:8px 0}#kz summary{font-weight:700}#kz .kzpg{margin-top:10px;border:3px double #c9a24a;border-radius:10px;padding:14px 12px;background:#fffdf6}#kz .kza{font-family:"Amiri Quran","Amiri",serif;font-size:26px;line-height:2.3;text-align:justify;text-align-last:center;color:#10231a}#kz .kzl{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:#8a6a14;font-size:14px}#kz .kzl:before,#kz .kzl:after{content:"";flex:1;border-top:1px solid #c9a24a}#kz .kzpg p{margin:0;text-align:justify;text-align-last:center;line-height:2;color:#1f2937}#kz .kzu{margin:0;padding:0;list-style:none;color:#1f2937}#kz .kzu li{padding:8px 4px;line-height:2;border-bottom:1px solid #eadfbe}#kz .kzu li:last-child{border-bottom:0}#kz .kzu li:before{content:"◆";color:#c9a24a;font-size:10px;margin-inline-end:10px}#kz .kzn{display:flex;gap:8px;text-align:start;line-height:2;color:#1f2937;padding:3px 0}#kz .kzn b{flex:0 0 2em;font-weight:400}#kz .kzn span{flex:1}#kz .kzt{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;color:#1f2937;font-size:14px;margin-bottom:12px}#kz .kzt th,#kz .kzt td{border:1px solid #c9a24a;padding:8px 0;line-height:1.8;text-align:center}#kz .kzt tr>*:first-child{width:44px}#kz .kzt th{font-size:11px;background:#f4ecd2;color:#14532d}#kz .kzt i{font-style:normal;display:inline-block;width:22px;height:22px;line-height:22px;border:1.5px solid #14532d;border-radius:50%;text-align:center}#kz .kzpg:has(.kzt){padding:10px 3px}#kz .kzs{text-align:center;padding:40px 0}#kz .bk{height:auto;min-width:0;transform:none}</style><header><button class="kzx">←</button><h2></h2></header><div class="kzb">…</div>';
   box.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.className==='kzx')back();else if(t.dataset.c){show(t.dataset.c);push()}};
   document.body.appendChild(box);push();
   try{

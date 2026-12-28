@@ -92,7 +92,7 @@ let MN=null;
 function loadMah(){try{window.parent.fetch('mahfuzat.html').then(r=>r.text()).then(t=>{const a=t.indexOf('function P(s)'),b=t.indexOf('var U=[],E=null');if(a<0||b<a)return;MN=new Function('document','var C={};'+t.slice(a,b)+';return N')({getElementById:()=>({})});draw()}).catch(()=>{})}catch(e){}}
 function mahText(sid){
  if(!MN)return'محفوظات: فہرست لوڈ نہیں ہوئی';
- const m=(rd('alnoor_rec')[sid]||{}).mah||{},d=m.d||{},ED=rd('r1edit');
+ const m=(rd('alnoor_rec')[sid]||{}).mah||{},d=m.d||{},ED={};
  const list=[];MN.forEach((D,i)=>D.forEach((sec,j)=>sec[2].forEach((x,k)=>{const key=i+'.'+j+'.'+k;list.push({key,dj:i,n:(ED[key]||{}).ur||x[1]})})));
  (m.u||[]).forEach(g=>(g.items||[]).forEach(u=>list.push({key:'u.'+u.id,dj:-1,n:u.n})));
  const given=list.filter(x=>d[x.key]&&d[x.key].g&&!d[x.key].c);
