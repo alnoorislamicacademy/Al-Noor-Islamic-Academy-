@@ -1535,3 +1535,33 @@ document.addEventListener('load',e=>{if(e.target.id==='f-mgmt')try{rpHook(e.targ
 
 /* सब अलग पन्नों का एक जैसा रूप: पतले बटन, एक तरह का शीर्षक */
 document.head.insertAdjacentHTML('beforeend','<style>#p-acc h2{font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--ln)}#p-acc .cd{padding:12px}#p-acc .cd .btn:not(.sm){min-height:40px;padding:8px 12px;font-size:15px;margin-top:6px}</style>');
+
+/* ===== नया अपडेट आने पर पट्टी ===== */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  const sw=navigator.serviceWorker;
+  let had=!!sw.controller;
+  function bar(){
+    if(document.getElementById('upd-bar'))return;
+    const T={ur:['نیا اپڈیٹ آیا ہے','اپڈیٹ کریں'],hi:['नया अपडेट आया है','अपडेट करें'],
+      ro:['Naya update aaya hai','Update karein'],en:['New update available','Update']};
+    const x=T[typeof LG==='string'&&T[LG]?LG:'hi'];
+    const nav=document.getElementById('nav');
+    const h=nav&&nav.getClientRects().length?nav.getBoundingClientRect().height:0;
+    const d=document.createElement('div');d.id='upd-bar';d.dir=x===T.ur?'rtl':'ltr';
+    d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc('+(h+78)+'px + env(safe-area-inset-bottom,0px));z-index:99999;background:#14532d;color:#fff;border:2px solid #c9a24a;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;font:600 16px sans-serif;box-shadow:0 4px 14px #0006';
+    const s=document.createElement('span');s.textContent=x[0];s.style.flex='1';
+    const u=document.createElement('button');u.type='button';u.textContent=x[1];
+    u.style.cssText='background:#f4c542;color:#111;border:0;border-radius:10px;padding:9px 14px;font-weight:700';
+    u.onclick=()=>location.reload();
+    const c=document.createElement('button');c.type='button';c.textContent='✕';c.setAttribute('aria-label','close');
+    c.style.cssText='background:none;color:#fff;border:0;font-size:20px;padding:6px 8px';
+    c.onclick=()=>d.remove();
+    d.append(s,u,c);document.body.appendChild(d);
+  }
+  sw.addEventListener('controllerchange',()=>{if(had)bar();had=true;});
+  const check=()=>{if(document.visibilityState==='visible'&&navigator.onLine)sw.getRegistration().then(r=>r&&r.update()).catch(()=>{});};
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('online',check);
+  setInterval(check,30*60*1000);
+})();
