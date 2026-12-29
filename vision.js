@@ -11,11 +11,24 @@ var W={
 var Q=[['کیوں چاہیے؟','क्यों चाहिए?'],['کیسے ہوگا؟','कैसे होगा?'],['کہاں اور کس کے ساتھ؟','कहाँ और किसके साथ?'],['کیا رکاوٹ آ سکتی ہے؟','क्या रुकावट आ सकती है?'],['کیسے پتہ چلے گا کہ پورا ہوا؟','कैसे पता चलेगा कि पूरा हुआ?']];
 var R=[['کیا اچھا ہوا؟','क्या अच्छा हुआ?'],['کیا رہ گیا؟','क्या रह गया?'],['کیوں رہ گیا؟','क्यों रह गया?'],['اگلے ہفتے کیا بدلوں؟','अगले हफ़्ते क्या बदलूँ?']];
 W.q=['گہرائی سے سوچیں (اختیاری)','गहराई से सोचें (इख़्तियारी)'];W.rev=['ہفتہ وار محاسبہ','हफ़्तावार मुहासबा'];W.old=['پچھلے محاسبے','पिछले मुहासबे'];W.saved=['✔ محفوظ ہو گیا','✔ सेव हो गया'];
+var X={title:['Meri zindagi ka plan','My life plan'],d:['Aaj','Today'],m:['Is mahine','This month'],y:['Saal','Years'],yn:['saal','year(s)'],p:['Taraqqi','Progress'],
+yrs:['Kitne saal ka maqsad? (koi bhi ginti)','Goal for how many years? (any number)'],mon:['Kaun sa mahina?','Which month?'],step:['➕ Chhota qadam','➕ Smaller step'],
+hy:['Jitne saal chahein: 10, 5, 3, 2, 1','Any number of years: 10, 5, 3, 2, 1'],hm:['Kisi bhi mahine ka hissa','The part for any month'],hd:['Aaj ka chhota kaam. 3 se 5 kaafi hain.','Small tasks for today. 3 to 5 are enough.'],
+why:['Mera asal maqsad (kyun?)','My main purpose (why?)'],add:['+ Naya','+ New'],name:['Kya karna hai?','What will you do?'],par:['Kis bade maqsad ka hissa?','Part of which bigger goal?'],none:['Koi nahi','None'],type:['Qism','Type'],have:['Haasil karna','Have'],do:['Karna','Do'],be:['Banna','Be'],
+rep:['Roz dohrayein','Repeat daily'],save:['Save karein','Save'],cancel:['Wapas','Back'],del:['Mitayein','Delete'],ask:['Pakka mitana hai?','Delete for sure?'],empty:['Abhi kuch nahi. "+ Naya" dabayein.','Nothing yet. Tap "+ New".'],
+week:['Pichhle 7 din mein poore kaam','Tasks done in the last 7 days'],how:['Shuru sabse bade khwab se karein, phir neeche utarte jayein.','Start with your biggest dream, then work downwards.'],
+bk:['Backup lein','Take backup'],rs:['Backup wapas layein','Restore backup'],ok:['☁️ Cloud mein save','☁️ Saved to cloud'],no:['⚠️ Cloud sync baaki','⚠️ Cloud sync pending'],off:['📱 Sirf is phone mein','📱 Only on this phone'],bad:['Save nahi hua','Not saved'],
+q:['Gehrai se sochein (ikhtiyari)','Think deeper (optional)'],rev:['Haftawar muhasaba','Weekly review'],old:['Pichhle muhasabe','Past reviews'],saved:['✔ Save ho gaya','✔ Saved']};
+var XQ=[['Kyun chahiye?','Why do you want it?'],['Kaise hoga?','How will it happen?'],['Kahan aur kiske saath?','Where and with whom?'],['Kya rukawat aa sakti hai?','What could get in the way?'],['Kaise pata chalega ki poora hua?','How will you know it is done?']];
+var XR=[['Kya achha hua?','What went well?'],['Kya reh gaya?','What was left?'],['Kyun reh gaya?','Why was it left?'],['Agle hafte kya badloon?','What will I change next week?']];
+for(var k in X)W[k]=W[k].concat(X[k]);
+XQ.forEach(function(v,i){Q[i]=Q[i].concat(v)});XR.forEach(function(v,i){R[i]=R[i].concat(v)});
+function li(){var l='';try{l=String(localStorage.getItem('alnoor_lang')).replace(/"/g,'')}catch(e){}var i=['ur','hi','ro','en'].indexOf(l);return i<0?1:i}
 function week(){return 'r-'+day((new Date().getDay()+6)%7)}
-function boxes(list,v){return list.map(function(q,i){return '<label>'+q[ur()?0:1]+'<textarea class="vq" dir="auto" rows="2">'+esc((v||[])[i])+'</textarea></label>'}).join('')}
+function boxes(list,v){return list.map(function(q,i){return '<label>'+q[li()]+'<textarea class="vq" dir="auto" rows="2">'+esc((v||[])[i])+'</textarea></label>'}).join('')}
 function answers(){return Array.prototype.map.call(box.querySelectorAll('.vq'),function(e){return e.value.trim()})}
-function ur(){try{return /ur/.test(localStorage.getItem('alnoor_lang'))}catch(e){return false}}
-function t(k){return W[k]?W[k][ur()?0:1]:''}
+function ur(){return li()===0}
+function t(k){return W[k]?W[k][li()]:''}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function day(n){var x=new Date();x.setDate(x.getDate()-(n||0));return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()}
 function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))throw 1;return a}catch(e){broken=true;return[]}}
@@ -57,7 +70,7 @@ function draw(){
    for(var i=0;i<7;i++){var d=day(i),n=live('d').filter(function(x){return x.rep?(x.log||[]).indexOf(d)>=0:x.done===d}).length;h+='<p>'+d+' : '+('🟩'.repeat(Math.min(n,10))||'—')+' '+n+'</p>'}
    var rv=get(week());h+='<h3>'+t('rev')+'</h3>'+boxes(R,rv&&rv.q)+'<button class="main" data-a="rev">'+t('save')+'</button>';
    var past=live('rev').filter(function(x){return x.id!==week()}).sort(function(a,b){return b.u-a.u});
-   if(past.length)h+='<details><summary>'+t('old')+'</summary>'+past.map(function(x){return '<p><b>'+x.id.slice(2)+'</b>'+R.map(function(q,i){return '<small dir="auto">'+q[ur()?0:1]+' '+esc(x.q[i])+'</small>'}).join('')+'</p>'}).join('')+'</details>';
+   if(past.length)h+='<details><summary>'+t('old')+'</summary>'+past.map(function(x){return '<p><b>'+x.id.slice(2)+'</b>'+R.map(function(q,i){return '<small dir="auto">'+q[li()]+' '+esc(x.q[i])+'</small>'}).join('')+'</p>'}).join('')+'</details>';
    h+='<button data-a="bk">'+t('bk')+'</button><label class="file">'+t('rs')+'<input type="file" id="vf" accept=".json"></label>';
   }else{var l=live(tab).filter(function(x){return tab!=='d'||x.rep||!x.done||x.done===day()});
    if(tab==='y')l.sort(function(a,b){return b.yr-a.yr});if(tab==='m')l.sort(function(a,b){return String(a.mon).localeCompare(String(b.mon))});

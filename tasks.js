@@ -215,7 +215,7 @@
     cats();
     var h;
     if (st.view === 'main') {
-      h = '<header><h2>' + t('title') + '</h2>' + '<button type="button" onclick="Vision.open()">🎯 ' + (L === 'ur' ? 'میرا پلان' : 'मेरा प्लान') + '</button>' + btn('set', '⚙️ ' + t('set')) + '</header>' + chips() +
+      h = '<header><h2>' + t('title') + '</h2>' + '<button type="button" onclick="Vision.open()">🎯 ' + ({ur:'میرا پلان',hi:'मेरा प्लान',ro:'Mera plan',en:'My plan'}[L]) + '</button>' + btn('set', '⚙️ ' + t('set')) + '</header>' + chips() +
         '<textarea class="tk-new" rows="2" dir="auto" placeholder="' + t('ph') + '">' + esc(st.draft) + '</textarea>' +
         btn('add', t('save'), 'tk-main') + '<p class="tk-cloud">' + (cloud ? t(cloud) : '') + '</p><div class="tk-list">' + mainList() + '</div>';
     } else {
