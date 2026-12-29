@@ -434,33 +434,12 @@ window.absHtml=()=>{
   return HOMECSS+tb+`<div class="rnds">${rb('openMahfuzat()','📖',Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}${rb('openNamaz()','🕌',NM())}${Object.keys(KD).map(t=>rb(`openRec('${t}')`,KD[t][0],KD[t][1]())).join('')}${rb('chatList()','💬',Z('پیغام','पैग़ाम','Paigham','Message'))}${rb('openBulb()','💡',BL())}${rb('openUrdu()','🔤','اردو')}${rb('openCal()','📅',Z('کیلنڈر','कैलेंडर','Calendar','Calendar'))}</div>`+oa;
 };
 
-/* ---------- उर्दू सीखें: हिस्सा 1 (हुरूफ़ और पहचान) ---------- */
-const UL='ا|अलिफ़|alif,ب|बे (ब)|b,پ|पे (प)|p,ت|ते (त)|t,ٹ|टे (ट)|T,ث|से (स)|s,ج|जीम (ज)|j,چ|चे (च)|ch,ح|हे (ह)|h,خ|ख़े (ख़)|kh,د|दाल (द)|d,ڈ|डाल (ड)|D,ذ|ज़ाल (ज़)|z,ر|रे (र)|r,ڑ|ड़े (ड़)|R,ز|ज़े (ज़)|z,ژ|झ़े (झ़)|zh,س|सीन (स)|s,ش|शीन (श)|sh,ص|सुआद (स)|s,ض|ज़ुआद (ज़)|z,ط|तोय (त)|t,ظ|ज़ोय (ज़)|z,ع|ऐन (अ)|a,غ|ग़ैन (ग़)|gh,ف|फ़े (फ़)|f,ق|क़ाफ़ (क़)|q,ک|काफ़ (क)|k,گ|गाफ़ (ग)|g,ل|लाम (ल)|l,م|मीम (म)|m,ن|नून (न)|n,و|वाव (व, ऊ, ओ)|w / o,ہ|हे (ह)|h,ھ|दो-चश्मी हे (भ, फ, थ)|bh / ph,ء|हमज़ा|hamza,ی|छोटी ये (य, ई)|y / i,ے|बड़ी ये (ए, ऐ)|e'.split(',').map(x=>x.split('|'));
-const UH=[['بَ','ब','ba (zabar)'],['بِ','बि','bi (zer)'],['بُ','बु','bu (pesh)'],['با','बा','baa'],['بی','बी','bee'],['بُو','बू','boo'],['بے','बे','be'],['بَو','बौ','bau'],['بَے','बै','bai'],['بْ','ब् (जज़्म: आवाज़ रुकती है)','b (jazm)'],['بّ','ब्ब (तशदीद: दो बार)','bb (tashdeed)']];
-const UW=[['اب','अब','ab'],['جب','जब','jab'],['دل','दिल','dil'],['گھر','घर','ghar'],['آم','आम','aam'],['پانی','पानी','paani'],['کتاب','किताब','kitaab'],['قلم','क़लम','qalam'],['استاد','उस्ताद','ustaad'],['مسجد','मस्जिद','masjid'],['نماز','नमाज़','namaaz'],['اللہ','अल्लाह','Allah'],['امی','अम्मी','ammi'],['ابو','अब्बू','abbu'],['بھائی','भाई','bhaai'],['بہن','बहन','behan'],['دین','दीन','deen'],['علم','इल्म','ilm'],['سلام','सलाम','salaam'],['یہ کتاب ہے','यह किताब है','yeh kitaab hai']];
-const uList=(l,t)=>`<div class="rc"><b>${t}</b></div>`+l.map(([u,h,r])=>`<div class="rc" style="display:flex;justify-content:space-between;align-items:center;direction:ltr"><span>${h}<br><small>${r}</small>${t.startsWith('हुरूफ़ जोड़')&&!u.includes(' ')?`<br><bdi dir="rtl" style="font-size:22px">${[...u].join(' + ')}</bdi>`:''}</span><span dir="rtl" style="font-size:36px;line-height:1.8">${u}</span></div>`).join('');
-const uTrace=(o,c)=>{const cv=o.el.querySelector('#ut');if(!cv)return;const x=cv.getContext('2d');let on=false;
-  x.fillStyle='#ddd';x.font='200px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c,150,150);x.strokeStyle='#14532d';x.lineWidth=8;x.lineCap=x.lineJoin='round';
-  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
-  cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};cv.onpointermove=e=>{if(on){x.lineTo(...at(e));x.stroke()}};cv.onpointerup=cv.onpointercancel=()=>on=false;};
+/* ---------- उर्दू सीखें: अल नूर उर्दू क़ायदा (urdu-qaida.html) ---------- */
 window.openUrdu=function(){
-  const o=mkOv('urdu',null,null);if(!o)return;let n=0,tab=0,q=null,score=0,tot=0;
-  const ask=()=>{const p=[...UL].sort(()=>Math.random()-.5).slice(0,4);q={a:p[Math.floor(Math.random()*4)],o:p}};
-  const bar=()=>`<div style="display:flex;gap:6px">${['हुरूफ़','ज़बर-ज़ेर-पेश','अल्फ़ाज़','क्विज़'].map((t,i)=>`<button type="button" class="btn${i===tab?'':' alt'}" data-t="${i}" style="flex:1">${t}</button>`).join('')}</div>`;
-  const tabs=()=>o.el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
-  const draw=()=>{if(tab===3){if(!q)ask();
-    o.el.innerHTML=hdr('🔤 اردو / उर्दू सीखें')+bar()+`<div class="rc" style="text-align:center">${score} / ${tot}<div style="font-size:96px;line-height:1.6">${q.a[0]}</div></div>`+q.o.map((x,i)=>`<button type="button" class="btn alt" data-o="${i}" style="width:100%;margin-top:6px">${x[1]} · ${x[2]}</button>`).join('');
-    o.el.querySelector('.rx').onclick=o.close;tabs();
-    o.el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=q.o[+b.dataset.o],ok=x===q.a;tot++;if(ok)score++;toast(ok?'✅':'❌ '+q.a[1]);ask();draw()});return}
-  if(tab){o.el.innerHTML=hdr('🔤 اردو / उर्दू सीखें')+bar()+(tab===1?uList(UH,'ب पर आवाज़ें'):uList(UW,'हुरूफ़ जोड़ कर पढ़ें'));o.el.querySelector('.rx').onclick=o.close;tabs();return}
-    const [c,h,en]=UL[n],J='\u200d';
-    o.el.innerHTML=hdr('🔤 اردو / उर्दू सीखें')+bar()+`<div class="rc" style="text-align:center"><div style="font-size:96px;line-height:1.6">${c}</div><h3>${h}</h3><div>Roman: <b>${en}</b></div><div dir="rtl" style="font-size:34px;margin-top:10px">${c+J} &nbsp; ${J+c+J} &nbsp; ${J+c}</div><small>शुरू · बीच · आख़िर</small></div><div style="display:flex;gap:8px;direction:ltr"><button class="btn alt" id="up" type="button" style="flex:1">←</button><b style="align-self:center">${n+1}/${UL.length}</b><button class="btn" id="un" type="button" style="flex:1">→</button></div><div class="rc" dir="rtl" style="display:flex;flex-wrap:wrap;gap:6px">${UL.map((x,i)=>`<button type="button" data-n="${i}" style="font-size:22px;min-width:44px;padding:4px">${x[0]}</button>`).join('')}</div><div class="rc" style="text-align:center">✍️ ऊपर उँगली फेरें<br><canvas id="ut" width="300" height="300" style="width:100%;max-width:300px;touch-action:none;background:#fff;border:2px dashed #999"></canvas></div>`;
-    tabs();uTrace(o,c);
-    o.el.querySelector('.rx').onclick=o.close;
-    o.el.querySelector('#up').onclick=()=>{n=(n+UL.length-1)%UL.length;draw()};
-    o.el.querySelector('#un').onclick=()=>{n=(n+1)%UL.length;draw()};
-    o.el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;draw()});};
-  draw();
+  const o=mkOv('urdu',null,null);if(!o)return;
+  o.el.style.cssText+=';display:flex;flex-direction:column;overflow:hidden';
+  o.el.innerHTML=hdr('🔤 اردو / उर्दू सीखें')+'<iframe src="urdu-qaida.html" title="उर्दू क़ायदा" style="flex:1;width:100%;min-height:0;border:0"></iframe>';
+  o.el.querySelector('.rx').onclick=o.close;
 };
 
 /* ---------- तालीम के पन्ने की तहरीर उस्ताद ख़ुद बदले (इसी फ़ोन में) ---------- */
