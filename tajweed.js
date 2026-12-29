@@ -17,6 +17,7 @@ css.textContent="@font-face{font-family:TJAr;src:url(tajweed-arabic.ttf)}#v-free
 "#tj .ar{font-family:TJAr,'Amiri',serif;direction:rtl;unicode-bidi:isolate}#tj span.ar{font-size:1.3em}"+
 "#tj .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:rtl}#tj .g>div{background:#fdf8e8;border:1px solid #d6c992;border-radius:10px;text-align:center;padding:4px;font-size:30px;line-height:2.1}#tj .g small{display:block;font-size:14px;line-height:1.8;color:#1b5e3a}"+
 "#tj .r{display:flex;gap:10px;border-bottom:1px solid #eee4c4;padding:7px 0}#tj .r>span:first-child{min-width:74px;text-align:center;color:#1b5e3a;font-size:1.25em}#tj img{width:100%;background:#fff;border-radius:8px}"+
+"#tj .kzact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:4px 0 10px}#tj .kzact button{font:inherit;font-size:14px;background:#fff;color:#1b5e3a;border:2px solid #c9a24a;border-radius:12px;padding:3px 14px}#tj .kzact small{width:100%;text-align:center}"+
 "#tj[dir=rtl]{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif}";
 document.head.appendChild(css);
 var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap';document.head.appendChild(f);
@@ -40,6 +41,8 @@ function draw(){
     else b+=d.waqf.map(function(w){return '<div class="r"><span class="ar">'+w[0]+'</span><span>'+w[1]+'</span></div>'}).join('');
     return det('r'+n,n+'. '+r.h,b)}).join('');
   box.innerHTML=h;
+  /* हर सबक़ पर डाउनलोड/शेयर (कार्ड मुख्य ऐप की khazana-card.js बनाती है) */
+  if(window.parent.kzTajweed)window.parent.kzTajweed(box,l);
 }
 function set(m){mode=m;draw();window.scrollTo(0,0)}
 box.addEventListener('toggle',function(e){var k=e.target.getAttribute('data-k');if(k)open[k]=e.target.open},true);
