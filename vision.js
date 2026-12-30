@@ -66,6 +66,7 @@ function draw(){
   h+='<nav>'+['d','m','y','p'].map(function(k){return '<button data-a="tab" data-id="'+k+'"'+(k===tab?' class="on"':'')+'>'+t(k)+'</button>'}).join('')+'</nav>';
   var why=get('why');
   h+='<div class="why" data-a="why">🌟 '+t('why')+'<b dir="auto">'+esc(why&&why.t)+'</b></div>';
+  h+='<button class="main" data-a="hz">'+Daur.label()+'</button>';
   if(tab==='p'){h+='<p>'+t('how')+'</p><h3>'+t('week')+'</h3>';
    for(var i=0;i<7;i++){var d=day(i),n=live('d').filter(function(x){return x.rep?(x.log||[]).indexOf(d)>=0:x.done===d}).length;h+='<p>'+d+' : '+('🟩'.repeat(Math.min(n,10))||'—')+' '+n+'</p>'}
    var rv=get(week());h+='<h3>'+t('rev')+'</h3>'+boxes(R,rv&&rv.q)+'<button class="main" data-a="rev">'+t('save')+'</button>';
@@ -79,6 +80,7 @@ function draw(){
  box.dir=ur()?'rtl':'ltr';box.innerHTML=h}
 function click(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id,x=id&&get(id);
  if(a==='close')return close();
+ if(a==='hz')return Daur.open();
  if(a==='tab'){tab=id;dirty=false}
  if(a==='rev'){dirty=false;put({id:week(),lv:'rev',q:answers()});msg='saved'}
  if(a==='new')edit={id:'v'+Date.now(),lv:tab,t:'',type:'do',yr:5,mon:ym()};

@@ -343,7 +343,7 @@ function paint(e){const y=(e.querySelector('.bd-rp')||{}).scrollTop||0;e.innerHT
  L.scrollTop=UT?SY:a.offsetTop-R[0].offsetTop}
 window.bdHold=()=>{UT=1;clearTimeout(TID);TID=setTimeout(()=>{UT=0;draw()},30000)};
 window.bdScroll=L=>{if(UT){SY=L.scrollTop;bdHold()}};
-const draw=auto=>{const e=document.querySelector('.bd'),o=document.querySelector('.bd-o');if(e&&!(auto&&UT))paint(e);if(o&&!window.BADD)o.innerHTML=css+full()};
+const draw=auto=>{const e=document.querySelector('.bd'),o=document.querySelector('.bd-o');if(e&&!(auto&&UT)){paint(e);try{window.parent.Daur.board(e)}catch(x){}}if(o&&!window.BADD)o.innerHTML=css+full()};
 window.bdOpen=()=>{TB='t';const o=document.createElement('div');o.className='bd-o';document.body.appendChild(o);draw();sync()};
 window.bdBack=()=>{window.BADD=0;draw()};
 window.bdClose=()=>{window.BADD=0;document.querySelector('.bd-o').remove();draw()};
