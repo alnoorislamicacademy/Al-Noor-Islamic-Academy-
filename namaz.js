@@ -1,44 +1,103 @@
-/* नमाज़ के वक़्त + क़िबला-नुमा। टीचर की Settings में। ऐप का डेटा नहीं बदलता।
-   बाद में तालीम पन्ने पर ले जाना हो तो window.openNamaz() को वहाँ के बटन से चलाएँ। */
+/* अल नूर: नमाज़ के वक़्त, महीने की जंतरी, क़िबला। टीचर Settings से खुलता है; बाद में openNamaz() कहीं से भी चलाएँ। */
 (function () {
-  var LIB = 'https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js';
-  var KEY = 'alnoorNamaz';
-  var I = { ur: 0, hi: 1, ro: 2, en: 3 };
-  function lang() { try { return LG in I ? LG : 'ur'; } catch (e) { return 'ur'; } }
-  function T(a) { return a[I[lang()]]; }
-  var NAMES = {
-    fajr: ['فجر', 'फ़ज्र', 'Fajr', 'Fajr'], sunrise: ['طلوع آفتاب', 'सूरज निकलना', 'Sooraj nikalna', 'Sunrise'],
-    dhuhr: ['ظہر', 'ज़ुहर', 'Zuhr', 'Dhuhr'], asr: ['عصر', 'अस्र', 'Asr', 'Asr'],
-    maghrib: ['مغرب', 'मग़रिब', 'Maghrib', 'Maghrib'], isha: ['عشاء', 'इशा', 'Isha', 'Isha'] };
-  var s = { lat: null, lng: null, hanafi: true, adj: {} };
+  var LIB = 'https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js', KEY = 'alnoorNamaz';
+  var IX = { ur: 0, hi: 1, ro: 2, en: 3 };
+  function lang() { try { return LG in IX ? LG : 'ur'; } catch (e) { return 'ur'; } }
+  function L(u, h, r, e) { return [u, h, r, e][IX[lang()]]; }
+  var s = { lat: null, lng: null, hanafi: true, adj: {}, pre: 10, place: '' };
   try { Object.assign(s, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-  var day = null, locFail = false, head = null;
+  var tab = 'day', day = new Date(), head = null, locFail = false, timer = null;
+
+  function names() { return {
+    sehri: L('ختم سحری', 'सेहरी ख़त्म', 'Sehri khatm', 'Sehri ends'), fajr: L('فجر', 'फ़ज्र', 'Fajr', 'Fajr'),
+    sunrise: L('طلوع', 'तुलू', 'Tulu', 'Sunrise'), ishraq: L('اشراق', 'इशराक़', 'Ishraq', 'Ishraq'),
+    chasht: L('چاشت', 'चाश्त', 'Chasht', 'Chasht'), dhuhr: L('ظہر', 'ज़ुहर', 'Zuhr', 'Dhuhr'),
+    asr: L('عصر', 'अस्र', 'Asr', 'Asr'), maghrib: L('مغرب / افطار', 'मग़रिब / इफ़्तार', 'Maghrib / Iftar', 'Maghrib / Iftar'),
+    isha: L('عشاء', 'इशा', 'Isha', 'Isha'), tahajjud: L('تہجد', 'तहज्जुद', 'Tahajjud', 'Tahajjud') }; }
+
+  function plus(d, m) { return new Date(d.getTime() + m * 6e4); }
+  function raw(date) {
+    var p = adhan.CalculationMethod.Karachi();
+    p.madhab = s.hanafi ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
+    return new adhan.PrayerTimes(new adhan.Coordinates(s.lat, s.lng), date, p);
+  }
+  function times(date) {
+    var t = raw(date), o = {};
+    ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k) { o[k] = plus(t[k], s.adj[k] || 0); });
+    o.sehri = plus(o.fajr, -s.pre);
+    o.ishraq = plus(o.sunrise, 20 + (s.adj.ishraq || 0));
+    o.chasht = plus(o.sunrise, 90 + (s.adj.chasht || 0));
+    var next = plus(raw(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12)).fajr, s.adj.fajr || 0);
+    o.tahajjud = new Date(next - (next - o.maghrib) / 3);
+    o.nextSehri = plus(next, -s.pre);
+    return o;
+  }
+  function tm(d) { return '<span dir="ltr">' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '</span>'; }
+  function short(d) { return d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]\.?m\.?/i, ''); }
+  function loc() { return { ur: 'ur-IN-u-nu-latn', hi: 'hi-IN', ro: 'en-IN', en: 'en-IN' }[lang()]; }
+  function hijri(d) {
+    try {
+      var p = {}, adj = +S.get('alnoor_hadj', 0) || 0;
+      new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' })
+        .formatToParts(new Date(d.getTime() + adj * 864e5)).forEach(function (x) { p[x.type] = x.value; });
+      return p.day + ' ' + HM[lang()][p.month - 1] + ' ' + p.year;
+    } catch (e) { return ''; }
+  }
 
   var css = document.createElement('style');
   css.textContent =
-    '#nzBox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}' +
-    '#nzCard{background:#fff;color:#14261d;width:100%;max-width:370px;max-height:100%;overflow:auto;border-radius:14px;padding:14px}' +
-    '#nzCard h3{margin:0 0 8px;color:#0b5d3b}#nzCard p{margin:6px 0}' +
-    '.nzRow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #dde5e0}.nzRow b{flex:1}' +
-    '#nzCard button{border:1px solid #0b5d3b;background:#fff;color:#0b5d3b;border-radius:8px;padding:6px 10px}' +
-    '.nzAct{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}' +
-    '#nzDial{width:150px;height:150px;margin:8px auto;border:2px solid #0b5d3b;border-radius:50%;position:relative}' +
-    '#nzArr{position:absolute;inset:0;text-align:center;font-size:34px;line-height:44px}';
+    '#nz{position:fixed;inset:0;z-index:9999;background:#f3f6f4;color:#12271d;overflow:auto;padding-bottom:30px}' +
+    '#nz *{box-sizing:border-box}#nz button{font:inherit;cursor:pointer;border:1px solid #cddbd3;background:#fff;color:#0b4d33;border-radius:10px;padding:7px 12px}' +
+    '#nz .top{position:sticky;top:0;background:#083d28;color:#fff;padding:10px 12px;border-bottom:3px solid #c9a24a;z-index:2}' +
+    '#nz .top>div,#nz .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+    '#nz .tabs{display:flex;gap:6px;margin-top:8px}#nz .tabs button{flex:1;padding:6px 2px}#nz .tabs .on{background:#c9a24a;border-color:#c9a24a;color:#12271d;font-weight:700}' +
+    '#nz .body{max-width:480px;margin:auto;padding:10px}' +
+    '#nz .box{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;border:1px solid #dde8e2}' +
+    '#nz .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px solid #e7eeea}#nz .row:last-child{border:0}' +
+    '#nz .now{background:#fbefc9;border-radius:8px}#nz .bad{background:#fdecec;color:#9b1c1c;font-size:13px;border-radius:8px;margin:3px 0}' +
+    '#nz .scroll{overflow:auto}#nz table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}#nz td,#nz th{padding:7px 6px;border-bottom:1px solid #e1e9e4;white-space:nowrap}' +
+    '#nz input{font:inherit;padding:7px;border:1px solid #cddbd3;border-radius:8px;max-width:100%}' +
+    '#nzDial{width:220px;height:220px;margin:14px auto;border:6px solid #c9a24a;border-radius:50%;position:relative;background:#fff}#nzArr{position:absolute;inset:0;text-align:center;font-size:40px;line-height:60px}';
   document.head.appendChild(css);
 
-  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dayView() {
+    var n = names(), date = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12), t = times(date), now = new Date();
+    var isToday = date.toDateString() === now.toDateString(), cur = '';
+    if (isToday) {
+      ['fajr', 'sunrise', 'ishraq', 'chasht', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k) { if (now >= t[k]) cur = k; });
+      if (now < t.fajr) cur = now.getTime() >= t.tahajjud - 864e5 ? 'tahajjud' : 'isha';
+    }
+    function row(k, start, end) {
+      return '<div class="row' + (cur === k ? ' now' : '') + '"><b>' + n[k] + (cur === k ? ' • ' + L('ابھی', 'अभी', 'Abhi', 'Now') : '') + '</b><span dir="ltr">' + tm(start) + (end ? ' – ' + tm(end) : '') + '</span></div>';
+    }
+    function bad(name, a, b) {
+      return '<div class="row bad"><span>⛔ ' + L('ممنوع وقت', 'मकरूह वक़्त', 'Makrooh waqt', 'Avoid prayer') + ': ' + name + '</span><span dir="ltr">' + tm(a) + ' – ' + tm(b) + '</span></div>';
+    }
+    return '<div class="box bar"><button data-a="prev">‹</button><div style="text-align:center"><b>' + date.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+      '</b><br>🌙 ' + hijri(date) + '<br><input type="date" id="nzDate" value="' + date.toLocaleDateString('en-CA') + '"></div><button data-a="next">›</button></div>' +
+      '<div class="box">' + row('sehri', t.sehri) + row('fajr', t.fajr, t.sunrise) + row('sunrise', t.sunrise) + bad(n.sunrise, t.sunrise, t.ishraq) +
+      row('ishraq', t.ishraq) + row('chasht', t.chasht) + bad(L('زوال', 'ज़वाल', 'Zawal', 'Zawal'), plus(t.dhuhr, -5), plus(t.dhuhr, 5)) +
+      row('dhuhr', t.dhuhr, t.asr) + row('asr', t.asr, t.maghrib) + bad(L('غروب', 'ग़ुरूब', 'Ghuroob', 'Sunset'), plus(t.maghrib, -15), t.maghrib) +
+      row('maghrib', t.maghrib, t.isha) + row('isha', t.isha, t.nextSehri) + row('tahajjud', t.tahajjud, t.nextSehri) + '</div>';
+  }
 
-  /* क़िबला: उत्तर से घड़ी की दिशा में डिग्री */
+  function monthView() {
+    var n = names(), y = day.getFullYear(), m = day.getMonth(), keys = ['sehri', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    var h = '<div class="box bar"><button data-a="pm">‹</button><b>' + day.toLocaleDateString(loc(), { month: 'long', year: 'numeric' }) + '</b><button data-a="nm">›</button></div><div class="box scroll"><table><tr><th>#</th>';
+    keys.forEach(function (k) { h += '<th>' + n[k].split(' /')[0] + '</th>'; });
+    for (var d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+      var t = times(new Date(y, m, d, 12));
+      h += '</tr><tr><th>' + d + '</th>' + keys.map(function (k) { return '<td>' + short(t[k]) + '</td>'; }).join('');
+    }
+    return h + '</tr></table></div>';
+  }
+
   function qibla() {
-    var R = Math.PI / 180, a = s.lat * R, k = 21.4225 * R, d = (39.8262 - s.lng) * R;
-    var q = Math.atan2(Math.sin(d), Math.cos(a) * Math.tan(k) - Math.sin(a) * Math.cos(d)) / R;
-    return (q + 360) % 360;
+    var R = Math.PI / 180, a = s.lat * R, d = (39.8262 - s.lng) * R;
+    return (Math.atan2(Math.sin(d), Math.cos(a) * Math.tan(21.4225 * R) - Math.sin(a) * Math.cos(d)) / R + 360) % 360;
   }
-  function turn() {
-    var a = document.getElementById('nzArr');
-    if (a) a.style.transform = 'rotate(' + (qibla() - (head || 0)) + 'deg)';
-  }
+  function turn() { var a = document.getElementById('nzArr'); if (a) a.style.transform = 'rotate(' + (qibla() - (head || 0)) + 'deg)'; }
   function onTurn(e) {
     if (e.webkitCompassHeading != null) head = e.webkitCompassHeading;
     else if (e.absolute && e.alpha != null) head = 360 - e.alpha;
@@ -46,100 +105,96 @@
     turn();
   }
   function compass() {
-    var go = function () {
-      addEventListener('deviceorientationabsolute', onTurn);
-      addEventListener('deviceorientation', onTurn);
-    };
+    function go() { addEventListener('deviceorientationabsolute', onTurn); addEventListener('deviceorientation', onTurn); }
     var D = window.DeviceOrientationEvent;
-    if (D && D.requestPermission) D.requestPermission().then(function (r) { if (r === 'granted') go(); });
-    else go();
+    if (D && D.requestPermission) D.requestPermission().then(function (r) { if (r === 'granted') go(); }); else go();
+  }
+  function qiblaView() {
+    return '<div class="box" style="text-align:center"><h3>' + L('قبلہ', 'क़िबला', 'Qibla', 'Qibla') + ' <span dir="ltr">' + Math.round(qibla()) + '°</span></h3><div id="nzDial" dir="ltr"><div id="nzArr">🕋</div></div>' +
+      '<button data-a="cmp">🧭 ' + L('کمپاس چلائیں', 'कंपास चलाएँ', 'Compass chalayein', 'Start compass') + '</button><p>' +
+      L('فون سیدھا لٹا کر، لوہے سے دور رکھیں۔', 'फ़ोन सीधा लिटाकर, लोहे से दूर रखें।', 'Phone seedha, lohe se door rakhein.', 'Hold the phone flat, away from metal.') + '</p></div>';
   }
 
-  function dates(d) {
-    var loc = { ur: 'ur-IN', hi: 'hi-IN', ro: 'en-IN', en: 'en-IN' }[lang()], g = '', h = '';
-    try { g = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
-    try {
-      var adj = +S.get('alnoor_hadj', 0) || 0, p = {};
-      new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' })
-        .formatToParts(new Date(d.getTime() + adj * 864e5)).forEach(function (x) { p[x.type] = x.value; });
-      h = p.day + ' ' + HM[lang()][p.month - 1] + ' ' + p.year;
-    } catch (e) {}
-    return '<p>🌙 ' + h + '<br><small>' + g + '</small></p>';
+  function setView() {
+    var n = names();
+    function step(k, label, v) { return '<div class="row"><b>' + label + '</b><span dir="ltr"><button data-s="' + k + '" data-d="-1">−</button> <b style="display:inline-block;min-width:30px;text-align:center">' + v + '</b> <button data-s="' + k + '" data-d="1">+</button></span></div>'; }
+    return '<div class="box"><div class="row"><b>' + L('مقام کا نام', 'जगह का नाम', 'Jagah ka naam', 'Place name') + '</b><input id="nzPlace" size="14"></div>' +
+      '<div class="row"><b>' + n.asr + '</b><button data-a="asr">' + (s.hanafi ? L('حنفی', 'हनफ़ी', 'Hanafi', 'Hanafi') : L('شافعی', 'शाफ़ई', 'Shafai', 'Shafi')) + '</button></div>' +
+      step('pre', L('سحری احتیاط (منٹ)', 'सेहरी एहतियात (मिनट)', 'Sehri ehtiyat (minute)', 'Sehri precaution (min)'), s.pre) + '</div>' +
+      '<div class="box"><p>' + L('مسجد کے وقت سے ملائیں (منٹ)', 'मस्जिद के वक़्त से मिलाएँ (मिनट)', 'Masjid ke waqt se milayein (minute)', 'Match your masjid (minutes)') + '</p>' +
+      ['fajr', 'sunrise', 'ishraq', 'chasht', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) { return step(k, n[k].split(' /')[0], s.adj[k] || 0); }).join('') + '</div>';
+  }
+
+  function show() {
+    var box = document.getElementById('nz'), top = 0;
+    if (box) top = box.scrollTop; else { box = document.createElement('div'); box.id = 'nz'; document.body.appendChild(box); }
+    box.dir = lang() === 'ur' ? 'rtl' : 'ltr';
+    var tabs = [['day', L('آج', 'दिन', 'Din', 'Day')], ['month', L('جنتری', 'जंतरी', 'Jantri', 'Month')], ['qibla', L('قبلہ', 'क़िबला', 'Qibla', 'Qibla')], ['set', L('سیٹنگ', 'सेटिंग', 'Setting', 'Settings')]];
+    var body = s.lat === null && tab !== 'set' ? '<div class="box">' + L('اوقات کے لیے 📍 دبائیں۔', 'वक़्त के लिए 📍 दबाएँ।', 'Waqt ke liye 📍 dabayein.', 'Tap 📍 to get times.') + '</div>' : { day: dayView, month: monthView, qibla: qiblaView, set: setView }[tab]();
+    box.innerHTML = '<div class="top"><div><button data-a="x">✕</button><b>🕌 ' + L('اوقاتِ نماز', 'नमाज़ के वक़्त', 'Namaz ke waqt', 'Prayer times') + '</b><button data-a="loc">📍</button></div>' +
+      '<div style="justify-content:center"><small id="nzWhere"></small></div><div class="tabs">' + tabs.map(function (x) { return '<button data-t="' + x[0] + '"' + (tab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="body">' + (locFail ? '<div class="box" style="color:#9b1c1c">' + L('لوکیشن نہیں ملی، GPS آن کریں', 'लोकेशन नहीं मिली, GPS चालू करें', 'Location nahi mili, GPS on karein', 'Location not found, turn on GPS') + '</div>' : '') + body + '</div>';
+    document.getElementById('nzWhere').textContent = s.place || (s.lat === null ? '' : s.lat.toFixed(2) + ', ' + s.lng.toFixed(2));
+    var pl = document.getElementById('nzPlace');
+    if (pl) pl.value = s.place;
+    box.onclick = click;
+    box.onchange = function (e) {
+      if (e.target.id === 'nzDate' && e.target.value) { day = new Date(e.target.value + 'T12:00'); show(); }
+      if (e.target.id === 'nzPlace') { s.place = e.target.value.trim(); save(); show(); }
+    };
+    box.scrollTop = top;
+    turn();
+  }
+
+  function click(e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var a = b.dataset.a, k = b.dataset.s;
+    if (a === 'x') return close();
+    if (a === 'loc') return locate();
+    if (a === 'cmp') return compass();
+    if (b.dataset.t) tab = b.dataset.t;
+    if (a === 'asr') s.hanafi = !s.hanafi;
+    if (a === 'prev' || a === 'next') day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + (a === 'next' ? 1 : -1), 12);
+    if (a === 'pm' || a === 'nm') day = new Date(day.getFullYear(), day.getMonth() + (a === 'nm' ? 1 : -1), 1, 12);
+    if (k === 'pre') s.pre = Math.max(0, s.pre + +b.dataset.d);
+    else if (k) s.adj[k] = (s.adj[k] || 0) + +b.dataset.d;
+    save(); show();
   }
 
   function locate() {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function (p) {
-      var la = p.coords.latitude, ln = p.coords.longitude, moved = s.lat === null || Math.abs(la - s.lat) + Math.abs(ln - s.lng) > 0.02;
-      var was = locFail; locFail = false;
-      if (moved) { s.lat = la; s.lng = ln; save(); }
-      if ((moved || was) && document.getElementById('nzBox')) show();
-    }, function () { locFail = true; if (document.getElementById('nzBox')) show(); }, { timeout: 15000 });
+      var la = p.coords.latitude, ln = p.coords.longitude;
+      /* दूर जाने पर पुराना जगह-नाम हटा दो */
+      if (s.lat !== null && Math.abs(la - s.lat) + Math.abs(ln - s.lng) > 0.05) s.place = '';
+      s.lat = la; s.lng = ln; locFail = false; save(); if (document.getElementById('nz')) show();
+    }, function () { locFail = true; if (document.getElementById('nz')) show(); }, { timeout: 15000 });
   }
-
   function close() {
-    var b = document.getElementById('nzBox'); if (b) b.remove();
-    removeEventListener('deviceorientationabsolute', onTurn);
-    removeEventListener('deviceorientation', onTurn);
-  }
-
-  function show() {
-    var old = document.getElementById('nzBox'); if (old) old.remove();
-    var box = document.createElement('div'); box.id = 'nzBox';
-    var h = '<div id="nzCard" dir="' + (lang() === 'ur' ? 'rtl' : 'ltr') + '"><h3>🕌 ' + T(['نماز کے اوقات', 'नमाज़ के वक़्त', 'Namaz ke waqt', 'Prayer times']) + '</h3>';
-    var now = new Date(), today = iso(now), sel = day || today, x = sel.split('-'), date = new Date(+x[0], x[1] - 1, +x[2], 12);
-    h += '<input type="date" id="nzDate" value="' + sel + '">' + dates(date);
-    if (locFail) h += '<p style="color:#b00020">' + T(['لوکیشن نہیں ملی، GPS آن کریں', 'लोकेशन नहीं मिली, GPS चालू करें', 'Location nahi mili, GPS on karein', 'Location not found, turn on GPS']) + '</p>';
-    if (s.lat !== null) {
-      var p = adhan.CalculationMethod.Karachi();
-      p.madhab = s.hanafi ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
-      Object.keys(s.adj).forEach(function (k) { p.adjustments[k] = s.adj[k]; });
-      var t = new adhan.PrayerTimes(new adhan.Coordinates(s.lat, s.lng), date, p);
-      var tm = function (d) { return '<span dir="ltr">' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '</span>'; };
-      var next = sel === today ? Object.keys(NAMES).filter(function (k) { return k !== 'sunrise' && t[k] > now; })[0] : null;
-      h += '<p><b>' + T(['سحری ختم', 'सेहरी ख़त्म', 'Sehri khatm', 'Sehri ends']) + ': ' + tm(t.fajr) + '<br>' + T(['افطار', 'इफ़्तार', 'Iftar', 'Iftar']) + ': ' + tm(t.maghrib) + '</b></p>';
-      Object.keys(NAMES).forEach(function (k) {
-        h += '<div class="nzRow"' + (k === next ? ' style="background:#fff3c4"' : '') + '><b>' + T(NAMES[k]) + '</b>' + tm(t[k]) +
-          '<button data-k="' + k + '" data-d="-1">−</button><button data-k="' + k + '" data-d="1">+</button></div>';
-      });
-      h += '<h3 style="margin-top:12px">🕋 ' + T(['قبلہ', 'क़िबला', 'Qibla', 'Qibla']) + ' <span dir="ltr">' + Math.round(qibla()) + '°</span></h3>' +
-        '<div id="nzDial" dir="ltr"><div id="nzArr">🕋</div></div><p><small>' +
-        T(['فون سیدھا لٹا کر رکھیں۔ کمپاس نہ چلے تو اوپر کا رخ شمال مانیں۔', 'फ़ोन सीधा लिटाकर रखें। कंपास न चले तो ऊपर की तरफ़ उत्तर मानें।', 'Phone seedha litakar rakhein. Compass na chale to upar ko North maanein.', 'Hold the phone flat. If the compass does not move, treat the top as North.']) + '</small></p>';
-    }
-    h += '<div class="nzAct"><button id="nzLoc">📍 ' + T(['لوکیشن', 'लोकेशन', 'Location', 'Location']) + '</button>' +
-      '<button id="nzAsr">' + T(NAMES.asr) + ': ' + (s.hanafi ? T(['حنفی', 'हनफ़ी', 'Hanafi', 'Hanafi']) : T(['شافعی', 'शाफ़ई', 'Shafai', 'Shafi'])) + '</button>' +
-      '<button id="nzCmp">🧭 ' + T(['کمپاس', 'कंपास', 'Compass', 'Compass']) + '</button>' +
-      '<button id="nzX">✖</button></div></div>';
-    box.innerHTML = h;
-    box.onchange = function (e) { if (e.target.id === 'nzDate') { day = e.target.value || null; show(); } };
-    box.onclick = function (e) {
-      var el = e.target;
-      if (el === box || el.id === 'nzX') return close();
-      if (el.id === 'nzLoc') return locate();
-      if (el.id === 'nzCmp') return compass();
-      if (el.id === 'nzAsr') { s.hanafi = !s.hanafi; save(); return show(); }
-      if (el.dataset.k) { s.adj[el.dataset.k] = (s.adj[el.dataset.k] || 0) + +el.dataset.d; save(); show(); }
-    };
-    document.body.appendChild(box);
-    turn();
+    var b = document.getElementById('nz'); if (b) b.remove();
+    clearInterval(timer);
+    removeEventListener('deviceorientationabsolute', onTurn); removeEventListener('deviceorientation', onTurn);
   }
 
   window.openNamaz = function () {
-    var go = function () { day = null; show(); locate(); };
+    function go() {
+      tab = 'day'; day = new Date(); clearInterval(timer);
+      timer = setInterval(function () { if (tab === 'day') show(); }, 60000);
+      show(); locate();
+    }
     if (window.adhan) return go();
     var sc = document.createElement('script');
     sc.src = LIB; sc.onload = go;
-    sc.onerror = function () { sc.remove(); alert(T(['انٹرنیٹ چیک کریں', 'इंटरनेट चेक करें', 'Internet check karein', 'Check your internet'])); };
+    sc.onerror = function () { sc.remove(); alert(L('انٹرنیٹ چیک کریں', 'इंटरनेट चेक करें', 'Internet check karein', 'Check your internet')); };
     document.head.appendChild(sc);
   };
 
-  /* टीचर की Settings में एक लाइन */
   var oldSet = window.teacherSet;
   if (oldSet) window.teacherSet = function () {
     oldSet.apply(this, arguments);
     var c = document.getElementById('setc'), b = document.createElement('button');
     b.className = 'sr';
-    b.innerHTML = '<span>🕌 ' + T(['نماز اور قبلہ', 'नमाज़ और क़िबला', 'Namaz aur Qibla', 'Prayer and Qibla']) + '</span><span>›</span>';
+    b.innerHTML = '<span>🕌 ' + L('نماز اور قبلہ', 'नमाज़ और क़िबला', 'Namaz aur Qibla', 'Prayer and Qibla') + '</span><span>›</span>';
     b.onclick = function () { document.getElementById('set').hidden = true; window.openNamaz(); };
     c.insertBefore(b, c.querySelector('.sr'));
   };
