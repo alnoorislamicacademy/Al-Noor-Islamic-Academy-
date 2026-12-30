@@ -1,4 +1,4 @@
-/* अल नूर: नमाज़ के वक़्त, महीने की जंतरी, क़िबला। टीचर Settings से खुलता है; बाद में openNamaz() कहीं से भी चलाएँ। */
+/* अल नूर: नमाज़ के वक़्त, महीने की जंतरी, क़िबला। टीचर Settings से खुलता है; बाद में openNamazTimes() कहीं से भी चलाएँ। */
 (function () {
   var LIB = 'https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js', KEY = 'alnoorNamaz';
   var IX = { ur: 0, hi: 1, ro: 2, en: 3 };
@@ -195,7 +195,7 @@
     removeEventListener('deviceorientationabsolute', onTurn); removeEventListener('deviceorientation', onTurn);
   }
 
-  window.openNamaz = function () {
+  window.openNamazTimes = function () {
     function go() {
       tab = 'day'; day = new Date(); clearInterval(timer);
       timer = setInterval(function () { if (tab === 'day') show(); }, 60000);
@@ -214,7 +214,7 @@
     var c = document.getElementById('setc'), b = document.createElement('button');
     b.className = 'sr';
     b.innerHTML = '<span>🕌 ' + L('نماز اور قبلہ', 'नमाज़ और क़िबला', 'Namaz aur Qibla', 'Prayer and Qibla') + '</span><span>›</span>';
-    b.onclick = function () { document.getElementById('set').hidden = true; window.openNamaz(); };
+    b.onclick = function () { document.getElementById('set').hidden = true; window.openNamazTimes(); };
     c.insertBefore(b, c.querySelector('.sr'));
   };
 })();
