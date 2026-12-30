@@ -189,7 +189,7 @@ const CARD={"masail|शराइत (7)":["नमाज़ की शराइ�
 "dua|दुआ 55: दुश्मन के ख़ौफ़ पर":["दुश्मन के ख़ौफ़ के वक़्त की दुआ","دشمن کے خوف کے وقت کی دعا"]};
 function cardName(cat,x){
   const u=ur()?1:0;
-  if(cat==='hadith')return T('حدیثِ مبارکہ','हदीस-ए-मुबारक');
+  if(cat==='hadith')return T('حدیثِ مبارکہ','हदीस-ए-मुबारका');
   if(cat==='kalimat')return T('مسنون کلمہ: ','मसनून कलिमा: ')+x[u].replace(/^[^:]*:\s*/,'');
   const c=CARD[cat+'|'+x[0]];return c?c[u]:x[u].replace(/^(किताब|کتاب):\s*/,'');
 }
