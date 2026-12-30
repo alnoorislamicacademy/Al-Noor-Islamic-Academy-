@@ -135,12 +135,13 @@
       '<div style="justify-content:center"><small id="nzWhere"></small></div><div class="tabs">' + tabs.map(function (x) { return '<button data-t="' + x[0] + '"' + (tab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="body">' + (locFail ? '<div class="box" style="color:#9b1c1c">' + L('لوکیشن نہیں ملی، GPS آن کریں', 'लोकेशन नहीं मिली, GPS चालू करें', 'Location nahi mili, GPS on karein', 'Location not found, turn on GPS') + '</div>' : '') + body + '</div>';
     document.getElementById('nzWhere').textContent = s.place || (s.lat === null ? '' : s.lat.toFixed(2) + ', ' + s.lng.toFixed(2));
+    if (s.place && !s.manual) document.getElementById('nzWhere').textContent += ' • © OpenStreetMap';
     var pl = document.getElementById('nzPlace');
     if (pl) pl.value = s.place;
     box.onclick = click;
     box.onchange = function (e) {
       if (e.target.id === 'nzDate' && e.target.value) { day = new Date(e.target.value + 'T12:00'); show(); }
-      if (e.target.id === 'nzPlace') { s.place = e.target.value.trim(); save(); show(); }
+      if (e.target.id === 'nzPlace') { s.place = e.target.value.trim(); s.manual = !!s.place; s.key = ''; save(); show(); placeName(); }
     };
     box.scrollTop = top;
     turn();
@@ -161,6 +162,23 @@
     save(); show();
   }
 
+  /* लोकेशन से जगह का नाम (OpenStreetMap); जगह या भाषा बदलने पर ही पूछता है */
+  function placeName() {
+    if (s.lat === null || s.manual) return;
+    var lg = { ur: 'ur,en', hi: 'hi,en', ro: 'en', en: 'en' }[lang()], key = s.lat.toFixed(3) + ',' + s.lng.toFixed(3) + lg;
+    if (s.key === key && s.place) return;
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat=' + s.lat + '&lon=' + s.lng + '&accept-language=' + lg)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var a = j.address || {};
+        var parts = [a.neighbourhood || a.quarter || a.hamlet, a.suburb || a.village || a.town, a.city || a.state_district || a.county, a.state]
+          .filter(function (v, i, all) { return v && all.indexOf(v) === i; }).slice(0, 3);
+        if (!parts.length || s.manual) return;
+        s.place = parts.join(', '); s.key = key; save();
+        if (document.getElementById('nz')) show();
+      }).catch(function () {});
+  }
+
   function locate() {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function (p) {
@@ -168,6 +186,7 @@
       /* दूर जाने पर पुराना जगह-नाम हटा दो */
       if (s.lat !== null && Math.abs(la - s.lat) + Math.abs(ln - s.lng) > 0.05) s.place = '';
       s.lat = la; s.lng = ln; locFail = false; save(); if (document.getElementById('nz')) show();
+      placeName();
     }, function () { locFail = true; if (document.getElementById('nz')) show(); }, { timeout: 15000 });
   }
   function close() {
