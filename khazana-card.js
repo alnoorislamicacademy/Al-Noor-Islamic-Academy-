@@ -45,7 +45,7 @@ const CSS=`.kzc{width:1080px;height:1440px;display:flex;flex-direction:column;ba
 .kzc .ft{background:#14532d;color:#fff;display:flex;align-items:center;gap:20px;border-top:10px solid #c9a24a;padding:12px 30px 18px}
 .kzc .ft img{width:215px;height:215px;border-radius:12px}.kzc .ft div{flex:1}.kzc .ft p{font-size:31px;font-weight:700;line-height:1.85}.kzc.hi .ft p,.kzc.ro .ft p,.kzc.en .ft p{line-height:1.5}
 .kzc .ft .md{color:#ffe08a;display:block}
-.kzc .ft .ph{direction:ltr;font:700 68px/1.35 KzHindi,sans-serif;background:#c9a24a;color:#0d2e1a;border-radius:60px;margin-top:20px}`;
+.kzc .ft .ph{direction:ltr;font:700 68px/1.35 KzHindi,sans-serif;background:#c9a24a;color:#0d2e1a;border-radius:60px;margin-top:20px}.kzc .fl .asr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center;text-align:center;border-bottom:2px dashed #d9c48c;margin:0;padding:0;line-height:1.55!important}.kzc .asr b{font-weight:400}`;
 const ur=()=>CL==='ur';
 const blobURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 let logo,fonts,style,tjFont;
@@ -82,6 +82,9 @@ function units(pg,cat){
         const s=getComputedStyle(b),r=s.aspectRatio.match(/([\d.]+)\s*\/\s*([\d.]+)/),d=el('div','bk');
         d.style.backgroundImage=s.backgroundImage;d.dataset.r=r?r[1]/r[2]:b.offsetWidth/b.offsetHeight;out.push({node:d});
       }
+    }else if(n.querySelector('.asr')){ /* 99 नाम: हर कतार अलग, ताकि कार्डों में बराबर बँटें */
+      const head=n.cloneNode(true);head.querySelectorAll('.asr').forEach(r=>r.remove());out.push({node:head});
+      n.querySelectorAll('.asr').forEach(r=>{const d=el('div','kza asr');d.dir='rtl';d.innerHTML=r.innerHTML;out.push({node:d})});
     }else if(n.matches('ul')){
       const li=[...n.children];
       if(li.length>5&&li.every(x=>x.textContent.length<32))out.push({two:li.map((x,i)=>[i+1,x.innerHTML])});
@@ -102,7 +105,7 @@ function label(c,i,k){
 /* आधा करो: पहले लाइनों (<br>) से, वरना शब्दों से */
 function halves(u){
   if(u.two){if(u.two.length<=2)return null;const h=Math.ceil(u.two.length/4)*2;return [{two:u.two.slice(0,h)},{two:u.two.slice(h)}]}
-  if(u.node.classList.contains('bk')||u.node.querySelector('table')||u.node.matches('table,.kzn,.kzl,.r,.tg2,ul'))return null;
+  if(u.node.classList.contains('bk')||u.node.querySelector('table')||u.node.matches('table,.kzn,.kzl,.r,.tg2,.asr,ul'))return null;
   let parts=u.node.innerHTML.split(/<br\s*\/?>/),sep='<br>';
   if(parts.length<2){parts=u.node.textContent.trim().split(/\s+/);sep=' '}
   if(parts.length<2)return null;
@@ -231,7 +234,7 @@ window.kzButtons=function(root){
   root.querySelectorAll('details').forEach(d=>{
     const pg=d.querySelector('.kzpg');
     if(!pg||pg.textContent.includes('⚠️'))return; /* जिस मवाद को उस्ताद ने अभी जाँचा नहीं, वह बाहर न जाए */
-    bar(pg,{lang,title:d.querySelector('summary').textContent,units:()=>units(pg,cat)});
+    bar(pg,{lang,title:d.dataset.t||d.querySelector('summary').textContent,units:()=>units(pg,cat)});
   });
 };
 /* तजवीद के आसान क़वाइद (तालीम वाला खाना)। tajweed.js इसे बुलाता है */
