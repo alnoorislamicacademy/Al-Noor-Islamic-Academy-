@@ -1,39 +1,14 @@
-/* मेरी ज़िंदगी का प्लान: 5 साल → 4 साल → 1 साल → महीना → आज */
+/* मेरा प्लान: सफ़े + आज (सादा डायरी) */
 (function(){'use strict';
-var KEY='alnoor_vision',box=null,tab='d',edit=null,msg='',dirty=false,timer=null,broken=false;
-var W={
- title:['میری زندگی کا پلان','मेरी ज़िंदगी का प्लान'],d:['آج','आज'],m:['اس مہینے','इस महीने'],y:['سالانہ','साल'],yn:['سال','साल'],yrs:['کتنے سال کا مقصد؟ (کوئی بھی عدد)','कितने साल का मक़सद? (कोई भी गिनती)'],mon:['کون سا مہینہ؟','कौन सा महीना?'],step:['➕ چھوٹا قدم','➕ छोटा क़दम'],p:['ترقی','तरक़्क़ी'],
- hy:['جتنے سال چاہیں: 10، 5، 3، 2، 1','जितने साल चाहें: 10, 5, 3, 2, 1'],hm:['کسی بھی مہینے کا حصہ','किसी भी महीने का हिस्सा'],hd:['آج کا چھوٹا کام۔ 3 سے 5 کافی ہیں۔','आज का छोटा काम। 3 से 5 काफ़ी हैं।'],
- why:['میرا اصل مقصد (کیوں؟)','मेरा असल मक़सद (क्यों?)'],add:['+ نیا','+ नया'],name:['کیا کرنا ہے؟','क्या करना है?'],par:['کس بڑے مقصد کا حصہ؟','किस बड़े मक़सद का हिस्सा?'],none:['کوئی نہیں','कोई नहीं'],type:['قسم','क़िस्म'],have:['حاصل کرنا','हासिल करना'],do:['کرنا','करना'],be:['بننا','बनना'],
- rep:['روز دہرائیں','रोज़ दोहराएँ'],save:['محفوظ کریں','सेव करें'],cancel:['واپس','वापस'],del:['مٹائیں','मिटाएँ'],ask:['پکا مٹانا ہے؟','पक्का मिटाना है?'],empty:['ابھی کچھ نہیں۔ "+ نیا" دبائیں۔','अभी कुछ नहीं। "+ नया" दबाएँ।'],
- week:['پچھلے 7 دن میں مکمل کام','पिछले 7 दिन में पूरे काम'],how:['شروع سب سے بڑے خواب سے کریں، پھر نیچے اترتے جائیں۔','शुरू सबसे बड़े ख़्वाब से करें, फिर नीचे उतरते जाएँ।'],
- bk:['بیک اپ لیں','बैकअप लें'],rs:['بیک اپ واپس لائیں','बैकअप वापस लाएँ'],ok:['☁️ کلاؤڈ میں محفوظ','☁️ Cloud में सेव'],no:['⚠️ کلاؤڈ سنک باقی','⚠️ Cloud सिंक बाक़ी'],off:['📱 صرف اس فون میں','📱 सिर्फ़ इस फ़ोन में'],bad:['محفوظ نہیں ہوا','सेव नहीं हुआ']};
-var Q=[['کیوں چاہیے؟','क्यों चाहिए?'],['کیسے ہوگا؟','कैसे होगा?'],['کہاں اور کس کے ساتھ؟','कहाँ और किसके साथ?'],['کیا رکاوٹ آ سکتی ہے؟','क्या रुकावट आ सकती है?'],['کیسے پتہ چلے گا کہ پورا ہوا؟','कैसे पता चलेगा कि पूरा हुआ?']];
-var R=[['کیا اچھا ہوا؟','क्या अच्छा हुआ?'],['کیا رہ گیا؟','क्या रह गया?'],['کیوں رہ گیا؟','क्यों रह गया?'],['اگلے ہفتے کیا بدلوں؟','अगले हफ़्ते क्या बदलूँ?']];
-W.q=['گہرائی سے سوچیں (اختیاری)','गहराई से सोचें (इख़्तियारी)'];W.rev=['ہفتہ وار محاسبہ','हफ़्तावार मुहासबा'];W.old=['پچھلے محاسبے','पिछले मुहासबे'];W.saved=['✔ محفوظ ہو گیا','✔ सेव हो गया'];
-var X={title:['Meri zindagi ka plan','My life plan'],d:['Aaj','Today'],m:['Is mahine','This month'],y:['Saal','Years'],yn:['saal','year(s)'],p:['Taraqqi','Progress'],
-yrs:['Kitne saal ka maqsad? (koi bhi ginti)','Goal for how many years? (any number)'],mon:['Kaun sa mahina?','Which month?'],step:['➕ Chhota qadam','➕ Smaller step'],
-hy:['Jitne saal chahein: 10, 5, 3, 2, 1','Any number of years: 10, 5, 3, 2, 1'],hm:['Kisi bhi mahine ka hissa','The part for any month'],hd:['Aaj ka chhota kaam. 3 se 5 kaafi hain.','Small tasks for today. 3 to 5 are enough.'],
-why:['Mera asal maqsad (kyun?)','My main purpose (why?)'],add:['+ Naya','+ New'],name:['Kya karna hai?','What will you do?'],par:['Kis bade maqsad ka hissa?','Part of which bigger goal?'],none:['Koi nahi','None'],type:['Qism','Type'],have:['Haasil karna','Have'],do:['Karna','Do'],be:['Banna','Be'],
-rep:['Roz dohrayein','Repeat daily'],save:['Save karein','Save'],cancel:['Wapas','Back'],del:['Mitayein','Delete'],ask:['Pakka mitana hai?','Delete for sure?'],empty:['Abhi kuch nahi. "+ Naya" dabayein.','Nothing yet. Tap "+ New".'],
-week:['Pichhle 7 din mein poore kaam','Tasks done in the last 7 days'],how:['Shuru sabse bade khwab se karein, phir neeche utarte jayein.','Start with your biggest dream, then work downwards.'],
-bk:['Backup lein','Take backup'],rs:['Backup wapas layein','Restore backup'],ok:['☁️ Cloud mein save','☁️ Saved to cloud'],no:['⚠️ Cloud sync baaki','⚠️ Cloud sync pending'],off:['📱 Sirf is phone mein','📱 Only on this phone'],bad:['Save nahi hua','Not saved'],
-q:['Gehrai se sochein (ikhtiyari)','Think deeper (optional)'],rev:['Haftawar muhasaba','Weekly review'],old:['Pichhle muhasabe','Past reviews'],saved:['✔ Save ho gaya','✔ Saved']};
-var XQ=[['Kyun chahiye?','Why do you want it?'],['Kaise hoga?','How will it happen?'],['Kahan aur kiske saath?','Where and with whom?'],['Kya rukawat aa sakti hai?','What could get in the way?'],['Kaise pata chalega ki poora hua?','How will you know it is done?']];
-var XR=[['Kya achha hua?','What went well?'],['Kya reh gaya?','What was left?'],['Kyun reh gaya?','Why was it left?'],['Agle hafte kya badloon?','What will I change next week?']];
-for(var k in X)W[k]=W[k].concat(X[k]);
-XQ.forEach(function(v,i){Q[i]=Q[i].concat(v)});XR.forEach(function(v,i){R[i]=R[i].concat(v)});
-function li(){var l='';try{l=String(localStorage.getItem('alnoor_lang')).replace(/"/g,'')}catch(e){}var i=['ur','hi','ro','en'].indexOf(l);return i<0?1:i}
-function week(){return 'r-'+day((new Date().getDay()+6)%7)}
-function boxes(list,v){return list.map(function(q,i){return '<label>'+q[li()]+'<textarea class="vq" dir="auto" rows="2">'+esc((v||[])[i])+'</textarea></label>'}).join('')}
-function answers(){return Array.prototype.map.call(box.querySelectorAll('.vq'),function(e){return e.value.trim()})}
-function ur(){return li()===0}
-function t(k){return W[k]?W[k][li()]:''}
-function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function day(n){var x=new Date();x.setDate(x.getDate()-(n||0));return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()}
-function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))throw 1;return a}catch(e){broken=true;return[]}}
+var KEY='alnoor_vision',box=null,view='',edit=null,msg='',timer=null,broken=false;
+function li(){var l='';try{l=String(localStorage.getItem('alnoor_lang')).replace(/"/g,'')}catch(e){}var i=['ur','hi','ro','en'].indexOf(l);return i<0?0:i}
+function T(){return arguments[li()]}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function day(){var x=new Date();return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()}
+function isNew(x){return x&&(x.lv==='pg'||x.lv==='it')}
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))throw 1;return a.filter(isNew)}catch(e){broken=true;return[]}}
 function store(a){if(broken)return;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){msg='bad'}}
-function merge(far){var m={};load().concat(far||[]).forEach(function(x){if(x&&x.id&&(!m[x.id]||x.u>m[x.id].u))m[x.id]=x});var a=Object.keys(m).sort().map(function(k){return m[k]});store(a);return a}
+function merge(far){var m={};load().concat((far||[]).filter(isNew)).forEach(function(x){if(x&&x.id&&(!m[x.id]||x.u>m[x.id].u))m[x.id]=x});var a=Object.keys(m).sort().map(function(k){return m[k]});store(a);return a}
 function put(x){x.u=Date.now();var a=load().filter(function(y){return y.id!==x.id});a.push(x);store(a);clearTimeout(timer);timer=setTimeout(sync,1200)}
 function live(l){return load().filter(function(x){return !x.del&&(!l||x.lv===l)})}
 function get(id){return load().filter(function(x){return x.id===id})[0]}
@@ -45,64 +20,70 @@ async function sync(){
   var far=r.ok?JSON.parse((await r.json()).fields.j.stringValue):[],now=merge(far);
   if(!broken&&JSON.stringify(now)!==JSON.stringify(far))await fsPut(h,'private/vision','',now);
   say('ok')}catch(e){say('no')}}
-function say(k){msg=k;if(!box||edit)return;var f=document.activeElement;if(tab==='p'&&box.querySelector('.vq')&&(f&&f.className==='vq'||dirty)){var m=box.querySelector('header small');if(m)m.textContent=t(k);return}draw()}
-function isDone(x){return x.rep?(x.log||[]).indexOf(day())>=0:!!x.done}
-function name(y){return y.lv==='y'?y.yr+' '+t('yn'):y.lv==='m'&&y.mon?y.mon:t(y.lv)}
-function ym(){var x=new Date();return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)}
-function prog(x){var k=live().filter(function(y){return y.p===x.id&&!y.rep});if(!k.length)return'';var n=k.filter(function(y){return y.done}).length;return '<progress max="'+k.length+'" value="'+n+'"></progress> '+n+'/'+k.length}
-function row(x){var p=x.p&&get(x.p);return '<div class="it'+(isDone(x)?' dn':'')+'"><button data-a="tick" data-id="'+x.id+'">'+(isDone(x)?'✅':'⬜')+'</button><div data-a="edit" data-id="'+x.id+'"><b dir="auto">'+esc(x.t)+'</b>'+(x.type?' <small>'+t(x.type)+'</small>':'')+(p&&!p.del?'<small dir="auto">↳ '+name(p)+': '+esc(p.t)+'</small>':'')+'<small>'+prog(x)+'</small></div>'+(x.lv!=='d'?'<button data-a="step" data-id="'+x.id+'">'+t('step')+'</button>':'')+'</div>'}
-function form(){var x=edit,up={y:['y'],m:['y'],d:['m','y']}[x.lv]||[];
- var ps=live().filter(function(y){return up.indexOf(y.lv)>=0&&y.id!==x.id&&(x.lv!=='y'||y.yr>x.yr)});
- return '<label>'+t('name')+'<textarea id="vt" dir="auto" rows="2">'+esc(x.t)+'</textarea></label>'+
- (x.lv==='y'?'<label>'+t('yrs')+'<input type="number" id="vn" min="1" value="'+x.yr+'"></label>':'')+
- (x.lv==='m'?'<label>'+t('mon')+'<input type="month" id="vm" value="'+esc(x.mon)+'"></label>':'')+
- (up.length?'<label>'+t('par')+'<select id="vp"><option value="">'+t('none')+'</option>'+ps.map(function(y){return '<option value="'+y.id+'"'+(y.id===x.p?' selected':'')+'>'+name(y)+': '+esc(y.t)+'</option>'}).join('')+'</select></label>':'')+
- (x.lv==='d'?'<label><input type="checkbox" id="vr"'+(x.rep?' checked':'')+'> '+t('rep')+'</label>':'<label>'+t('type')+'<select id="vy">'+['do','have','be'].map(function(k){return '<option value="'+k+'"'+(k===x.type?' selected':'')+'>'+t(k)+'</option>'}).join('')+'</select></label>')+
- (x.lv==='y'||x.lv==='m'?'<details'+((x.q||[]).join('')?' open':'')+'><summary>'+t('q')+'</summary>'+boxes(Q,x.q)+'</details>':'')+
- '<button class="main" data-a="save">'+t('save')+'</button><button data-a="cancel">'+t('cancel')+'</button>'+(x.u?'<button data-a="del">'+t('del')+'</button>':'')}
-function draw(){
- var h='<header><button data-a="close">✕</button><h2>'+t('title')+'</h2><small>'+t(msg)+'</small></header>';
- if(edit)h+=form();else{
-  h+='<nav>'+['d','m','y','p'].map(function(k){return '<button data-a="tab" data-id="'+k+'"'+(k===tab?' class="on"':'')+'>'+t(k)+'</button>'}).join('')+'</nav>';
-  var why=get('why');
-  h+='<div class="why" data-a="why">🌟 '+t('why')+'<b dir="auto">'+esc(why&&why.t)+'</b></div>';
-  h+='<button class="main" data-a="hz">'+Daur.label()+'</button>';
-  if(tab==='p'){h+='<p>'+t('how')+'</p><h3>'+t('week')+'</h3>';
-   for(var i=0;i<7;i++){var d=day(i),n=live('d').filter(function(x){return x.rep?(x.log||[]).indexOf(d)>=0:x.done===d}).length;h+='<p>'+d+' : '+('🟩'.repeat(Math.min(n,10))||'—')+' '+n+'</p>'}
-   var rv=get(week());h+='<h3>'+t('rev')+'</h3>'+boxes(R,rv&&rv.q)+'<button class="main" data-a="rev">'+t('save')+'</button>';
-   var past=live('rev').filter(function(x){return x.id!==week()}).sort(function(a,b){return b.u-a.u});
-   if(past.length)h+='<details><summary>'+t('old')+'</summary>'+past.map(function(x){return '<p><b>'+x.id.slice(2)+'</b>'+R.map(function(q,i){return '<small dir="auto">'+q[li()]+' '+esc(x.q[i])+'</small>'}).join('')+'</p>'}).join('')+'</details>';
-   h+='<button data-a="bk">'+t('bk')+'</button><label class="file">'+t('rs')+'<input type="file" id="vf" accept=".json"></label>';
-  }else{var l=live(tab).filter(function(x){return tab!=='d'||x.rep||!x.done||x.done===day()});
-   if(tab==='y')l.sort(function(a,b){return b.yr-a.yr});if(tab==='m')l.sort(function(a,b){return String(a.mon).localeCompare(String(b.mon))});
-   h+='<p>'+t('h'+tab)+'</p><button class="main" data-a="new">'+t('add')+'</button>'+(l.map(row).join('')||'<p>'+t('empty')+'</p>')}
- }
- box.dir=ur()?'rtl':'ltr';box.innerHTML=h}
+function say(k){msg=k;if(box&&!edit)draw()}
+function pages(){var base=[{id:'pg-income',lv:'pg',t:T('کمائی','कमाई','Kamai','Income')},{id:'pg-self',lv:'pg',t:T('میرا اپنا','मेरा अपना','Mera apna','Myself')}];
+ var all=load().filter(function(x){return x.lv==='pg'});
+ return base.filter(function(b){return !get(b.id)}).concat(all.filter(function(x){return !x.del}))}
+function page(id){return pages().filter(function(p){return p.id===id})[0]}
+function items(p){return load().filter(function(x){return x.lv==='it'&&!x.del&&(!p||x.p===p)})}
+function done(x){return x.rep?(x.log||[]).indexOf(day())>=0:!!x.done}
+function pct(p){if(+p.num>0)return Math.min(100,Math.round((+p.cur||0)*100/p.num));
+ var k=items(p.id).filter(function(x){return !x.rep});return k.length?Math.round(k.filter(done).length*100/k.length):0}
+function bar(n){return '<div class="bar"><i style="width:'+n+'%"></i></div>'}
+function btn(a,id,label,cls){return '<button data-a="'+a+'" data-id="'+(id||'')+'" class="'+(cls||'')+'">'+label+'</button>'}
+function row(x,tag){var p=tag&&page(x.p);return '<div class="ln'+(done(x)?' dn':'')+'">'+btn('tick',x.id,done(x)?'☑':'☐')+'<span data-a="edit" data-id="'+x.id+'" dir="auto">'+esc(x.t)+(p?'<small>'+esc(p.t)+'</small>':'')+'</span></div>'}
+var WHEN=['m','w','d'];
+function when(k){return k==='m'?T('اس مہینے','इस महीने','Is mahine','This month'):k==='w'?T('اس ہفتے','इस हफ़्ते','Is hafte','This week'):T('آج','आज','Aaj','Today')}
+function front(){var d=items().filter(function(x){return x.w==='d'&&(x.rep||!x.done||x.done===day())&&page(x.p)});
+ d.sort(function(a,b){return done(a)-done(b)});
+ var h='<h3>'+when('d')+'</h3>'+d.slice(0,3).map(function(x){return row(x,1)}).join('');
+ if(d.length>3)h+='<small>+'+(d.length-3)+'</small>';
+ h+='<h3>'+T('میرے صفحے','मेरे सफ़े','Mere safhe','My pages')+'</h3>';
+ if(window.Daur)h+='<div class="pg" data-a="daur">'+Daur.label()+'</div>';
+ h+=pages().map(function(p){return '<div class="pg" data-a="open" data-id="'+p.id+'"><span dir="auto">'+esc(p.t)+'</span><small>'+pct(p)+'%</small>'+bar(pct(p))+'</div>'}).join('');
+ return h+btn('newpg','',T('+ نیا صفحہ','+ नया सफ़ा','+ Naya safha','+ New page'))+'<p>'+btn('bk','',T('بیک اپ لیں','बैकअप लें','Backup lein','Take backup'))+'<label class="file">'+T('بیک اپ واپس لائیں','बैकअप वापस लाएँ','Backup wapas layein','Restore backup')+'<input type="file" id="vf" accept=".json" hidden></label></p>'}
+function inside(p){var h='<p dir="auto">'+esc(p.goal)+'</p>'+bar(pct(p));
+ if(+p.num>0){var left=Math.max(0,p.num-(+p.cur||0));h+='<p>'+(+p.cur||0)+' / '+(+p.num);
+  if(p.by){var n=new Date(),q=p.by.split('-'),m=Math.max(1,(q[0]-n.getFullYear())*12+(q[1]-1-n.getMonth()));h+='<br>'+T('ہر مہینے بڑھانا','हर महीने बढ़ाना','Har mahine badhana','Add each month')+': '+Math.ceil(left/m)}h+='</p>'}
+ h+=btn('editpg',p.id,T('ٹارگٹ لکھیں','टारगेट लिखें','Target likhein','Set target'));
+ WHEN.forEach(function(k){var l=items(p.id).filter(function(x){return x.w===k});
+  h+='<details data-k="'+k+'"'+(k==='m'?' open':'')+'><summary>'+when(k)+' ('+l.filter(done).length+'/'+l.length+')</summary>'+l.map(function(x){return row(x)}).join('')+btn('new',k,'+')+'</details>'});
+ return h}
+function inp(id,label,v,type){return '<label>'+label+(type?'<input type="'+type+'" id="'+id+'" value="'+esc(v)+'">':'<textarea id="'+id+'" rows="2" dir="auto">'+esc(v)+'</textarea>')+'</label>'}
+function form(){var x=edit,h=inp('vt',x.lv==='pg'?T('صفحے کا نام','सफ़े का नाम','Safhe ka naam','Page name'):T('کام','काम','Kaam','Task'),x.t);
+ if(x.lv==='pg')h+=inp('vg',T('مقصد / دو سال کا ٹارگٹ','मक़सद / 2 साल का टारगेट','Maqsad / 2 saal ka target','Goal / 2-year target'),x.goal)+
+  inp('vn',T('گنتی والا ٹارگٹ (اختیاری)','गिनती वाला टारगेट (इख़्तियारी)','Ginti wala target','Number target (optional)'),x.num,'number')+
+  inp('vc',T('ابھی کتنا','अभी कितना','Abhi kitna','Current'),x.cur,'number')+inp('vb',T('کب تک','कब तक','Kab tak','By when'),x.by,'month');
+ else h+='<label><input type="checkbox" id="vr"'+(x.rep?' checked':'')+'> '+T('روز دہرائیں','रोज़ दोहराएँ','Roz dohrayein','Repeat daily')+'</label>';
+ return h+btn('save','',T('محفوظ کریں','सेव करें','Save karein','Save'),'main')+btn('cancel','',T('واپس','वापस','Wapas','Back'))+(x.u?btn('del',x.id,T('مٹائیں','मिटाएँ','Mitayein','Delete')):'')}
+function draw(){var p=view&&page(view),y=box.scrollTop,open={};
+ box.querySelectorAll('details').forEach(function(d){open[d.dataset.k]=d.open});
+ var st=msg==='ok'?T('☁️ محفوظ','☁️ सेव','☁️ Saved','☁️ Saved'):msg?T('کلاؤڈ سنک باقی','Cloud सिंक बाक़ी','Cloud sync baaki','Not synced'):'';
+ box.innerHTML='<header>'+btn(p?'home':'close','',p?'←':'✕')+'<h2 dir="auto">'+esc(p?p.t:T('میرا پلان','मेरा प्लान','Mera plan','My plan'))+'</h2><small>'+st+'</small></header>'+(edit?form():p?inside(p):front());
+ box.querySelectorAll('details').forEach(function(d){if(d.dataset.k in open)d.open=open[d.dataset.k]});box.scrollTop=y}
+function val(i){var e=box.querySelector('#'+i);return e?e.value.trim():''}
 function click(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id,x=id&&get(id);
  if(a==='close')return close();
- if(a==='hz')return Daur.open();
- if(a==='tab'){tab=id;dirty=false}
- if(a==='rev'){dirty=false;put({id:week(),lv:'rev',q:answers()});msg='saved'}
- if(a==='new')edit={id:'v'+Date.now(),lv:tab,t:'',type:'do',yr:5,mon:ym()};
- if(a==='step')edit={id:'v'+Date.now(),lv:x.lv==='m'?'d':x.yr>1?'y':'m',p:x.id,t:'',type:x.type||'do',yr:x.yr-1,mon:ym()};
+ if(a==='daur')return Daur.open();
+ if(a==='home')view='';
+ if(a==='open')view=id;
+ if(a==='newpg')edit={id:'pg'+Date.now(),lv:'pg',t:''};
+ if(a==='editpg')edit=Object.assign({},page(id));
+ if(a==='new')edit={id:'it'+Date.now(),lv:'it',p:view,w:id,t:''};
  if(a==='edit')edit=x;
- if(a==='why')edit=get('why')||{id:'why',lv:'why',t:''};
  if(a==='cancel')edit=null;
  if(a==='tick'){if(x.rep){x.log=x.log||[];var i=x.log.indexOf(day());if(i<0)x.log.push(day());else x.log.splice(i,1)}else x.done=x.done?'':day();put(x)}
- if(a==='save'){var v=box.querySelector('#vt').value.trim();if(!v)return;edit.t=v;
-  var p=box.querySelector('#vp'),r=box.querySelector('#vr'),y=box.querySelector('#vy');
-  if(p)edit.p=p.value;if(r)edit.rep=r.checked;if(y&&edit.lv!=='why')edit.type=y.value;else delete edit.type;
-  if(box.querySelector('.vq'))edit.q=answers();
-  var n=box.querySelector('#vn'),mm=box.querySelector('#vm');if(n)edit.yr=Math.max(1,parseInt(n.value,10)||1);if(mm)edit.mon=mm.value;
-  tab=edit.lv==='why'?tab:edit.lv;put(edit);edit=null}
- if(a==='del'){if(!confirm(t('ask')))return;edit.del=1;put(edit);edit=null}
+ if(a==='save'){if(!val('vt'))return;edit.t=val('vt');
+  if(edit.lv==='pg'){edit.goal=val('vg');edit.num=val('vn');edit.cur=val('vc');edit.by=val('vb')}else edit.rep=box.querySelector('#vr').checked;
+  put(edit);edit=null}
+ if(a==='del'){if(!edit.sure){edit.sure=1;b.textContent=T('پکا؟ دوبارہ دبائیں','पक्का? दोबारा दबाएँ','Pakka? Dobara dabayein','Sure? Tap again');return}delete edit.sure;x=edit;x.del=1;put(x);if(x.lv==='pg')view='';edit=null}
  if(a==='bk'){var f=document.createElement('a');f.href=URL.createObjectURL(new Blob([JSON.stringify(load())],{type:'application/json'}));f.download='mera-plan-'+day()+'.json';f.click();return}
  draw()}
-function restore(e){if(e.target.id!=='vf')return;var r=new FileReader();r.onload=function(){try{var a=JSON.parse(r.result);if(Array.isArray(a)){merge(a);sync();draw()}}catch(x){say('bad')}};r.readAsText(e.target.files[0])}
+function restore(e){if(e.target.id!=='vf')return;var r=new FileReader();r.onload=function(){try{var a=JSON.parse(r.result);if(Array.isArray(a)){store(merge(a));sync();draw()}}catch(x){say('bad')}};r.readAsText(e.target.files[0])}
 function close(){if(box){box.remove();box=null;edit=null}}
 function open(){if(box)return;
- if(!document.getElementById('vcss')){var s=document.createElement('style');s.id='vcss';s.textContent='#vis{position:fixed;inset:0;z-index:999;overflow:auto;background:#f6f8f5;color:#17301f;padding:12px 12px 60px}#vis header{display:flex;gap:8px;align-items:center}#vis h2{flex:1;font-size:18px}#vis button,#vis .file{font:inherit;padding:8px 12px;border:1px solid #bcd;border-radius:10px;background:#fff;color:#17301f;margin:3px}#vis .main,#vis .on{background:#0b6b3a;color:#fff}#vis nav{display:flex;flex-wrap:wrap}#vis .why{background:#0b6b3a;color:#fff;border-radius:14px;padding:12px;margin:8px 0}#vis .why b,#vis small{display:block}#vis .it{display:flex;gap:8px;background:#fff;border-radius:12px;padding:8px;margin:8px 0}#vis .it>div{flex:1}#vis .dn b{text-decoration:line-through;opacity:.6}#vis label{display:block;margin:10px 0}#vis input[type=number],#vis input[type=month],#vis textarea,#vis select{display:block;width:100%;font:inherit;padding:8px}';document.head.appendChild(s)}
- box=document.createElement('div');box.id='vis';box.onclick=click;box.onchange=restore;box.oninput=function(e){if(tab==='p'&&e.target.className==='vq')dirty=true};dirty=false;document.body.appendChild(box);tab='d';draw();sync()}
-if(window.Tasks){var old=Tasks.back;Tasks.back=function(){if(!box)return old();if(edit){edit=null;draw()}else close();return true}}
+ if(!document.getElementById('vcss')){var s=document.createElement('style');s.id='vcss';s.textContent='#vis{position:fixed;inset:0;z-index:999;overflow:auto;background:#fdfbf4;color:#222;padding:12px 16px 60px;font-size:18px;line-height:1.8}#vis header{display:flex;gap:8px;align-items:center}#vis h2{flex:1;font-size:20px}#vis h3{font-size:17px;margin:18px 0 4px}#vis button,#vis .file{font:inherit;color:#222;background:none;border:1px solid #ccc;border-radius:8px;padding:4px 12px;margin:4px}#vis .main{background:#0b6b3a;color:#fff}#vis .ln,#vis .pg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:8px 0}#vis .ln button{border:0;color:#0b6b3a;font-size:24px}#vis .ln span,#vis .pg span{flex:1}#vis .dn span{text-decoration:line-through;color:#888}#vis .ln small{display:block;color:#777}#vis .bar{width:100%;height:4px;background:#e5e2d8}#vis .bar i{display:block;height:4px;background:#0b6b3a}#vis textarea,#vis input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;font:inherit;margin-bottom:10px}#vis summary{margin-top:14px}';document.head.appendChild(s)}
+ box=document.createElement('div');box.id='vis';box.onclick=click;box.onchange=restore;view='';document.body.appendChild(box);draw();sync()}
+if(window.Tasks){var old=Tasks.back;Tasks.back=function(){if(!box)return old();if(edit){edit=null;draw()}else if(view){view='';draw()}else close();return true}}
 window.Vision={open:open};
 })();
