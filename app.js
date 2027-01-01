@@ -927,9 +927,8 @@ buildNav=()=>{if(!['guest','teacher'].includes(sess.role))return oldNav();$('nav
 const oldGo=go;
 go=(tab,f)=>{oldGo(tab,f);if(!sess)return;
  document.body.classList.toggle('prl',sess.role==='parent');
- if(sess.role==='parent'){}$('lgb').textContent='🌐';
- let p=$('plb');if(!p){p=document.createElement('button');p.id='plb';p.onclick=()=>showLogin('parent');$('hd').appendChild(p)}p.textContent={ur:'لاگ اِن',hi:'लॉग-इन'}[LG]||'Login';p.hidden=sess.role!=='guest';
- if(!$('plbcss')){const st=document.createElement('style');st.id='plbcss';st.textContent='#plb{flex:none!important;white-space:nowrap!important;font-size:13px!important;padding:7px 10px!important;margin-inline-start:6px!important;max-width:30vw;overflow:hidden;text-overflow:ellipsis}#hd #hb{min-width:0;flex:1 1 auto}#hd{flex-wrap:nowrap}';document.head.appendChild(st)}};
+ if(sess.role==='parent'){}
+};
 const oldLogin=renderLogin;
 renderLogin=()=>{oldLogin();$('t-sub').textContent='بٹلا ہاؤس، اوکھلا، نئی دہلی';let b=$('blurb');if(!b){b=document.createElement('div');b.id='blurb';b.className='blurb';$('lbtns').after(b)}b.textContent='لاگ اِن کر کے اپنے بچے کی حاضری، فیس کی ادائیگی، پڑھائی کی کارکردگی اور ماہانہ پیش رفت وغیرہ گھر بیٹھے دیکھیں۔';showForm('parent')};
 /* ---------- फ़ीस लिंक से पूरा ऐप: होम = फ़ीस रिकॉर्ड, तालीम = मुफ़्त तालीम ----------
@@ -1449,7 +1448,6 @@ function tcReset(){try{localStorage.removeItem('alnoor_tbanner')}catch(e){}tcSho
 /* टीचर: हेडर, तारीख़ और निचली पट्टी हर ज़ुबान में */
 {const NM={ur:'النور اسلامک اکیڈمی',hi:'अल नूर इस्लामिक अकादमी',ro:'Al Noor Islamic Academy',en:'Al Noor Islamic Academy'},
 NV={ur:['ہوم','تعلیم','حاضری QR','مزید'],hi:['होम','तालीम','हाज़िरी QR','और'],ro:['Home','Taleem','Hazri QR','Aur'],en:['Home','Learning','QR Scan','More']};
-const cal=document.createElement('button');cal.id='tcal';cal.type='button';cal.setAttribute('aria-label','Calendar');cal.onclick=()=>openCal();$('lgb').before(cal);
 const paint=()=>{if(typeof sess==='undefined'||!sess||sess.role!=='teacher')return;
  ['home','edu','qr','more'].forEach((k,i)=>{const b=$('n-'+k);if(b&&b.lastChild.nodeType===3)b.lastChild.textContent=NV[LG][i]});
  let h='',g='';const tmp=document.createElement('div');tmp.innerHTML=dates();
@@ -1565,3 +1563,18 @@ document.head.insertAdjacentHTML('beforeend','<style>#p-acc h2{font-size:19px;pa
   window.addEventListener('online',check);
   setInterval(check,30*60*1000);
 })();
+
+/* ===== ऊपर की पट्टी का ☰ मेनू ===== */
+function openMenu(){
+ const old=$('mnu');if(old){old.remove();return}
+ const T=(u,h,r,e)=>({ur:u,hi:h,ro:r,en:e})[LG],role=sess&&sess.role,g=$('gd-b'),bell=$('rbell'),n=bell?+bell.dataset.n||0:0;
+ const it=[];
+ if(role==='guest')it.push(['🔑',T('لاگ اِن','लॉग-इन','Login','Login'),()=>showLogin('parent')]);
+ if(role==='parent'&&bell)it.push(['🔔',T('اطلاعات','सूचनाएँ','Ittila','Notifications')+(n?' ('+n+')':''),()=>{if(window.Notification&&Notification.permission==='default'&&window.askNote)askNote();else bell.click()}]);
+ it.push(['🌐','भाषा · زبان · Language',()=>pickLang()],['📅',T('کیلنڈر','कैलेंडर','Calendar','Calendar'),()=>openCal()]);
+ if(g&&!g.hidden)it.push(['▶️',T('ایپ چلانا سیکھیں','ऐप चलाना सीखें','App chalana seekhein','How to use the app'),()=>g.click()]);
+ const d=document.createElement('div');d.id='mnu';d.onclick=e=>{if(e.target===d)d.remove()};
+ const box=document.createElement('div');box.dir=LG==='ur'?'rtl':'ltr';box.setAttribute('role','dialog');
+ it.forEach(([i,l,f])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>'+i+'</i><span>'+l+'</span>';b.onclick=()=>{d.remove();f()};box.appendChild(b)});
+ box.style.top=$('hd').getBoundingClientRect().bottom+'px';d.appendChild(box);document.body.appendChild(d);
+}

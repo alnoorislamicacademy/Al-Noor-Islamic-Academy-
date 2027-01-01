@@ -317,16 +317,9 @@ async function parentTour(my) {
     ['#ubn', 'यह अकादमी का बैनर है।'],
     [Q + '.pp-hd .kname', function (el) { return el.querySelector('select') ? 'यहाँ आपके बच्चे का नाम है। एक से ज़्यादा बच्चे हों तो यहीं से बच्चा बदल सकते हैं। बच्चा बदलते ही नीचे सब कुछ उसी बच्चे का हो जाता है।' : 'यहाँ आपके बच्चे का नाम दिखता है: ' + labelOf(el) + '। नीचे जो भी दिखता है, इसी बच्चे का है।'; }],
     [Q + '.phint', 'यहाँ लिखा है कि किसी भी डिब्बे की पूरी जानकारी देखने के लिए उस पर क्लिक करें। यानी नीचे के सारे डिब्बे बटन की तरह दबते हैं और उनके अंदर पूरी जानकारी खुलती है।'],
-    ['#lgb', 'यह भाषा का बटन है। इससे उर्दू, हिंदी, रोमन या अंग्रेज़ी चुन सकते हैं। पूरा ऐप उसी भाषा में बदल जाता है।']
+    ['#hsr', 'यह खोज का बटन है।'],
+    ['#mnb', 'यह मेनू का बटन है। इसके अंदर भाषा, कैलेंडर, सूचनाएँ और ऐप चलाना सीखें मिलते हैं।']
   ]);
-  if (!alive(my)) return;
-  var hc = $('hcal');
-  if (hc && vis(hc)) {
-    await step({ el: hc }, 'यह कैलेंडर का बटन है। दबाने पर इस महीने का कैलेंडर खुलता है, जिसमें हर तारीख़ के नीचे हिजरी तारीख़ भी लिखी होती है। आज की तारीख़ हरे रंग में दिखती है।'); if (!alive(my)) return;
-    await ovTour(my, function () { openCal(); }, [['.rcv .rbar', 'यह कैलेंडर है। देखकर वापस जाने के लिए ऊपर का तीर दबाइए।']]);
-  }
-  if (!alive(my)) return;
-  await runItems(my, [['#hbell', 'यह घंटी का बटन है। दबाने पर फ़ोन सूचनाओं की इजाज़त माँगता है। इजाज़त देने पर उस्ताद का पैग़ाम और याद दिलाने वाली सूचनाएँ फ़ोन पर आने लगती हैं।']]);
   if (!alive(my)) return;
 
   /* चार गोल बटन */
@@ -611,15 +604,15 @@ async function tour() {
   G.pi = setInterval(place, 250);
   var start = typeof curTab !== 'undefined' ? curTab : null, par = sess.role === 'parent', fz = sess.role === 'guest' && typeof FZ !== 'undefined' && !!FZ.id;
   async function head() {
-    var hd = [$('lgb'), $('gear')];
+    var hd = [$('hsr'), $('mnb')];
     for (var h = 0; h < hd.length; h++) if (alive(my) && hd[h] && vis(hd[h])) await stepEl(my, hd[h]);
   }
   try {
     await step(null, 'अस्सलामु अलैकुम! यह अल-नूर अकादमी की गाइड है। आइए ऐप के हर हिस्से को एक-एक करके देखते हैं।');
     if (par) { await parentTour(my); await head(); }
     else if (fz) { await head(); await feeLinkTour(my); await pubTour(my); }
-    else { await head(); var pl = $('plb'); if (alive(my) && pl && vis(pl)) await step({ el: pl }, 'पैरेंट लॉग-इन: यहाँ से भी माता-पिता लॉग-इन कर सकते हैं।'); await pubTour(my); await loginTour(my); }
-    if (alive(my)) await step({ el: $('gd-b') }, 'बस इतना ही! कोई बात दोबारा देखनी हो तो यह गाइड बटन फिर दबा दें।');
+    else { await head(); await pubTour(my); await loginTour(my); }
+    if (alive(my)) await step({ el: $('mnb') }, 'बस इतना ही! कोई बात दोबारा देखनी हो तो इस मेनू में ऐप चलाना सीखें दबा दें।');
   } catch (e) { try { console.warn('guide', e); } catch (x) {} }
   if (G.id === my) stop(start);
 }

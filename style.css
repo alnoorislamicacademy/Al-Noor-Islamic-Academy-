@@ -435,3 +435,16 @@ body.prl #hd #gear,body.prl #hd #tcal,body:not(.prl) #hd .hpb{display:none}
 /* टीचर पट्टी: स्कैनर बीच में, ऊपर की लाइन पर उभरा हुआ */
 #nav #n-qr i{display:flex!important;align-items:center;justify-content:center;width:58px!important;height:58px!important;margin:-24px auto 0!important;border:4px solid #fff!important;box-shadow:0 0 0 1.5px #c9a24a,0 6px 14px rgba(184,138,46,.45)!important}
 #nav #n-qr{background:none!important}
+
+/* ===== नई ऊपरी पट्टी: लोगो, नाम, खोज, ☰ ===== */
+html body #shell #hd{gap:6px;padding-inline:8px}
+html body #shell #hd>#hsr,html body #shell #hd>#mnb{display:flex;width:38px;height:38px}
+#hd #mnb{position:relative;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M4%206h16M4%2012h16M4%2018h16%27/%3E%3C/svg%3E")}
+#hd #mnb.new::after{content:"";position:absolute;top:-4px;inset-inline-end:-4px;width:11px;height:11px;border-radius:50%;background:#d32f2f;border:1.5px solid #fff}
+html body #shell #hd>#rbell,html body #shell #hd>#gear,#gd-b{display:none!important}
+#hd #hb .tnm{line-height:1.75}
+#hd #hb small{margin-top:-3px}
+#mnu{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.35)}
+#mnu>div{position:absolute;right:6px;width:250px;max-width:calc(100vw - 12px);background:#0b2114;border:1.5px solid #c9a24b;border-radius:12px;overflow:hidden}
+#mnu button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;margin:0;padding:0 14px;border:0;border-bottom:1px solid #1d3b28;border-radius:0;background:none;color:#fff;font:600 15px 'Noto Sans Devanagari','Noto Nastaliq Urdu',sans-serif;text-align:start}
+#mnu button i{font-style:normal}

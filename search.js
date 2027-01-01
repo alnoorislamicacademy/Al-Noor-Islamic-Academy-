@@ -50,20 +50,5 @@ window.openSearch=async function(){
 
 /* हेडर में खोज का आइकन; पैरेंट की पीली घंटी, कोने वाली घंटी में */
 (function(){
-const st=document.createElement('style');
-st.textContent='html body #shell #hd#hd#hd{gap:4px!important;padding-inline:6px!important}html body #shell #hd#hd#hd>button:not(#bk):not(#plb){width:30px!important;min-width:30px!important;padding:0!important;margin:0!important;flex:none!important}html body #shell #hd#hd#hd>#plb{padding:0 6px!important;margin:0!important;flex:none!important}html body #shell #hd#hd#hd>#rbell{display:none!important}#hsr{display:inline-flex;align-items:center;justify-content:center}#hbell{position:relative}#hbell i{position:absolute;top:-5px;inset-inline-end:-4px;background:#d32f2f;color:#fff;border-radius:9px;min-width:16px;font:700 11px/16px sans-serif}';
-document.head.appendChild(st);
-setInterval(()=>{
-  const lg=document.getElementById('lgb');if(!lg)return;
-  let b=document.getElementById('hsr');
-  if(!b){b=document.createElement('button');b.id='hsr';b.type='button';b.setAttribute('aria-label','Search');b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';b.onclick=()=>openSearch();lg.before(b)}
-  const c=getComputedStyle(lg);['backgroundColor','color','border','borderRadius','height'].forEach(k=>{if(b.style[k]!==c[k])b.style[k]=c[k]});
-  const r=document.getElementById('rbell'),h=document.getElementById('hbell');
-  if(h){const n=r?+r.dataset.n||0:0;let i=h.querySelector('i');if(n){if(!i){i=document.createElement('i');h.appendChild(i)}if(i.textContent!==String(n))i.textContent=n}else if(i)i.remove()}
-},600);
-document.addEventListener('click',e=>{
-  const r=document.getElementById('rbell');if(!r||!e.target.closest||!e.target.closest('#hbell'))return;
-  if(!window.Notification||Notification.permission!=='default')e.stopImmediatePropagation();
-  r.click();
-},true);
+
 })();
