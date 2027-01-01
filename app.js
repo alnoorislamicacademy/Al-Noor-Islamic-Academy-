@@ -1510,14 +1510,16 @@ async function rpDl(btn){
   const doc=btn.ownerDocument,root=doc.getElementById('rcp')||doc.getElementById('dc');if(!root||btn.disabled)return;const old=btn.textContent;btn.disabled=true;btn.textContent='⏳';
   try{const jp=[];for(const s of root.id==='dc'?[root]:root.querySelectorAll('.sheet')){jp.push(...rpPages(await rpSheet(s)));await new Promise(r=>setTimeout(r,0))}
     if(!jp.length)throw new Error('empty');
-    const u=URL.createObjectURL(pdfFromJpegs(jp));let h=doc.getElementById('rpout');
-    if(!h){h=doc.createElement('div');h.id='rpout';h.className='np';h.style.cssText='max-width:420px;margin:8px auto;display:flex;gap:6px';btn.parentNode.after(h)}
-    h.innerHTML='<a class="btn" download="AlNoor_report.pdf" href="'+u+'">⬇️ PDF सेव करें</a><a class="btn alt" target="_blank" rel="noopener" href="'+u+'">👁️ PDF खोलें</a>';
-    const file=new File([await(await fetch(u)).blob()],'AlNoor_report.pdf',{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){const sh=doc.createElement('button');sh.type='button';sh.className='btn';sh.textContent='📤 PDF भेजें';sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{});h.appendChild(sh);h.style.flexWrap='wrap'}
-    h.scrollIntoView({block:'nearest'});h.firstChild.click()}
+    const blob=pdfFromJpegs(jp),u=URL.createObjectURL(blob),np=btn.parentNode,file=new File([blob],'AlNoor_report.pdf',{type:'application/pdf'});
+    np.querySelectorAll('.rpx').forEach(n=>n.remove());np.style.display='flex';np.style.gap='6px';
+    const add=(tag,text,cls)=>{const e=doc.createElement(tag);e.className=cls+' rpx';e.textContent=text;np.insertBefore(e,btn);return e};
+    const save=add('a','⬇️ सेव','btn');save.download=file.name;save.href=u;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){const sh=add('button','📤 भेजें','btn');sh.type='button';sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{})}
+    else{const op=add('a','👁️ खोलें','btn alt');op.href=u;op.target='_blank';op.rel='noopener'}
+    btn.style.display='none';save.click()}
   catch(e){alert('❌ PDF नहीं बनी: '+(e&&e.message||e))}
   finally{btn.disabled=false;btn.textContent=old}}
+document.head.insertAdjacentHTML('beforeend','<style>#rcp .np{display:flex;gap:6px;max-width:420px;margin:8px auto}#rcp .np>*{flex:1;width:auto!important;margin:0!important;min-height:44px;padding:8px;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none}#rcp .np>button.alt{flex:0 0 56px}</style>');
 const rpHook=doc=>doc.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rcp button[onclick="window.print()"],#dlg button[onclick="window.print()"]');if(!b)return;e.preventDefault();e.stopPropagation();rpDl(b)},true);
 rpHook(document);
 /* टीचर का मैनेजमेंट हिस्सा iframe में खुलता है, वहाँ भी यही */

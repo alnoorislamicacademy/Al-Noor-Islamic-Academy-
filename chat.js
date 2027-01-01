@@ -63,6 +63,7 @@ el('style','',`
 .cm.me{align-self:flex-end;background:#dbf3cf;border-radius:16px 4px 16px 16px}
 .cf{font-size:11px;color:#6d796f;text-align:right}.cf b{font-size:13px;margin-left:4px}.cf .blue{color:#1583e0}
 .cm button,.cmore{background:none;border:0;color:#8a6a12;font-weight:700;font-size:12px;padding:0 6px}
+.cbar:focus-within{margin-bottom:56px}
 .cbar{display:flex;gap:8px;align-items:flex-end;padding:8px}.cbar textarea{flex:1;resize:none;max-height:110px;border:1.5px solid #c89a2b;border-radius:24px;padding:11px 16px;font:inherit;background:#fff;color:inherit}
 .cbar button{width:48px;height:48px;border-radius:50%;border:0;background:#17603a;color:#fff;font-size:20px;box-shadow:0 3px 0 #0c3a22}
 .cnote{font-size:13px;color:#8a6a12;padding:0 16px}

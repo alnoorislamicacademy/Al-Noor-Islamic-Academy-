@@ -333,7 +333,6 @@ async function parentTour(my) {
   if (!alive(my)) return;
   try { nisPdf(String(PV.sid)); } catch (e) {} await wait(2200, my); if (!alive(my)) return;
   await runItems(my, [
-    ['#rcp .np button', 'सबसे ऊपर चुन सकते हैं कि रिपोर्ट फ़ोन की स्क्रीन के हिसाब से दिखे, या A4 काग़ज़ के हिसाब से।'],
     ['#rcp .sheet', 'यह बच्चे की रिपोर्ट है। इसमें बच्चे की तालीमी तरक़्क़ी लिखी है।'],
     ['#rcp button[onclick="window.print()"]', 'PDF बटन दबाने पर रिपोर्ट PDF बनकर फ़ोन में सेव हो सकती है। फिर उसे WhatsApp पर भेज सकते हैं।']
   ]);

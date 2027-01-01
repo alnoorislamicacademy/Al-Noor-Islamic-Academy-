@@ -1255,7 +1255,8 @@ const loadMN=async()=>{if(MN)return;try{const t=await(await fetch('mahfuzat.html
 /* उर्दू ज़ुबान में तय नाम उर्दू में */
 const tn=n=>LG!=='ur'?n:[['नूरानी उर्दू क़ायदा','نورانی اردو قاعدہ'],['नूरानी क़ायदा तख़्ती','نورانی قاعدہ تختی'],['अम्म पारा','عمّ پارہ'],['पारा','پارہ'],['तालीमुद्दीन','تعلیم الدین']].reduce((a,[h,u])=>a.replace(h,u),String(n));
 const dmy=x=>{const p=String(x||'').split('-');return p.length!==3?'':(p[0].length===4?p.reverse():p).map(n=>n.padStart(2,'0')).join('-')};
-const report=(s,db,rm)=>{rm=rm||today().slice(0,7);
+const nsign=s=>`<div class="nsign" style="margin:28px 8px 0;padding-top:16px;display:flex;justify-content:flex-end;break-inside:avoid"><div style="width:220px;text-align:center">${(sess.role==='teacher'&&S.get('alnoor_sign',''))||(s.nis&&s.nis.sg)?`<img src="${E((sess.role==='teacher'&&S.get('alnoor_sign',''))||s.nis.sg)}" style="display:block;margin:0 auto -8px;height:64px;max-width:200px;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.8);mix-blend-mode:multiply">`:'<div style="height:56px"></div>'}<div style="border-top:1.5px solid #333;padding-top:4px">${Z('دستخط استاد','दस्तख़त उस्ताद','Dastkhat Ustad')}</div></div></div>`;
+const report=(s,db,rm,only)=>{rm=rm||today().slice(0,7);
   const{L,rows}=sum(s,db),d=(s.nis&&s.nis.d)||{},T=(s.nis&&s.nis.t)||{},H=(s.nis&&s.nis.h)||[],X=(s.nis&&s.nis.x)||{};
   const org={...(s.nis&&s.nis.org),...(sess.role==='teacher'?db.set:{})},bn=((db.batches||[]).find(b=>String(b.id)===String(s.bid))||{}).name;
   const h4=t=>`<div style="margin:16px 0 6px;background:#14532d;color:#fff;padding:6px 10px;border-radius:6px;font-weight:700;break-after:avoid">${t}</div>`;
@@ -1285,6 +1286,7 @@ const report=(s,db,rm)=>{rm=rm||today().slice(0,7);
   const tg=P.r.filter(x=>x.t==='x').sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>row((x.n?'<b>'+E(x.n)+'</b><br>':'')+(x.it||[]).filter(t=>t.n||t.v).map(t=>E(t.n||'')+(t.v?': '+E(t.v):'')+(t.ok?' ✅':'')).join('<br>'),dmy(x.e||x.d)+(x.ok?' ✅':''))).join('');
   /* उर्दू व दीनी की हर किताब अलग, नई जोड़ी हुई भी */
   const kb=L.k.flat().filter(x=>d[x.i]&&(d[x.i][0]||d[x.i][2])).map(x=>bar(tn(x.n),pct(s,[x]))).join('');
+  if(only)return head+who+h4(Z('ترقی','तरक़्क़ी','Taraqqi'))+only.map(x=>bar(x.n,x.p)).join('')+only.map(x=>sec(E(x.n),x.li.map(l=>l.replace(/<li><span>([\s\S]*?)<\/span><small>([\s\S]*?)<\/small><\/li>/,(m,a,b)=>row(a,b))).join(''))).join('');
   return head+who+((rows.some(r=>r[1]>0)||kb)?h4(Z('ترقی','तरक़्क़ी','Taraqqi')):'')+rows.filter(r=>r[1]>0).map(r=>bar(r[0],r[1])).join('')+kb+
     (au?h4(Z('رفتار','रफ़्तार','Raftaar'))+au:'')+sec(Z('حاضری','हाज़िरी','Hazri'),att)+
     sec(Z('ابھی چل رہا ہے','अभी चल रहा है','Abhi chal raha hai'),live.join(''))+sec(Z('مکمل ہو چکا','मुकम्मल हो चुका','Mukammal ho chuka'),fin.join(''))+
@@ -1295,22 +1297,23 @@ window.nisMode=m=>{const e=document.getElementById('nmode');if(!e)return;const p
   e.textContent=`#rcp .sheet{width:100%!important;max-width:${p?'480px':'794px'}!important;box-sizing:border-box;margin:0 auto!important;font-size:${p?'15px':'13px'};overflow-wrap:anywhere}#rcp .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{@page{size:${p?'105mm 186mm':'A4'};margin:${p?'4mm':'10mm'}}html,body{margin:0!important;padding:0!important;height:auto!important}#rcp{position:absolute!important;left:0;top:0;width:100%!important;height:auto!important;padding:0!important;overflow:visible!important}#rcp .sheet{max-width:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:${p?'12px':'12.5px'}}#rcp thead{display:table-header-group}#rcp .np{display:none!important}}`};
 const find=sid=>DataSrc.get().students.find(x=>String(x.id)===String(sid));
-window.nisPdf=async(sid,rm)=>{
+window.nisPdf=async(sid,rm,only)=>{
   fixOld();
   await loadMN();autoCheck(sid);const s=find(sid);if(!s)return;const d=document.createElement('div');d.id='rcp';d.style.zIndex='10050';
   d.dir=LG==='ur'?'rtl':'ltr';
-  d.innerHTML=`<style id="nmode"></style><div class="np" style="max-width:480px;margin:8px auto;display:flex;gap:6px"><button class="btn alt" type="button" onclick="nisMode('p')">📱 ${Z('فون','फ़ोन','Phone')}</button><button class="btn alt" type="button" onclick="nisMode('a')">📄 A4</button></div><div class="sheet">${report(s,DataSrc.get(),rm)}<div class="nsign" style="margin:28px 8px 0;padding-top:16px;display:flex;justify-content:flex-end;break-inside:avoid"><div style="width:220px;text-align:center">${(sess.role==='teacher'&&S.get('alnoor_sign',''))||(s.nis&&s.nis.sg)?`<img src="${E((sess.role==='teacher'&&S.get('alnoor_sign',''))||s.nis.sg)}" style="display:block;margin:0 auto -8px;height:64px;max-width:200px;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.8);mix-blend-mode:multiply">`:'<div style="height:56px"></div>'}<div style="border-top:1.5px solid #333;padding-top:4px">${Z('دستخط استاد','दस्तख़त उस्ताद','Dastkhat Ustad')}</div></div></div></div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()">🖨️ PDF</button><button class="btn alt" type="button" onclick="document.getElementById('rcp').remove()">✕</button></div>`;
-  document.body.appendChild(d);nisMode('p');d.querySelectorAll('.lg-img').forEach(i=>{try{i.src=LOGO}catch(e){}});
+  d.innerHTML=`<style id="nmode"></style><div class="sheet">${report(s,DataSrc.get(),rm,only)}${nsign(s)}</div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()">🖨️ PDF</button><button class="btn alt" type="button" onclick="document.getElementById('rcp').remove()">✕</button></div>`;
+  document.body.appendChild(d);nisMode('a');d.querySelectorAll('.lg-img').forEach(i=>{try{i.src=LOGO}catch(e){}});
 };
 /* पेरेंट: टिक करके जो चाहें उसकी एक PDF */
 window.pdfPick=sid=>{
   const o=mkOv('pdfpick',null,null);if(!o)return;
   const s=find(sid);if(!s)return;
   const T=[['att',Z('حاضری','हाज़िरी','Hazri','Attendance')],['nmz',Z('نماز حاضری','नमाज़ हाज़िरी','Namaz hazri','Namaz')],['p',Z('تعلیمی منصوبہ','पढ़ाई की योजना (टारगेट)','Taleemi plan (target)','Study plan')],['e',Z('امتحان','इम्तिहान','Imtihan','Exams')],['prog',Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi','Learning progress')],['fee',Z('فیس اور رسیدیں','फ़ीस और रसीदें','Fees aur raseedein','Fees and receipts')],['c',Z('سرٹیفکیٹ','सर्टिफ़िकेट','Certificate','Certificates')]];
+  T.push(['child',Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report')]);
   const ms=new Set(HM(sid));
   Object.keys(DataSrc.get().att||{}).forEach(k=>ms.add(k.slice(0,7)));
   DataSrc.get().fees.filter(f=>String(f.sid)===String(sid)).forEach(f=>ms.add(String(f.date||f.from).slice(0,7)));
-  const row='display:flex;gap:12px;align-items:center;margin:6px 0',box='width:22px;height:22px;flex:none';
+  const row='display:flex;gap:12px;align-items:center;margin:6px 0;padding-top:0;padding-bottom:0;min-height:45px',box='width:22px;height:22px;flex:none';
   o.el.innerHTML=hdr(Z('PDF ڈاؤن لوڈ','PDF डाउनलोड','PDF download','Download PDF'))+
     `<select id="pk_m" class="rf"><option value="">${Z('سارے مہینے','सारे महीने','Saare mahine','All months')}</option>${[...ms].filter(Boolean).sort().reverse().map(m=>`<option value="${m}">${E(mname(m))}</option>`).join('')}</select>`+
     `<label class="rc" style="${row}"><input type="checkbox" id="pk_all" style="${box}"><b>${Z('سب چنیں','सब चुनें','Sab chunein','Select all')}</b></label>`+
@@ -1327,7 +1330,8 @@ window.pdfPick=sid=>{
   };
 };
 const pdfMake=async(sid,sel,mon,N)=>{
-  if(sel.includes('prog'))await loadMN();
+  const full=sel.includes('child')||sel.includes('prog');
+  if(full){sel=sel.filter(k=>k!=='child'&&k!=='prog');if(!sel.length)return nisPdf(sid,mon||undefined);await loadMN();autoCheck(sid)}
   const db=DataSrc.get(),s=find(sid),inM=d=>!mon||String(d||'').startsWith(mon);
   const tbl=(h,r)=>r.length?`<table style="width:100%;border-collapse:collapse">${[h,...r].map((x,i)=>`<tr style="break-inside:avoid;${i?'':'background:#f6efd8;font-weight:700'}">${x.map(c=>`<td style="border:1px solid #c9a24b;padding:4px 6px;white-space:normal">${c}</td>`).join('')}</tr>`).join('')}</table>`:'<div>—</div>';
   const date=Z('تاریخ','तारीख़','Tareekh','Date');
@@ -1366,7 +1370,7 @@ const pdfMake=async(sid,sel,mon,N)=>{
   for(const k of sel)body+=`<h3 style="color:#14522d;margin:16px 0 6px;break-after:avoid">${N[k]}</h3>${await part(k)}`;
   document.getElementById('rcp')?.remove();
   const d=document.createElement('div');d.id='rcp';d.style.zIndex='10050';d.dir=LG==='ur'?'rtl':'ltr';
-  d.innerHTML=`<style id="nmode"></style><div class="sheet"><div style="text-align:center;border-bottom:3px solid #c9a24b;padding-bottom:8px"><h2 style="color:#14522d;margin:0">${Z('النور اسلامک اکیڈمی','अल नूर इस्लामिक अकादमी','Al Noor Islamic Academy','Al Noor Islamic Academy')}</h2><div><b>${E(s.name)}</b> · ID ${E(String(s.id))}${s.guard?' · '+E(s.guard):''}</div><div>${mon?E(mname(mon)):Z('سارے مہینے','सारे महीने','Saare mahine','All months')}</div></div>${body}</div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()" style="width:100%">⬇️ ${Z('PDF ڈاؤن لوڈ کریں','PDF डाउनलोड करें','PDF download karein','Download PDF')}</button><button class="btn alt" type="button" id="pk_x" style="width:100%">✕</button></div>`;
+  d.innerHTML=`<style id="nmode"></style>${full?`<div class="sheet">${report(s,db,mon||undefined)}${nsign(s)}</div>`:''}<div class="sheet"><div style="text-align:center;border-bottom:3px solid #c9a24b;padding-bottom:8px"><h2 style="color:#14522d;margin:0">${Z('النور اسلامک اکیڈمی','अल नूर इस्लामिक अकादमी','Al Noor Islamic Academy','Al Noor Islamic Academy')}</h2><div><b>${E(s.name)}</b> · ID ${E(String(s.id))}${s.guard?' · '+E(s.guard):''}</div><div>${mon?E(mname(mon)):Z('سارے مہینے','सारे महीने','Saare mahine','All months')}</div></div>${body}</div><div class="np" style="max-width:420px;margin:12px auto"><button class="btn" type="button" onclick="window.print()" style="width:100%">⬇️ ${Z('PDF ڈاؤن لوڈ کریں','PDF डाउनलोड करें','PDF download karein','Download PDF')}</button><button class="btn alt" type="button" id="pk_x" style="width:100%">✕</button></div>`;
   document.body.appendChild(d);nisMode('a');
   d.querySelector('#pk_x').onclick=()=>d.remove();
 };
@@ -1538,11 +1542,7 @@ window.phRep=async sid=>{const o=mkOv('phrep',null,()=>{});if(!o)return;await lo
  o.el.innerHTML=hdr('📄 '+E(s.name))+'<div class="phr2" dir="'+dir+'"><select><option value="">'+Z('سب کتابیں','सब किताबें','Sab kitabein','All books')+'</option>'+B.map((x,i)=>'<option value="'+i+'">'+E(x.n)+'</option>').join('')+'</select><div></div><button type="button">⬇ PDF</button></div>';
  const sel=o.el.querySelector('.phr2 select'),box=o.el.querySelector('.phr2>div'),pick=()=>sel.value===''?B:[B[+sel.value]];
  const draw=()=>box.innerHTML=pick().map(phSec).join('')||'<section>'+Z('ابھی درج نہیں','अभी दर्ज नहीं','Abhi darj nahi','Not recorded yet')+'</section>';
- sel.onchange=draw;draw();o.el.querySelector('.phr2>button').onclick=()=>phPdf(s,pick(),dir);o.el.querySelector('.rx').onclick=o.close};
-/* वही सामग्री, ऐप के मौजूदा PDF बनाने वाले (rpDl) से */
-function phPdf(s,B,dir){const old=$('rcp');if(old)old.remove();const d=document.createElement('div');d.id='rcp';d.dir=dir;d.style.zIndex='10050';
- d.innerHTML='<div class="sheet phr2"><h2>Al Noor Islamic Academy</h2><h2>'+E(s.name)+'</h2>'+B.map(phSec).join('')+'</div><div class="np" style="max-width:420px;margin:8px auto;display:flex;gap:6px"><button class="btn" type="button" onclick="rpDl(this)">⬇ PDF</button><button class="btn alt" type="button" onclick="document.getElementById(\'rcp\').remove()">✕</button></div>';
- document.body.appendChild(d);rpDl(d.querySelector('.np button'))}
+ sel.onchange=draw;draw();o.el.querySelector('.phr2>button').onclick=()=>nisPdf(s.id,undefined,sel.value===''?undefined:pick());o.el.querySelector('.rx').onclick=o.close};
 function phPick(){const m=document.createElement('div');m.className='phm';m.onclick=()=>m.remove();const b=document.createElement('div');
  childrenOf(DataSrc.get(),sess.mobile).forEach(k=>{const x=document.createElement('button');x.type='button';x.textContent=k.name;if(k.id===PV.sid)x.className='on';x.onclick=()=>{m.remove();PV={sid:k.id,m:null,open:false,tab:PV.tab};window.renderPar()};b.appendChild(x)});
  m.appendChild(b);document.body.appendChild(m)}
@@ -1563,7 +1563,6 @@ function phNav(){const nv=$('nav');if(!sess||sess.role!=='parent'||!nv.lastEleme
  const u=b.querySelector('u'),tx=Z('میسج','मैसेज','Message','Message');if(u.textContent!==tx)u.textContent=tx;
  const n=!!document.querySelector('#cfab .dot');if(b.classList.contains('new')!==n)b.classList.toggle('new',n)}
 {const go=()=>{phHead();phNav()},ob=new MutationObserver(go);['hb','nav','p-par'].forEach(i=>ob.observe($(i),{childList:true,subtree:true}));setInterval(phNav,4000)}
-const pk0=window.pdfPick;window.pdfPick=sid=>{pk0(sid);const g=$('pk_go');if(!g||!sess||sess.role!=='parent')return;const b=document.createElement('button');b.type='button';b.className='btn alt';b.style.cssText='width:100%;margin-top:8px';b.textContent='📄 '+Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report');b.onclick=()=>phRep(sid);g.after(b)};
 const due=f=>!!f.querySelector('#pdp>a');
 function phLay(host){
  const pd=host.querySelector('.pd'),pic=host.querySelector('#pic');if(!pd||!pic)return;
