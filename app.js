@@ -182,7 +182,7 @@ const DUAS=[
 function duaCard(m){const d0=new Date(),n=Math.floor(Date.UTC(d0.getFullYear(),d0.getMonth(),d0.getDate())/864e5),d=DUAS[n%DUAS.length],kind={q:['قرآن','क़ुरआन','Quran','Qur’an'],h:['حدیث','हदीस','Hadees','Hadith']}[d[1]][LI()];
  return `<div class="dua${m?' mini':''}"><small class="mu">${t('dua')}</small><div class="ar" lang="ar" dir="rtl">${d[0]}</div><p>${E(d[3][LI()])}</p><small class="mu">${kind} · ${d[2]}</small></div>`}
 const HM={ur:['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاول','جمادی الثانی','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'],hi:['मुहर्रम','सफ़र','रबीउल अव्वल','रबीउस्सानी','जमादिउल अव्वल','जमादिउस्सानी','रजब','शाबान','रमज़ान','शव्वाल','ज़ीक़ादा','ज़ुल-हिज्जा'],ro:['Muharram','Safar','Rabi-ul-Awwal','Rabi-us-Sani','Jumada-ul-Awwal','Jumada-us-Sani','Rajab','Shaban','Ramzan','Shawwal','Zil-Qada','Zil-Hijja'],en:['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Sha’ban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah']};
-function dates(){const d=new Date(),adj=+S.get('alnoor_hadj',0)||0,L={ur:'ur-IN',hi:'hi-IN',ro:'en-IN',en:'en-IN'}[LG];let h='',g='';
+function dates(){const d=new Date(),adj=+S.get('alnoor_hadj',0)||0,L={ur:'ur-IN-u-nu-latn',hi:'hi-IN',ro:'en-IN',en:'en-IN'}[LG];let h='',g='';
  try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(d.getTime()+adj*864e5)).map(x=>[x.type,x.value]));
   h=p.day+' '+HM[LG][+p.month-1]+' '+p.year+' '+({ur:'ہجری',hi:'हि.',ro:'Hijri',en:'AH'}[LG])}catch(e){}
  try{g=new Intl.DateTimeFormat(L,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){g=today()}
@@ -1452,7 +1452,7 @@ const paint=()=>{if(typeof sess==='undefined'||!sess||sess.role!=='teacher')retu
  ['home','edu','qr','more'].forEach((k,i)=>{const b=$('n-'+k);if(b&&b.lastChild.nodeType===3)b.lastChild.textContent=NV[LG][i]});
  let h='',g='';const tmp=document.createElement('div');tmp.innerHTML=dates();
  h=((tmp.firstElementChild||tmp).textContent.match(/\d+\s[^\d]+?\s\d{4}/)||[''])[0];
- g=new Intl.DateTimeFormat({ur:'ur-IN',hi:'hi-IN',ro:'en-GB',en:'en-GB'}[LG],{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+ g=new Intl.DateTimeFormat({ur:'ur-IN-u-nu-latn',hi:'hi-IN',ro:'en-GB',en:'en-GB'}[LG],{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
  };
 const prev=go;go=(tab,f)=>{prev(tab,f);paint()};paint()}
 
