@@ -76,6 +76,6 @@ window.__hzCard=function(host,s){const pd=host.querySelector('.pd');if(!pd||!s||
   /* कार्ड सिर्फ़ उसी बच्चे का, जिसके हिफ़्ज़ में टिक लग चुका हो */
   const g=s.nis&&s.nis.hg;if(!window.__hz||!(g||window.__hz.get((s.nis&&s.nis.x)||{}).all.size))return;
   const keep=kid;kid=s;const t=stat();kid=keep;const d=document.createElement('div');d.className='pdc pdt t-wh hzh';d.setAttribute('onclick',"openHifz('"+String(s.id).replace(/[^\w-]/g,'')+"')");
-  d.innerHTML='<div class="pdl">🧠 '+T('حفظ','हिफ़्ज़','Hifz')+': '+t.full+' / 30 '+T('پارے','पारे','paare')+' ('+t.pc+'%)</div><div class="pbar"><i style="width:'+t.pc+'%"></i></div>'+(g?'<div class="pdl">🎯 '+goalText(g)+'<br>'+status(g,t.left)+'</div>':'')+'<div class="pdl">'+T('نشانہ دیکھیں ›','निशाना देखें ›','Nishana dekhein ›')+'</div>';
-  const chat=pd.querySelector('[onclick="__chatCard()"]');chat?chat.before(d):pd.appendChild(d)};
+  d.innerHTML='<div class="pdl">🧠 '+T('حفظ','हिफ़्ज़','Hifz')+': '+t.full+' / 30 '+T('پارے','पारे','paare')+' ('+t.pc+'%)</div><div class="pbar"><i style="width:'+t.pc+'%"></i></div>'+'<div class="pdl">'+T('نشانہ دیکھیں ›','निशाना देखें ›','Nishana dekhein ›')+'</div>';
+  const row=pd.querySelector('.pdnh');row?row.appendChild(d):pd.appendChild(d)};
 })();

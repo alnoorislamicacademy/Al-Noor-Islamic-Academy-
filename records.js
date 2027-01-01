@@ -1447,13 +1447,11 @@ const pr=[];if(nsc){const rr=[...nsc.querySelectorAll('.rrow')];rr.forEach(x=>{c
 const C=(cls,lab,body,oc)=>'<div class="pdc pdt '+cls+'" onclick="'+oc+'"><div class="pdl">'+lab+'</div>'+body+'</div>';
 const L={a:Z('\u0622\u062c \u06a9\u06cc \u062d\u0627\u0636\u0631\u06cc','\u0906\u091c \u0915\u0940 \u0939\u093e\u091c\u093c\u093f\u0930\u0940','Aaj ki haziri','Today\'s attendance'),f:Z('\u0641\u06cc\u0633','\u092b\u093c\u0940\u0938','Fees','Fees'),m:Z('\u0627\u0633 \u0645\u06c1\u06cc\u0646\u06d2 \u06a9\u06cc \u062d\u0627\u0636\u0631\u06cc','\u0907\u0938 \u092e\u0939\u0940\u0928\u0947 \u0915\u0940 \u0939\u093e\u091c\u093c\u093f\u0930\u0940','Is mahine ki haziri','This month\'s attendance'),u:Z('\u0627\u0633\u062a\u0627\u062f \u06a9\u0627 \u067e\u06cc\u063a\u0627\u0645','\u0909\u0938\u094d\u0924\u093e\u0926 \u0915\u093e \u092a\u0948\u0917\u093c\u093e\u092e','Ustaad ka paigham','Teacher\'s message'),p:Z('\u062a\u0639\u0644\u06cc\u0645\u06cc \u062a\u0631\u0642\u06cc','\u0924\u093e\u0932\u0940\u092e\u0940 \u0924\u0930\u0915\u093c\u094d\u0915\u093c\u0940','Taleemi taraqqi','Learning progress')};
 const h='<div class="pd" dir="'+(RTL?'rtl':'ltr')+'"><div id="pdi"></div>'+
-'<div class="pdr">'+C(tone(st),L.a,'<div class="pdv">'+st.textContent+'</div>',"ppTab('att')")+C(tone(du),L.f,'<div class="pdv">'+(fb?fb.textContent:'')+'</div>'+(fl?'<div class="pdl">'+fl.textContent+'</div>':''),"ppTab('fee')")+'</div>'+
-'<div id="pdp"></div>'+
-'<div class="pdr">'+C('t-te',L.m,'<div class="pbar"><i style="width:'+pct+'%"></i></div><div class="pdn">'+mv+'</div>',"ppTab('att')")+C('t-bl',(typeof NM==='function'?NM():'')||'',(function(){let d='';for(let i=0;i<5;i++)d+='<i'+(i<dots?' class="on"':'')+'></i>';return '<div class="pdots">'+d+'</div><div class="pdn">'+nr+' / '+nt+'</div>'})(),"parDet('nmz')")+'</div>'+
-C('t-wh',L.u,'<div class="pdm">'+E(msg)+'</div>',"__chatCard()")+
-'<div id="pdx"></div>'+
-(pr.length?C('t-wh',L.p,pr.map((x,i)=>'<div class="ppr"><b>'+x[0]+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+x[1]+'%"></i></span><em>'+x[1]+'%</em></div>').join(''),"nisPdf(\\''+sid+'\\')"):'')+
-'<div class="pdr pdb"><a class="pd-wa" href="'+(wa?wa.getAttribute('href'):'#')+'" target="_blank" rel="noopener">'+(wa?wa.textContent:'WhatsApp')+'</a><button class="pd-pdf" type="button" onclick="nisPdf(\''+sid+'\')">PDF</button></div></div>';
+C(tone(st),Z('حاضری','हाज़िरी','Haziri','Attendance'),'<div class="pdv">'+st.textContent+'</div><div class="pdl">'+L.m+': '+mv+'</div><div class="pbar"><i style="width:'+pct+'%"></i></div>',"ppTab('att')")+
+C(tone(du),L.f,'<div class="pdv">'+(fb?fb.textContent:'')+'</div>'+(fl?'<div class="pdl">'+fl.textContent+'</div>':'')+'<div id="pdp" onclick="event.stopPropagation()"></div>',"ppTab('fee')")+
+'<div class="pdnh">'+C('t-bl',(typeof NM==='function'?NM():'')||'',(function(){let d='';for(let i=0;i<5;i++)d+='<i'+(i<dots?' class="on"':'')+'></i>';return '<div class="pdots">'+d+'</div><div class="pdn">'+nr+' / '+nt+'</div>'})(),"parDet('nmz')")+'</div>'+
+(pr.length?C('t-wh pdtr',L.p,pr.map((x,i)=>'<div class="ppr"><b>'+x[0]+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+x[1]+'%"></i></span><em>'+x[1]+'%</em></div>').join('')+'<div class="pdmore">'+Z('اور دیکھیں ›','और देखें ›','Aur dekhein ›','See more ›')+'</div>',"parTar('"+sid+"')"):'')+
+'<div id="pdx"></div><div class="pdchat" role="button" tabindex="0" onclick="__chatCard()">'+__chatBar('',0)+'</div></div>';
 host.innerHTML=h;
 host.querySelector('#pdi').replaceWith(pic);
 const pp=host.querySelector('#pdp');if(pay)pp.appendChild(pay);if(upi)pp.appendChild(upi);
@@ -1461,6 +1459,15 @@ const x=host.querySelector('#pdx');
 if(rcx){[...rcx.querySelectorAll(':scope>.rc')].forEach(b=>{const bb=b.querySelector('b');const tx=bb?bb.textContent:'';for(const t in KD){if(tx.indexOf(KD[t][0])>-1){b.classList.add('pdt');b.setAttribute('onclick',"parDet('"+t+"')");break}}});x.appendChild(rcx)}
 if(mhc){mhc.classList.add('pdt');x.appendChild(mhc)}
 }
+/* उस्ताद से बात: message box जैसी पट्टी (chat.js भी यही बनाता है) */
+window.__chatBar=(last,n)=>{const T=(u,h,r,e)=>({ur:u,hi:h,ro:r,en:e})[LG];
+return '<div class="pch"><b>'+T('استاد سے بات','उस्ताद से बात','Ustad se baat','Talk to Ustad')+'</b>'+(n?'<em>'+n+'</em>':'')+'</div>'+(last?'<div class="pcl" dir="auto">'+E(last)+'</div>':'')+
+'<div class="pci"><span>'+T('اپنا پیغام یہاں لکھیں…','अपना पैग़ाम यहाँ लिखें…','Apna paigham yahan likhein…','Type your message…')+'</span><i><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6z"/></svg></i></div>'};
+/* पढ़ाई की तरक़्क़ी का पूरा पन्ना: सारे प्रतिशत + औसत */
+window.parTar=sid=>{const o=mkOv('tar',null,()=>{});if(!o)return;const c=document.querySelector('#p-par .pdtr'),m=document.querySelector('#p-par #mtc');
+const b=c?c.cloneNode(true):null;if(b){b.removeAttribute('onclick');const x=b.querySelector('.pdmore');if(x)x.remove()}
+o.el.innerHTML=hdr('📈 '+Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi','Learning progress'))+'<div class="pd" dir="'+(LG==='ur'?'rtl':'ltr')+'">'+(b?b.outerHTML:'')+(m?'<div class="rc">'+m.innerHTML+'</div>':'')+'<button type="button" class="btn" onclick="nisPdf(\''+sid+'\')">📄 PDF</button></div>';
+o.el.querySelector('.rx').onclick=o.close};
 const rp0=window.renderPar;
 window.renderPar=function(){
   rp0.apply(this,arguments);

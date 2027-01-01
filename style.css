@@ -448,3 +448,20 @@ html body #shell #hd>#rbell,html body #shell #hd>#gear,#gd-b{display:none!import
 #mnu>div{position:absolute;right:6px;width:250px;max-width:calc(100vw - 12px);background:#0b2114;border:1.5px solid #c9a24b;border-radius:12px;overflow:hidden}
 #mnu button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;margin:0;padding:0 14px;border:0;border-bottom:1px solid #1d3b28;border-radius:0;background:none;color:#fff;font:600 15px 'Noto Sans Devanagari','Noto Nastaliq Urdu',sans-serif;text-align:start}
 #mnu button i{font-style:normal}
+
+/* ===== पैरेंट होम: साफ़, सपाट (बिना 3D) ===== */
+body.prl #p-par *,body.prl .rcv *{box-shadow:none!important;text-shadow:none!important}
+body.prl :is(#p-par,.rcv) :is(button,.pdc,.rc,.rbtn,.pp-c,.pp-b,.btn){border-bottom-width:1.5px!important}
+.pd .pdnh{display:flex;gap:8px;align-items:stretch}
+.pd .pdnh>*{flex:1 1 0;min-width:0}
+#p-par .pp-body:has(.pdtr) #mtc{display:none}
+.pdmore{color:#17603a;font-weight:700;font-size:13px}
+.pdchat{background:#14532d;border:1.5px solid #c9a24b;border-radius:16px;padding:10px 12px;color:#fff;text-align:start;cursor:pointer}
+.pch{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.pch em{font-style:normal;background:#d32f2f;border-radius:10px;padding:0 7px;font-size:12px}
+.pcl{font-size:13px;color:#f3d67a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pci{display:flex;align-items:center;gap:8px;margin-top:8px;background:#fff;border-radius:24px;padding:4px 4px 4px 14px;color:#6b756e;font-size:14px}
+.pci span{flex:1;padding-inline-start:6px}
+.pci i{width:38px;height:38px;border-radius:50%;background:#1f7a43;display:grid;place-items:center}
+.pci svg{width:19px;height:19px;fill:#fff}
+[dir=rtl] .pci svg{transform:scaleX(-1)}

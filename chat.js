@@ -199,8 +199,8 @@ async function refresh(){if(me()==='t'){const a=await api.list(listAt);for(const
  else for(const k of kids()){META[k.id]=await api.meta(k.id);await got(String(k.id))}}
 function paint(){const r=role();
  const card=r==='parent'&&[...document.querySelectorAll('#p-par [onclick]')].find(e=>/parDet\('m'\)|__chatCard/.test(e.getAttribute('onclick')));
- if(card){const id=String(PV.sid),n=unread(id),h=(n?'🔴 ':'💬 ')+L('اکیڈمی سے بات کریں','अकादमी से बात करें','Academy se baat karein','Chat with academy'),s=(META[id]&&META[id].last)||'';
-  if(card.dataset.c!==h+s){card.dataset.c=h+s;card.setAttribute('onclick','__chatCard()');card.textContent='';const d=el('div','',null,card);d.style.cssText='padding:4px 2px;min-width:0';el('b','',h,d);if(s){el('br','',null,d);el('small','',s,d)}}}
+ if(card){const id=String(PV.sid),n=unread(id),s=(META[id]&&META[id].last)||'',h=window.__chatBar(s,n);
+  if(card.__h!==h){card.__h=h;card.innerHTML=h}}
  fab.hidden=r!=='parent'||!box.hidden||!!card;
  if(r==='teacher')badge();
  const any=r&&kids().some(k=>unread(k.id));if(!!fab.querySelector('.dot')!==!!any)any?el('i','dot',null,fab):fab.querySelector('.dot').remove()}
