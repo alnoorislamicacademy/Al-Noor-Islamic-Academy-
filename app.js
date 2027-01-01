@@ -488,7 +488,7 @@ function pers(s,asOf,n){const R=db.fees.filter(f=>f.sid==s.id&&f.to>=s.start),N=
   const r=mk(c,s),nx=N.find(f=>f.from>c&&f.from<=r.t);if(nx){r.t=addD(nx.from,-1);if(addD(c,14)>r.t){c=nx.from;continue}}
   if(n||s.adv!==false||r.t<asOf){o.push({...r,a:s.fee});made++}c=addD(r.t,1)}
  o.sort((a,b)=>a.f.localeCompare(b.f));return n?o.slice(0,n):o}
- const td=today();return db.students.filter(s=>s.active).map(s=>({s,amt:pers(s,td).reduce((a,r)=>a+r.a,0)})).filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt)}
+ const td=today();return db.students.filter(s=>s.active).map(s=>{const p=pers(s,td);return{s,amt:p.reduce((a,r)=>a+r.a,0),from:p.length?p[0].f:''}}).filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt)}
 function streaks(db){const o=[];db.students.filter(s=>s.active).forEach(s=>{const ds=Object.keys(db.att).filter(k=>+k.split('|')[1]===s.bid&&db.att[k][s.id]).map(k=>k.split('|')[0]).sort().reverse();let n=0;
  for(const d of ds){const v=db.att[d+'|'+s.bid][s.id];if(v==='Absent')n++;else if(v==='Holiday')continue;else break}if(n>=3)o.push({s,n})});return o.sort((a,b)=>b.n-a.n)}
 function pend(db){const td=today(),wd=WD[new Date().getDay()];return db.batches.filter(b=>b.active&&(b.days||[]).includes(wd)&&db.students.some(s=>s.active&&s.bid===b.id)&&!db.att[td+'|'+b.id])}

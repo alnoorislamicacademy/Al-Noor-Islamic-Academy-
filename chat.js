@@ -201,7 +201,7 @@ function paint(){const r=role();
  const card=r==='parent'&&[...document.querySelectorAll('#p-par [onclick]')].find(e=>/parDet\('m'\)|__chatCard/.test(e.getAttribute('onclick')));
  if(card){const id=String(PV.sid),n=unread(id),s=(META[id]&&META[id].last)||'',h=window.__chatBar(s,n);
   if(card.__h!==h){card.__h=h;card.innerHTML=h}}
- fab.hidden=r!=='parent'||!box.hidden||!!card;
+ fab.hidden=true; /* पैरेंट का पैग़ाम अब नीचे की पट्टी में */
  if(r==='teacher')badge();
  const any=r&&kids().some(k=>unread(k.id));if(!!fab.querySelector('.dot')!==!!any)any?el('i','dot',null,fab):fab.querySelector('.dot').remove()}
 window.chatList=openList;
