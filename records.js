@@ -734,14 +734,8 @@ function card(){
   const host=document.querySelector('#p-par .pp-body');
   if(!host)return;
   if(PV.tab!=='sum')return;
-  ['#nmz','#rcx'].forEach(s=>{const e=host.querySelector(s);if(e)e.remove()});
-  const sid=PV.sid,R=all()[sid]||{},days=R.namaz||{};
-  const m=today().slice(0,7),ds=Object.keys(days).filter(d=>d.startsWith(m)).sort().reverse();
-  const read=cnt(days,ds),tot=ds.length*5;
-  const d=document.createElement('div');d.id='nmz';d.className='rc';
-  d.innerHTML=`<b>🕌 ${NM()} — ${E(mname(m))}</b><div style="font-size:20px">${read} / ${tot}${tot?' ('+Math.round(read*100/tot)+'%)':''}</div>`+
-    ds.map(x=>`<div class="rrow"><span>${fdd(x)}</span><span dir="ltr">${String(days[x]).replace(/1/g,'✅').replace(/0/g,'❌')}</span></div>`).join('');
-  host.appendChild(d);
+  {const e=host.querySelector('#rcx');if(e)e.remove()}
+  const sid=PV.sid;
   const seen=(S.get(SEENK,{})[sid])||0,ms=rows(sid,'m'),nw=0;
   const x=document.createElement('div');x.id='rcx';
   x.innerHTML=(nw?`<div class="rc rnw"><b>🔴 ${nw} ${Z('نئے پیغام','नए पैग़ाम','Naye paigham','new messages')}</b></div>`:'')+
@@ -755,7 +749,7 @@ let busyP=false;
 /* पैरेंट: अब हर कुछ सेकंड में (ऐप खुला हो तो) एक ही सवाल से सब ताज़ा; pRefresh (app.js) बच्चे+हाज़िरी+फ़ीस+रिकॉर्ड साथ लाता है */
 window.onParentRecs=R=>{
   S.set(LPK,Date.now());
-  if(JSON.stringify(R)!==JSON.stringify(all())){const had=Object.keys(all()).length;S.set(RK,R);try{card()}catch(e){}try{bellDraw()}catch(e){}if(had)newNote()}
+  if(JSON.stringify(R)!==JSON.stringify(all())){const had=Object.keys(all()).length;S.set(RK,R);try{if(sess&&sess.role==='parent')renderPar()}catch(e){}try{bellDraw()}catch(e){}if(had)newNote()}
 };
 async function pull(){}
 {
@@ -783,7 +777,7 @@ async function pull(){}
     par0.apply(this,arguments);card();
     if(Date.now()-last>60000){last=Date.now();pull()}
   };
-  if(sess&&sess.role==='parent')window.renderPar();
+  
 }
 /* ---------- निसाब ट्रैकिंग (चरण 1): डेटा s.nis में, सूचियाँ db.set.nis में ---------- */
 {
@@ -1410,8 +1404,6 @@ function parHdr(){
   applyDk();fitHdr();setTimeout(fitHdr,150);setTimeout(fitHdr,700);try{document.fonts&&document.fonts.ready.then(fitHdr)}catch(e){}
 }
 applyDk();
-function phint(){const hd=document.querySelector('#p-par .pp-hd');if(!hd)return;const o=hd.querySelector('.phint');if(o)o.remove();
-hd.insertAdjacentHTML('beforeend','<div class="phint" dir="'+(LG==='ur'?'rtl':'ltr')+'">'+Z('\u06a9\u0633\u06cc \u0628\u06be\u06cc \u0688\u0628\u06d2 \u06a9\u06cc \u067e\u0648\u0631\u06cc \u062a\u0641\u0635\u06cc\u0644 \u062f\u06cc\u06a9\u06be\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0627\u0633 \u067e\u0631 \u06a9\u0644\u06a9 \u06a9\u0631\u06cc\u06ba','\u0915\u093f\u0938\u0940 \u092d\u0940 \u0921\u093f\u092c\u094d\u092c\u0947 \u0915\u0940 \u092a\u0942\u0930\u0940 \u0921\u093f\u091f\u0947\u0932 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0909\u0938 \u092a\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0947\u0902','Kisi bhi dibbe ki poori detail dekhne ke liye us par click karein','Click any box to see its full details')+'</div>')}
 function tapBox(e,tab){if(!e)return;e.classList.add('tapb');e.addEventListener('click',ev=>{if(ev.target.closest('a,button,summary,details,select,input'))return;if(tab==='mah')openMahfuzat();else ppTab(tab)})}
 function mahCard(host){const s=find(PV.sid);const o=host.querySelector('#mhc');if(o)o.remove();if(!s)return;
 const d=((all()[s.id]||{}).mah||{}).d||{},ord=k=>k.split('.').reduce((a,n)=>a*1000+ +n,0);
@@ -1434,39 +1426,39 @@ o.el.querySelector('#pn_s').innerHTML='<b>'+rd+' / '+tt+(tt?' ('+Math.round(rd*1
 o.el.querySelector('#pn_l').innerHTML=ds.map(x=>{const v=String(days[x]);return '<div class="rc"><b>'+fdd(x)+'</b><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">'+nm.map((n,i)=>'<span>'+(v[i]==='1'?'\u2705':'\u274c')+' '+n+'</span>').join('')+'</div></div>'}).join('')||'<div class="rc">\u2014</div>'};
 o.el.querySelector('#pn_m').onchange=draw;draw();done();return}
 o.el.innerHTML=hdr(KD[t][0]+' '+KD[t][1]())+(rows(sid,t).map(([k,r])=>'<div class="rc"><div class="rl">'+line(r)+'</div></div>').join('')||'<div class="rc">\u2014</div>');done()};
-function phome(host){
-if(PV.tab!=='sum')return;
-const q=s=>host.querySelector(s),RTL=LG==='ur',sid=E(String(PV.sid));
-const st=q('.pp-st'),du=q('.pp-due'),mo=q('.pp-mon .rg2'),tm=q('.pp-tm'),wa=q('a.pp-b.wa'),pic=q('#pic'),nsc=q('#nsc'),rcx=q('#rcx'),nmz=q('#nmz'),mhc=q('#mhc');
-if(!st||!du||!pic)return;
-const pay=du.querySelector('a.pp-b'),upi=du.querySelector('details'),fb=du.querySelector('b'),fl=du.querySelector('.pp-l');
-const tone=e=>e.classList.contains('ok')?'t-gr':(e.classList.contains('no')?'t-rd':'t-am');
-const pct=parseInt((mo&&mo.textContent)||'')||0,mv=mo&&/\d/.test(mo.textContent)?mo.textContent:'\u2014';
-let nr=0,nt=0;if(nmz){const cd=nmz.querySelector('div'),m=cd&&cd.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(m){nr=+m[1];nt=+m[2]}}
-const dots=nt?Math.round(nr*5/nt):0,npc=nt?Math.round(nr*100/nt):0;
-const msg=tm&&tm.children[1]?tm.children[1].textContent:'';
+function phome(host,s){
+const db=DataSrc.get(),sid=E(String(PV.sid)),td=today(),m=td.slice(0,7),rcx=host.querySelector('#rcx');
+/* हाज़िरी */
+const ts=(db.att[td+'|'+s.bid]||{})[s.id],TS={Present:['t-gr','todayP'],Absent:['t-rd','todayA'],Leave:['t-am','todayL'],Holiday:['t-am','todayH']}[ts]||['t-am','todayN'];
+const cm=agg(db).att[s.id+'_'+m],tot=cm?cm.c.P+cm.c.A+cm.c.L:0,pct=tot?Math.round(cm.c.P*100/tot):0,mv=cm?pct+'%':'\u2014';
+/* फ़ीस */
+const dl=dueList(db).find(x=>x.s.id===s.id),due=dl?dl.amt:0,lt=db.fees.filter(f=>f.sid===s.id).reduce((x,f)=>f.to>x?f.to:x,'');
+const line=dl&&dl.from?Z('بقایا: ','बक़ाया: ','Baqaya: ','Due: ')+fdd(dl.from)+Z(' سے',' से',' se',' onwards'):lt?t('nextFee')+': '+fdd(addDay(lt)):'';
+const pay=due>0?'<div id="pdp" onclick="event.stopPropagation()">'+payLink(due)+'</div>':'<div id="pdp" onclick="event.stopPropagation()"></div>';
+/* नमाज़ */
+const days=(all()[s.id]||{}).namaz||{},ds=Object.keys(days).filter(d=>d.startsWith(m)),nr=cnt(days,ds),nt=ds.length*5,dots=nt?Math.round(nr*5/nt):0;
+const namaz=nt?'<div class="pdots">'+[0,1,2,3,4].map(i=>'<i'+(i<dots?' class="on"':'')+'></i>').join('')+'</div><div class="pdn">'+nr+' / '+nt+'</div>':'<div class="pdn">'+Z('ابھی درج نہیں','अभी दर्ज नहीं','Abhi darj nahi','Not recorded yet')+'</div>';
+/* तालीमी तरक़्क़ी: गोल घेरे होम पर, पट्टियाँ "और देखें" पन्ने पर */
 const cols=['#1B8A4B','#12857F','#3A6BC8','#D99A12','#8452C4'];
-const prog=nsc?[...nsc.querySelectorAll('.rrow')].reduce((a,row,i,all)=>{if(i%2===0&&all[i+1]!==undefined||true){}return a},[]):[];
-const pr=[];if(nsc){const rr=[...nsc.querySelectorAll('.rrow')];rr.forEach(x=>{const s=x.querySelectorAll('span');if(s.length>1)pr.push([s[0].textContent,parseInt(s[1].textContent)||0])})}
-const C=(cls,lab,body,oc)=>'<div class="pdc pdt '+cls+'" onclick="'+oc+'"><div class="pdl">'+lab+'</div>'+body+'</div>';
+const pr=sum(s,db).rows.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i),n=pr.length,per=n<=5?n:n===6?3:n<=8?4:5;
+const tar=n?'<div class="pdc pdt t-wh pdtr" onclick="parTar(\''+sid+'\')"><div class="pdl">'+Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi','Learning progress')+'</div>'+
+ pr.map(([nm,v],i)=>'<div class="ppr"><b>'+E(nm)+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+v+'%"></i></span><em>'+v+'%</em></div>').join('')+
+ '<div class="phr">'+pr.map(([nm,v],i)=>'<div style="width:'+(100/per)+'%"><i style="--d:'+v*3.6+'deg;--c:'+cols[i%5]+'">'+v+'%</i>'+E(nm)+'</div>').join('')+'</div>'+
+ '<div class="pdmore">'+Z('اور دیکھیں ›','और देखें ›','Aur dekhein ›','See more ›')+'</div></div>':'';
+const ic=(f,p,nm)=>'<button class="pp-ic" type="button" onclick="'+f+'"><i>'+SV(p)+'</i><span>'+nm+'</span></button>';
+const ics=`<div class="pp-ics" id="pic">${ic(`pdfPick('${sid}')`,IC.rec,Z('PDF ڈاؤن لوڈ','PDF डाउनलोड','PDF download','Download PDF'))}${ic(`phRep('${sid}')`,IC.rep,Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report'))}${ic('openBulb()',IC.tip,BL())}${ic('openMahfuzat()',IC.mah,Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}</div>`;
 const L={a:Z('\u0622\u062c \u06a9\u06cc \u062d\u0627\u0636\u0631\u06cc','\u0906\u091c \u0915\u0940 \u0939\u093e\u091c\u093c\u093f\u0930\u0940','Aaj ki haziri','Today\'s attendance'),f:Z('\u0641\u06cc\u0633','\u092b\u093c\u0940\u0938','Fees','Fees'),m:Z('\u0627\u0633 \u0645\u06c1\u06cc\u0646\u06d2 \u06a9\u06cc \u062d\u0627\u0636\u0631\u06cc','\u0907\u0938 \u092e\u0939\u0940\u0928\u0947 \u0915\u0940 \u0939\u093e\u091c\u093c\u093f\u0930\u0940','Is mahine ki haziri','This month\'s attendance'),u:Z('\u0627\u0633\u062a\u0627\u062f \u06a9\u0627 \u067e\u06cc\u063a\u0627\u0645','\u0909\u0938\u094d\u0924\u093e\u0926 \u0915\u093e \u092a\u0948\u0917\u093c\u093e\u092e','Ustaad ka paigham','Teacher\'s message'),p:Z('\u062a\u0639\u0644\u06cc\u0645\u06cc \u062a\u0631\u0642\u06cc','\u0924\u093e\u0932\u0940\u092e\u0940 \u0924\u0930\u0915\u093c\u094d\u0915\u093c\u0940','Taleemi taraqqi','Learning progress')};
-const h='<div class="pd" dir="'+(RTL?'rtl':'ltr')+'"><div id="pdi"></div>'+
-C(tone(st),Z('حاضری','हाज़िरी','Haziri','Attendance'),'<div class="pdv">'+st.textContent+'</div><div class="pdl">'+L.m+': '+mv+'</div><div class="pbar"><i style="width:'+pct+'%"></i></div>',"ppTab('att')")+
-C(tone(du),L.f,'<div class="pdv">'+(fb?fb.textContent:'')+'</div>'+(fl?'<div class="pdl">'+fl.textContent+'</div>':'')+'<div id="pdp" onclick="event.stopPropagation()"></div>',"ppTab('fee')")+
-'<div class="pdnh">'+C('t-bl',(typeof NM==='function'?NM():'')||'',(function(){let d='';for(let i=0;i<5;i++)d+='<i'+(i<dots?' class="on"':'')+'></i>';return '<div class="pdots">'+d+'</div><div class="pdn">'+nr+' / '+nt+'</div>'})(),"parDet('nmz')")+'</div>'+
-(pr.length?C('t-wh pdtr',L.p,pr.map((x,i)=>'<div class="ppr"><b>'+x[0]+'</b><span class="pbar" style="--c:'+cols[i%5]+'"><i style="width:'+x[1]+'%"></i></span><em>'+x[1]+'%</em></div>').join('')+'<div class="pdmore">'+Z('اور دیکھیں ›','और देखें ›','Aur dekhein ›','See more ›')+'</div>',"parTar('"+sid+"')"):'')+
-'<div id="pdx"></div><div class="pdchat" role="button" tabindex="0" onclick="__chatCard()">'+__chatBar('',0)+'</div></div>';
-host.innerHTML=h;
-host.querySelector('#pdi').replaceWith(pic);
-const pp=host.querySelector('#pdp');if(pay)pp.appendChild(pay);if(upi)pp.appendChild(upi);
+host.innerHTML='<div class="pd" dir="'+(LG==='ur'?'rtl':'ltr')+'">'+ics+
+ '<div class="pdc pdt '+(due>0?'t-rd':'t-gr')+' phfee" onclick="ppTab(\'fee\')"><div class="pdv">'+(due>0?t('fDue')+' '+inr(due):t('feeOk'))+'</div>'+(line?'<div class="pdl">'+line+'</div>':'')+pay+'</div>'+
+ '<div class="phg"><div class="pdc pdt '+TS[0]+'" onclick="ppTab(\'att\')"><div class="pdl">'+Z('حاضری','हाज़िरी','Haziri','Attendance')+'</div><div class="pdv">'+t(TS[1])+'</div><div class="pdl">'+L.m+': '+mv+'</div><div class="pbar"><i style="width:'+pct+'%"></i></div></div>'+
+ '<div class="pdnh"><div class="pdc pdt t-bl" onclick="parDet(\'nmz\')"><div class="pdl">'+NM()+'</div>'+namaz+'</div></div></div>'+
+ tar+'<div id="pdx"></div></div>';
+const fee=host.querySelector('.phfee'),btn=(cls,html,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=html;b.onclick=e=>{e.stopPropagation();fn()};fee.appendChild(b);return b};
+btn('phrc','<span>🧾</span>'+Z('سب رسیدیں','सब रसीदें','Sab raseedein','All receipts')+' ›',()=>ppTab('fee'));
+if(due>0)btn('phq','<svg viewBox="0 0 21 21"><path d="M0 0h8v8H0zm2 2v4h4V2zM13 0h8v8h-8zm2 2v4h4V2zM0 13h8v8H0zm2 2v4h4v-4zM10 0h2v5h-2zM10 7h2v5H7v-2h3zM0 10h5v2H0zM14 10h7v2h-7zM10 14h3v3h-3zM15 14h2v2h-2zM18 16h3v5h-3zM10 19h6v2h-6z"/></svg>',phQR).setAttribute('aria-label','QR');
 const x=host.querySelector('#pdx');
 if(rcx){[...rcx.querySelectorAll(':scope>.rc')].forEach(b=>{const bb=b.querySelector('b');const tx=bb?bb.textContent:'';for(const t in KD){if(tx.indexOf(KD[t][0])>-1){b.classList.add('pdt');b.setAttribute('onclick',"parDet('"+t+"')");break}}});x.appendChild(rcx)}
-if(mhc){mhc.classList.add('pdt');x.appendChild(mhc)}
 }
-/* उस्ताद से बात: message box जैसी पट्टी (chat.js भी यही बनाता है) */
-window.__chatBar=(last,n)=>{const T=(u,h,r,e)=>({ur:u,hi:h,ro:r,en:e})[LG];
-return '<div class="pch"><b>'+T('استاد سے بات','उस्ताद से बात','Ustad se baat','Talk to Ustad')+'</b>'+(n?'<em>'+n+'</em>':'')+'</div>'+(last?'<div class="pcl" dir="auto">'+E(last)+'</div>':'')+
-'<div class="pci"><span>'+T('اپنا پیغام یہاں لکھیں…','अपना पैग़ाम यहाँ लिखें…','Apna paigham yahan likhein…','Type your message…')+'</span><i><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6z"/></svg></i></div>'};
 /* पढ़ाई की तरक़्क़ी का पूरा पन्ना: सारे प्रतिशत + औसत */
 window.parTar=sid=>{const o=mkOv('tar',null,()=>{});if(!o)return;const c=document.querySelector('#p-par .pdtr'),m=document.querySelector('#p-par #mtc');
 const b=c?c.cloneNode(true):null;if(b){b.removeAttribute('onclick');const x=b.querySelector('.pdmore');if(x)x.remove()}
@@ -1474,14 +1466,12 @@ o.el.innerHTML=hdr('📈 '+Z('تعلیمی ترقی','तालीमी तर�
 o.el.querySelector('.rx').onclick=o.close};
 /* ---------- पेरेंट होम: बच्चा चुनने का पॉपअप, बैनर, नई तरतीब, गोल घेरे ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
-body.prl #p-par .pp .pp-hd{display:flex!important;align-items:center;gap:8px;background:#14532d!important;color:#fff!important;margin:0 0 8px;border:0;border-bottom:3px solid #c9a441;border-radius:0 0 14px 14px}
-#p-par .pp-hd .kname{flex:1}
 .phk,.phc{background:none;border:0;color:inherit;font:inherit;min-height:44px;cursor:pointer}
 .phc{min-width:44px;position:relative}.phc svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
 .phc em{position:absolute;top:2px;right:0;background:#c0261c;color:#fff;border-radius:10px;font:700 11px sans-serif;padding:1px 5px}.phc em:empty{display:none}
 .phb{display:block;width:100%;border-radius:12px;margin-bottom:8px}
 .phg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#p-par .pdchat,#p-par .pdtr .ppr,.phr{display:none}
+#p-par .pdtr .ppr,.phr{display:none}
 #p-par .phr{display:flex;flex-wrap:wrap;justify-content:center;row-gap:10px}
 .phr div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11px;padding:0 2px;box-sizing:border-box}
 .phr i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(var(--c) var(--d),#e8e2cc 0);color:#14281f;font:700 12px sans-serif}
@@ -1489,11 +1479,9 @@ body.prl #p-par .pp .pp-hd{display:flex!important;align-items:center;gap:8px;bac
 .phm>div{background:#fff;border-radius:14px;padding:12px;width:min(300px,86vw);max-height:80vh;overflow:auto}
 .phm button{display:block;width:100%;min-height:48px;margin:6px 0;border:1.5px solid #c9a24a;border-radius:10px;background:#fff;color:#14532d;font-family:inherit;font-size:16px;font-weight:700}
 .phm button.on{background:#14532d;color:#fff}
-body.prl #p-par .pp .pp-hd{display:none!important}
 #hb .phk img{width:22px;height:22px;border-radius:50%;object-fit:cover}
 #p-par .phfee{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding-top:8px;padding-bottom:8px}
 #p-par .phfee>*{grid-column:1;margin:0}
-#p-par .phfee>.pdl:first-child,#p-par .phfee details{display:none}
 #p-par .phfee #pdp{grid-column:2;grid-row:1/span 3;margin-right:14px}
 #p-par .phfee #pdp a{margin:0;padding:8px 16px;min-height:44px;width:auto;display:flex;align-items:center;white-space:nowrap}
 #n-msg.new i{position:relative}#n-msg.new i::after{content:'';position:absolute;top:0;right:-4px;width:10px;height:10px;border-radius:50%;background:#d6281c}
@@ -1546,10 +1534,6 @@ window.phRep=async sid=>{const o=mkOv('phrep',null,()=>{});if(!o)return;await lo
 function phPick(){const m=document.createElement('div');m.className='phm';m.onclick=()=>m.remove();const b=document.createElement('div');
  childrenOf(DataSrc.get(),sess.mobile).forEach(k=>{const x=document.createElement('button');x.type='button';x.textContent=k.name;if(k.id===PV.sid)x.className='on';x.onclick=()=>{m.remove();PV={sid:k.id,m:null,open:false,tab:PV.tab};window.renderPar()};b.appendChild(x)});
  m.appendChild(b);document.body.appendChild(m)}
-function phTop(){const hd=document.querySelector('#p-par .pp-hd'),kn=hd&&hd.querySelector('.kname');if(!kn)return;
- const sel=kn.querySelector('select');
- if(sel){const b=document.createElement('button');b.type='button';b.className='phk';b.textContent=sel.options[sel.selectedIndex].text+' ▾';b.onclick=phPick;sel.replaceWith(b)}
- phHead();}
 function phHead(){const hd=$('hd'),hb=$('hb');if(!hd||!hb)return;let c=hd.querySelector('.phk');
  if(!sess||sess.role!=='parent'){if(c)c.remove();return}
  const k=childrenOf(DataSrc.get(),sess.mobile),s=k.find(x=>x.id===PV.sid);if(!s)return;
@@ -1563,43 +1547,17 @@ function phNav(){const nv=$('nav');if(!sess||sess.role!=='parent'||!nv.lastEleme
  const u=b.querySelector('u'),tx=Z('میسج','मैसेज','Message','Message');if(u.textContent!==tx)u.textContent=tx;
  const n=!!document.querySelector('#cfab .dot');if(b.classList.contains('new')!==n)b.classList.toggle('new',n)}
 {const go=()=>{phHead();phNav()},ob=new MutationObserver(go);['hb','nav','p-par'].forEach(i=>ob.observe($(i),{childList:true,subtree:true}));setInterval(phNav,4000)}
-const due=f=>!!f.querySelector('#pdp>a');
-function phLay(host){
- const pd=host.querySelector('.pd'),pic=host.querySelector('#pic');if(!pd||!pic)return;
- const c=[...pd.children].filter(e=>e.classList.contains('pdc')),att=c[0],fee=c[1],nm=pd.querySelector('.pdnh');
- if(att&&fee&&nm){const g=document.createElement('div');g.className='phg';pic.after(fee,g);g.append(att,nm)}
- const d=dueList(DataSrc.get()).find(x=>x.s.id===PV.sid);
- if(d&&d.from&&fee){let l=fee.querySelector(':scope>.pdl ~ .pdl');if(!l){l=document.createElement('div');l.className='pdl';fee.querySelector('.pdv').after(l)}
-  l.textContent=Z('بقایا: ','बक़ाया: ','Baqaya: ','Due: ')+fdd(d.from)+Z(' سے',' से',' se',' onwards')}
- if(fee){const r=document.createElement('button');r.type='button';r.className='phrc';r.innerHTML='<span>🧾</span>'+Z('سب رسیدیں','सब रसीदें','Sab raseedein','All receipts')+' ›';r.onclick=e=>{e.stopPropagation();ppTab('fee')};fee.appendChild(r)}
- if(fee){fee.classList.add('phfee');if(due(fee)){const q=document.createElement('button');q.type='button';q.className='phq';q.setAttribute('aria-label','QR');q.innerHTML='<svg viewBox="0 0 21 21"><path d="M0 0h8v8H0zm2 2v4h4V2zM13 0h8v8h-8zm2 2v4h4V2zM0 13h8v8H0zm2 2v4h4v-4zM10 0h2v5h-2zM10 7h2v5H7v-2h3zM0 10h5v2H0zM14 10h7v2h-7zM10 14h3v3h-3zM15 14h2v2h-2zM18 16h3v5h-3zM10 19h6v2h-6z"/></svg>';q.onclick=e=>{e.stopPropagation();phQR()};fee.appendChild(q)}}
- const nd=nm&&nm.querySelector('.pdn');if(nd&&/\/ *0$/.test(nd.textContent)){nm.querySelector('.pdots').remove();nd.textContent=Z('ابھی درج نہیں','अभी दर्ज नहीं','Abhi darj nahi','Not recorded yet')}
- const tr=pd.querySelector('.pdtr');if(!tr)return;
- const rows=[...tr.querySelectorAll('.ppr')],n=rows.length,cols=n<=5?n:n===6?3:n<=8?4:5,r=document.createElement('div');r.className='phr';
- rows.forEach(x=>{const p=parseInt(x.querySelector('em').textContent)||0,q=document.createElement('div');q.style.width=(100/cols)+'%';
-  q.innerHTML='<i style="--d:'+p*3.6+'deg;--c:'+x.querySelector('.pbar').style.getPropertyValue('--c')+'">'+p+'%</i>'+x.querySelector('b').innerHTML;r.appendChild(q)});
- tr.insertBefore(r,tr.querySelector('.pdmore'))}
 const rp0=window.renderPar;
 window.renderPar=function(){
   rp0.apply(this,arguments);
   if(!sess||sess.role!=='parent')return;
-  parHdr();phTop();
+  parHdr();phHead();
   {const h0=document.querySelector('#p-par .pp-body');if(h0&&PV.tab!=='sum')backBar(h0)}
   if(PV.tab!=='sum')return;
   const host=document.querySelector('#p-par .pp-body'),s=find(PV.sid);if(!host||!s)return;
-  ['#nsc','#pic'].forEach(q=>{const e=host.querySelector(q);if(e)e.remove()});
-  const ic=(f,p,n)=>`<button class="pp-ic" type="button" onclick="${f}"><i>${SV(p)}</i><span>${n}</span></button>`,
-   sid=E(String(PV.sid));
-  const tb=host.querySelector('.pp-tabs');
-  const ics=`<div class="pp-ics" id="pic">${ic(`pdfPick('${sid}')`,IC.rec,Z('PDF ڈاؤن لوڈ','PDF डाउनलोड','PDF download','Download PDF'))}${ic(`phRep('${sid}')`,IC.rep,Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report'))}${ic('openBulb()',IC.tip,BL())}${ic('openMahfuzat()',IC.mah,Z('محفوظات','महफ़ूज़ात','Mahfuzat','Mahfuzat'))}</div>`;
-  (tb||host).insertAdjacentHTML(tb?'afterend':'afterbegin',ics);
-  const nsc=`<div class="rc" id="nsc"><b>🗂️ ${Z('تعلیمی ترقی','तालीमी तरक़्क़ी','Taleemi taraqqi')}</b>${sum(s,DataSrc.get()).rows.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([n,v])=>`<div class="rrow"><span>${n}</span><span>${v}%</span></div><progress value="${v}" max="100" style="width:100%"></progress>`).join('')}${send(s.id)}</div>`,
-   tm=host.querySelector('#ptm');
-  tm?tm.insertAdjacentHTML('afterend',nsc):host.insertAdjacentHTML('beforeend',nsc);
-  mahCard(host);phome(host);mCard(host);window.__hzCard&&window.__hzCard(host,s);
-  phLay(host);
+  phome(host,s);mahCard(host);mCard(host);window.__hzCard&&window.__hzCard(host,s);
 };
-if(sess&&sess.role==='parent')window.renderPar();
+
 const or0=window.openRec;
 window.openRec=function(t){
   or0.apply(this,arguments);

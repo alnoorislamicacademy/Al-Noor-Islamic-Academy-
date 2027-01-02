@@ -422,6 +422,8 @@ function showRcps(ids){const db=DataSrc.get(),fs=ids.map(id=>db.fees.find(x=>x.i
  d.innerHTML=fs.map(sheet).join('')+`<div class="np" style="max-width:420px;margin:12px auto"><button class="btn" onclick="window.print()">🖨️ ${t('print')}</button><button class="btn alt" onclick="document.getElementById('rcp').remove()">${t('close')}</button></div>`;
  document.body.appendChild(d);guard();d.querySelectorAll('.lg-img').forEach(i=>i.src=LOGO)}
 function ppTab(x){PV.tab=x;PV.fs=0;renderPar();const e=$('p-par');if(e)e.scrollTop=0}
+/* फ़ीस भरने का हरा बटन (होम और फ़ीस पन्ना दोनों में) */
+function payLink(due){return `<a class="pp-b pri" href="upi://pay?pa=${UPI_ID}&pn=Al%20Noor%20Islamic%20Academy&cu=INR${due>0?'&am='+due:''}">${W('فیس ادا کریں','फ़ीस पे करें','Fees Pay Karein')}</a>`}
 function renderPar(){
  const db=DataSrc.get(),kids=childrenOf(db,sess.mobile),A=agg(db);
  if(!kids.length){$('p-par').innerHTML=`<div class="pg"><div class="hsm"><b>${t('salam')}</b></div><div class="cd">${t('noKid')}</div></div>`;return}
@@ -432,25 +434,18 @@ function renderPar(){
  const all=Object.keys(A.att).filter(x=>x.startsWith(k.id+'_')).map(x=>A.att[x]),tot={P:0,A:0,L:0,H:0};all.forEach(o=>{for(const c in tot)tot[c]+=o.c[c]});
  const fees=db.fees.filter(f=>f.sid===k.id).sort((a,b)=>b.from.localeCompare(a.from)),paid=fees.reduce((a,f)=>a+f.paid,0),dl=dueList(db).find(x=>x.s.id===k.id),due=dl?dl.amt:0; /* टीचर की सूची वाला ही हिसाब */
  const lt=fees.reduce((x,f)=>f.to>x?f.to:x,''),nxt=lt?addDay(lt):'',late=false,fb=due>0||late;
- const ts=(db.att[td+'|'+k.bid]||{})[k.id],TS={Present:['ok','✅','todayP'],Absent:['no','❌','todayA'],Leave:['mid','📝','todayL'],Holiday:['mid','🌴','todayH']}[ts]||['nu','⏳','todayN'];
- const pct=o=>o?((o.c.P+o.c.A+o.c.L)?Math.round(o.c.P*100/(o.c.P+o.c.A+o.c.L)):0):null,mon=pct(cm),mm=pct(ad);
+  const pct=o=>o?((o.c.P+o.c.A+o.c.L)?Math.round(o.c.P*100/(o.c.P+o.c.A+o.c.L)):0):null,mm=pct(ad);
  let pr={};try{pr=JSON.parse(localStorage.getItem(EDU_KEY))||{}}catch(e){}
- const msg=S.get('alnoor_msg',''),wa=waLink(db.set.phone,t('waHi').replace('{n}',k.name));
- const hint=S.get('alnoor_hint_p',false)?'':hintOnce('alnoor_hint_p','hintP');
- const tab=['sum','att','fee'].includes(PV.tab)?PV.tab:'sum';
+   const tab=['sum','att','fee'].includes(PV.tab)?PV.tab:'sum';
  const card=(n,l,c)=>`<div class="pp-c ctr"><b class="pp-n ${c||''}">${n}</b><div class="pp-l">${l}</div></div>`;
  const pcCls=v=>v==null?'':v>=75?'ok':'bad',pctCard=v=>card(v==null?'—':v+'%',t('monAtt'),pcCls(v));
- /* फ़ीस भरने का हरा बटन + नीचे QR / UPI ID (बटन न चले तो) */
- const payBtn=`<a class="pp-b pri" href="upi://pay?pa=${UPI_ID}&pn=Al%20Noor%20Islamic%20Academy&cu=INR${due>0?'&am='+due:''}">${W('فیس ادا کریں','फ़ीस पे करें','Fees Pay Karein')}</a>`,
-  payDet=`<details class="pp-c pp-upi"><summary>${W('QR / UPI ID','QR / UPI ID','QR / UPI ID')}</summary><div class="ctr" style="text-align:center"><img src="${UPI_QR}" alt="UPI QR" style="width:150px;height:150px"><p dir="ltr" style="user-select:all;font-weight:700;margin:0">${UPI_ID}</p><button class="pp-b" style="margin-top:6px" onclick="copyUpi(this)">${W('UPI ID کاپی کریں','UPI ID कॉपी करें','UPI ID Copy Karein')}</button><p class="pp-l" style="margin:6px 0 0">${W('بٹن نہ چلے تو ID کاپی کرکے اپنی UPI ایپ سے بھیجیں، پھر اسکرین شاٹ واٹس ایپ کریں۔','बटन न चले तो ID कॉपी करके अपने UPI ऐप से भेजें, फिर स्क्रीनशॉट WhatsApp करें।','Button na chale to ID copy karke apne UPI app se bhejein, phir screenshot WhatsApp karein.')}</p></div></details>`,payBlk=payBtn+payDet;
+ const payBtn=payLink(due),
+   payDet=`<details class="pp-c pp-upi"><summary>${W('QR / UPI ID','QR / UPI ID','QR / UPI ID')}</summary><div class="ctr" style="text-align:center"><img src="${UPI_QR}" alt="UPI QR" style="width:150px;height:150px"><p dir="ltr" style="user-select:all;font-weight:700;margin:0">${UPI_ID}</p><button class="pp-b" style="margin-top:6px" onclick="copyUpi(this)">${W('UPI ID کاپی کریں','UPI ID कॉपी करें','UPI ID Copy Karein')}</button><p class="pp-l" style="margin:6px 0 0">${W('بٹن نہ چلے تو ID کاپی کرکے اپنی UPI ایپ سے بھیجیں، پھر اسکرین شاٹ واٹس ایپ کریں۔','बटन न चले तो ID कॉपी करके अपने UPI ऐप से भेजें, फिर स्क्रीनशॉट WhatsApp करें।','Button na chale to ID copy karke apne UPI app se bhejein, phir screenshot WhatsApp karein.')}</p></div></details>`,payBlk=payBtn+payDet;
  const ring=(v,a,b)=>`<div class="pp-ring"><div class="rg" style="width:${a}px;height:${a}px;background:conic-gradient(#14532d ${(v||0)*3.6}deg,#e5dfc9 0)"><div class="rg2" style="width:${b}px;height:${b}px">${v==null?'—':v+'%'}</div></div><span style="font-size:13px">${t('monAtt')}</span></div>`;
  let body='';
  if(tab==='sum'){
-  body=`${hint}<div class="pp-c ctr pp-st ${TS[0]}">${t(TS[2])}</div>
-  <div class="pp-c ctr pp-due ${fb?'no':'ok'}"><b>${due>0?t('fDue')+' '+inr(due):late?t('late'):t('feeOk')}</b>${nxt?`<div class="pp-l">${t('nextFee')}: ${fdd(nxt)}</div>`:''}${fb?payBtn+payDet:''}</div>
-  <div class="pp-c pp-mon">${ring(mon,62,48)}</div>
-  <a class="pp-b wa" href="${wa}" target="_blank" rel="noopener">${t('waBtn')}</a>`;
- }else if(tab==='att'){
+   body=''; /* होम सीधे records.js का phome() बनाता है */
+  }else if(tab==='att'){
   body=`<div class="pp-g pp-g2">${card(tot.P,t('hP'))}${card(tot.A,t('hA'),'rd2')}${card(tot.L,t('hL'))}${card(tot.H,t('hH'),'gy')}</div>
   <div class="pp-c" style="padding:8px 6px">${months.length?`<div class="pp-sel"><select onchange="PV.m=this.value;renderPar()">${months.map(x=>`<option value="${x}" ${x===m?'selected':''}>${mname(x)}</option>`).join('')}</select></div>`:`<div class="ctr pp-l" style="text-align:center">${t('noRec')}</div>`}${ad?ring(mm,60,44):''}</div>
   ${ad?`<div class="pp-c" style="padding:6px"><div class="chips" dir="ltr">${Object.keys(ad.d).sort().map(d=>`<span class="${ad.d[d]}">${+d}<br>${ad.d[d]}</span>`).join('')}</div><div class="pp-l" style="text-align:center">${t('hP')} ${ad.c.P} · ${t('hA')} ${ad.c.A} · ${t('hL')} ${ad.c.L}</div></div>`:''}`;
@@ -465,8 +460,7 @@ function renderPar(){
   <button class="pp-b pri" onclick="ppPdf('rec')">${W('چنی ہوئی رسیدیں (ہر رسید الگ صفحہ)','चुनी हुई रसीदें (हर रसीद अलग पेज)','Chuni hui raseedein (har raseed alag page)')}</button><button class="pp-b" onclick="ppPdf('stm')">${W('📄 چنے ہوئے مہینے — ایک اسٹیٹمنٹ (کم صفحات)','📄 चुने हुए महीने — एक स्टेटमेंट (कम पेज)','📄 Chune hue mahine — ek statement (kam page)')}</button><button class="pp-b pri" onclick="ppFull()">${W('📚 مکمل اسٹیٹمنٹ (شروع سے آخر تک)','📚 पूरा स्टेटमेंट (A से Z सारा रिकॉर्ड)','📚 Poora statement (A se Z sara record)')}</button>`;
  }
  const TB=[['sum',t('pSum')],['att',t('nAtt')],['fee',t('fee')]];
- $('p-par').innerHTML=`<div class="pp"><div class="pp-hd${kids.length>1||!k.active?'':' one'}"><div class="kname">${kids.length>1?`<select onchange="PV={sid:+this.value,m:null,open:false,tab:PV.tab};renderPar()">${kids.map(x=>`<option value="${x.id}" ${x.id===k.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>`:E(k.name)+(k.active?'':' <span class="bad">'+t('inact')+'</span>')}</div></div>
- <div class="pp-body"><div class="pp-tabs">${TB.map(x=>`<button class="${x[0]===tab?'on':''}" onclick="ppTab('${x[0]}')">${x[1]}</button>`).join('')}</div>${body}</div></div>`;
+ $('p-par').innerHTML=`<div class="pp"><div class="pp-body"><div class="pp-tabs">${TB.map(x=>`<button class="${x[0]===tab?'on':''}" onclick="ppTab('${x[0]}')">${x[1]}</button>`).join('')}</div>${body}</div></div>`;
  {const fl=$('ppfl');if(fl&&PV.fs)fl.scrollTop=PV.fs}}
 
 /* ---------- टीचर डैशबोर्ड ---------- */
@@ -1168,9 +1162,10 @@ setPin=async function(m){
  ACL.at=0;await aclLoad(true);renderAcc()};
 
 /* ---------- शुरुआत ---------- */
-(function(){document.querySelectorAll('.lg-img').forEach(i=>i.src=LOGO);applyL();pushLang();
+/* ऐप की शुरुआत: index.html सारी फ़ाइलें load होने के बाद इसे चलाता है */
+window.appBoot=function(){document.querySelectorAll('.lg-img').forEach(i=>i.src=LOGO);applyL();pushLang();
   const s=SS.get();if(s&&(s.role==='parent'||s.role==='teacher'&&(fbOn()||Auth.hasTeacher())))enter(s.role,s.mobile);else enter('guest');
- if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})};
 
 /* fee.html के नंबर + PIN बॉक्स से सीधा पैरेंट लॉग-इन */
 ;(function(){

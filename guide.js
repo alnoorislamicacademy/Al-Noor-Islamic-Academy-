@@ -376,7 +376,6 @@ async function parentTour(my) {
   ]);
   if (!alive(my)) return;
 
-  await say(my, Q + '.pdc[onclick="__chatCard()"]', 'यह पैग़ाम का डिब्बा है। इसे दबाकर आप अल-नूर इस्लामिक अकादमी से चैट कर सकते हैं।');
   if (!alive(my)) return;
 
   var rx = D.querySelector(Q + '#pdx .pdt[onclick^="parDet("]');

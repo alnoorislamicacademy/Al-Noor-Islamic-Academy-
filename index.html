@@ -27,7 +27,7 @@ fetch('manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).cat
 </head>
 <body>
 
-<div id="login"><div class="box">
+<div id="login" hidden><div class="box">
  <button class="bk" onclick="phoneBack()">←</button>
  <div class="bsm" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
  <img class="logo lg-img" alt="Al Noor Islamic Academy">
@@ -76,5 +76,6 @@ fetch('manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).cat
 <script src="chat.js"></script>
 <script src="dakhla.js"></script>
 <script src="namaz.js"></script>
+<script>appBoot()</script>
 </body>
 </html>
