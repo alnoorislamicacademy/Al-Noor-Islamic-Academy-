@@ -1303,7 +1303,7 @@ window.pdfPick=sid=>{
   T.push(['child',Z('بچے کی رپورٹ','बच्चे की रिपोर्ट','Bachche ki report','Child report')]);
   const ms=new Set(HM(sid));
   Object.keys(DataSrc.get().att||{}).forEach(k=>ms.add(k.slice(0,7)));
-  DataSrc.get().fees.filter(f=>String(f.sid)===String(sid)).forEach(f=>ms.add(String(f.date||f.from).slice(0,7)));
+  DataSrc.get().fees.filter(f=>String(f.sid)===String(famId(sid))).forEach(f=>ms.add(String(f.date||f.from).slice(0,7)));
   const row='display:flex;gap:12px;align-items:center;margin:6px 0;padding-top:0;padding-bottom:0;min-height:45px',box='width:22px;height:22px;flex:none';
   o.el.innerHTML=hdr(Z('PDF ڈاؤن لوڈ','PDF डाउनलोड','PDF download','Download PDF'))+
     `<select id="pk_m" class="rf"><option value="">${Z('سارے مہینے','सारे महीने','Saare mahine','All months')}</option>${[...ms].filter(Boolean).sort().reverse().map(m=>`<option value="${m}">${E(mname(m))}</option>`).join('')}</select>`+
@@ -1339,7 +1339,7 @@ const pdfMake=async(sid,sel,mon,N)=>{
     }
     if(k==='prog')return tbl([N.prog,'%'],sum(s,db).rows.map(([n,v])=>[n,v+'%']));
     if(k==='fee'){
-      const f=db.fees.filter(x=>String(x.sid)===String(sid)&&inM(x.date||x.from)).sort((a,b)=>String(b.from).localeCompare(String(a.from))),due=dueList(db).find(x=>String(x.s.id)===String(sid));
+      const f=db.fees.filter(x=>String(x.sid)===String(famId(sid))&&inM(x.date||x.from)).sort((a,b)=>String(b.from).localeCompare(String(a.from))),due=dueList(db).find(x=>String(x.s.id)===String((db.students.find(s=>String(s.id)===String(sid))||{}).par||sid));
       return `<p>${Z('جمع','जमा','Jama','Paid')}: <b>₹${f.reduce((a,x)=>a+(+x.paid||0),0)}</b> · ${Z('باقی','बाक़ी','Baaqi','Due')}: <b>₹${due?due.amt:0}</b></p>`+
         tbl([Z('رسید','रसीद','Raseed','Receipt'),Z('مدت','अवधि','Muddat','Period'),Z('فیس','फ़ीस','Fees','Fee'),Z('رعایت','छूट','Chhoot','Discount'),Z('جمع','जमा','Jama','Paid'),date],f.map(x=>[x.id,fdd(x.from)+' – '+fdd(x.to),'₹'+x.amount,'₹'+(x.dis||0),'₹'+x.paid,fdd(x.date)]));
     }
@@ -1429,7 +1429,7 @@ const db=DataSrc.get(),sid=E(String(PV.sid)),td=today(),m=td.slice(0,7),rcx=host
 const ts=(db.att[td+'|'+s.bid]||{})[s.id],TS={Present:['t-gr','todayP'],Absent:['t-rd','todayA'],Leave:['t-am','todayL'],Holiday:['t-am','todayH']}[ts]||['t-am','todayN'];
 const cm=agg(db).att[s.id+'_'+m],tot=cm?cm.c.P+cm.c.A+cm.c.L:0,pct=tot?Math.round(cm.c.P*100/tot):0,mv=cm?pct+'%':'\u2014';
 /* फ़ीस */
-const dl=dueList(db).find(x=>x.s.id===s.id),due=dl?dl.amt:0,lt=db.fees.filter(f=>f.sid===s.id).reduce((x,f)=>f.to>x?f.to:x,'');
+const dl=dueList(db).find(x=>x.s.id==(s.par||s.id)),due=dl?dl.amt:0,lt=db.fees.filter(f=>String(f.sid)===String(famId(s.id))).reduce((x,f)=>f.to>x?f.to:x,'');
 const line=dl&&dl.from?Z('بقایا: ','बक़ाया: ','Baqaya: ','Due: ')+fdd(dl.from)+Z(' سے',' से',' se',' onwards'):lt?t('nextFee')+': '+fdd(addDay(lt)):'';
 const pay=due>0?'<div id="pdp" onclick="event.stopPropagation()">'+payLink(due)+'</div>':'<div id="pdp" onclick="event.stopPropagation()"></div>';
 /* नमाज़ */

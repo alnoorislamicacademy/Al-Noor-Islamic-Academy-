@@ -420,6 +420,8 @@ function showRcps(ids){const db=DataSrc.get(),fs=ids.map(id=>db.fees.find(x=>x.i
 function ppTab(x){PV.tab=x;PV.fs=0;renderPar();const e=$('p-par');if(e)e.scrollTop=0}
 /* फ़ीस भरने का हरा बटन (होम और फ़ीस पन्ना दोनों में) */
 function payLink(due){return `<a class="pp-b pri" href="upi://pay?pa=${UPI_ID}&pn=Al%20Noor%20Islamic%20Academy&cu=INR${due>0?'&am='+due:''}">${W('فیس ادا کریں','फ़ीस पे करें','Fees Pay Karein')}</a>`}
+/* fees ke liye family ka mukhya bachcha (baaki har cheez har bachche ki alag) */
+function famId(sid){const L=DataSrc.get().students,s=L.find(x=>String(x.id)===String(sid)),h=s&&s.par&&L.find(x=>String(x.id)===String(s.par));return h?h.id:sid}
 function renderPar(){
  const db=DataSrc.get(),kids=childrenOf(db,sess.mobile),A=agg(db);
  if(!kids.length){$('p-par').innerHTML=`<div class="pg"><div class="hsm"><b>${t('salam')}</b></div><div class="cd">${t('noKid')}</div></div>`;return}
@@ -428,7 +430,7 @@ function renderPar(){
  const months=[...new Set([...Object.keys(A.att),...Object.keys(A.fee)].filter(x=>x.startsWith(k.id+'_')).map(x=>x.split('_')[1]))].sort().reverse();
  const m=PV.m&&months.includes(PV.m)?PV.m:months[0],ad=A.att[k.id+'_'+m],cm=A.att[k.id+'_'+td.slice(0,7)];
  const all=Object.keys(A.att).filter(x=>x.startsWith(k.id+'_')).map(x=>A.att[x]),tot={P:0,A:0,L:0,H:0};all.forEach(o=>{for(const c in tot)tot[c]+=o.c[c]});
- const fees=db.fees.filter(f=>f.sid===k.id).sort((a,b)=>b.from.localeCompare(a.from)),paid=fees.reduce((a,f)=>a+f.paid,0),dl=dueList(db).find(x=>x.s.id===k.id),due=dl?dl.amt:0; /* टीचर की सूची वाला ही हिसाब */
+ const hd=db.students.find(x=>x.id==famId(k.id))||k,fees=db.fees.filter(f=>String(f.sid)===String(hd.id)).sort((a,b)=>b.from.localeCompare(a.from)),paid=fees.reduce((a,f)=>a+f.paid,0),dl=dueList(db).find(x=>x.s.id==(k.par||k.id)),due=dl?dl.amt:0; /* टीचर की सूची वाला ही हिसाब */
  const lt=fees.reduce((x,f)=>f.to>x?f.to:x,''),nxt=lt?addDay(lt):'',late=false,fb=due>0||late;
   const pct=o=>o?((o.c.P+o.c.A+o.c.L)?Math.round(o.c.P*100/(o.c.P+o.c.A+o.c.L)):0):null,mm=pct(ad);
  let pr={};try{pr=JSON.parse(localStorage.getItem(EDU_KEY))||{}}catch(e){}
@@ -452,7 +454,7 @@ function renderPar(){
   const ph=KPH()[k.id];
    body=`<div style="text-align:center">${ph?`<img src="${E(ph)}" alt="" style="width:90px;height:110px;object-fit:cover;border-radius:10px">`:''}<b style="display:block">${E(k.name)}</b></div><div class="pp-g pp-g2"><div class="pp-c ctr gr"><b class="pp-n">${inr(paid)}</b><div class="pp-l">${t('fTot')}</div></div><div class="pp-c ctr rd"><b class="pp-n">${inr(due)}</b><div class="pp-l">${t('fDue')}</div></div></div>
   ${payBlk}
-  <div class="pp-l" style="text-align:center">${t('bat')} ${E(bn)} · ${t('adm')} ${fdd(k.start)} · ${t('mf')} ${inr(k.fee)}</div>
+  <div class="pp-l" style="text-align:center">${t('bat')} ${E(bn)} · ${t('adm')} ${fdd(k.start)} · ${t('mf')} ${inr(hd.fee)}</div>
   <div class="pp-c" style="padding:6px 8px"><div class="pp-selrow" onclick="ppSelAll([${ids.join(',')}])"><span class="pp-ck ${allOn?'on':''}"></span> <span>${W('سب رسیدیں چنیں','सब रसीदें चुनें','Sab raseedein chunein')}</span><span style="color:#888">${nsel} ${W('چنی ہوئی','चुनी हुई','chuni hui')}</span></div>
   <div id="ppfl" style="max-height:150px;overflow:auto"><table class="pp-t"><tr><th></th><th>${t('per')}${oneY?' ('+[...yrs][0]+')':''}</th><th>${t('fPaid')}</th><th>${t('ds')}</th><th>${t('rc')}</th></tr>${fees.map(f=>`<tr><td onclick="ppSel(${f.id})"><span class="pp-ck ${sel.includes(f.id)?'on':''}"></span></td><td dir="ltr" style="font-size:11px">${sp(f.from)} – ${sp(f.to)}</td><td>${inr(f.paid)}${liveBal(f)>0?`<div class="pp-l bad">${t('fDue')} ${inr(liveBal(f))}</div>`:''}</td><td>${inr(f.dis)}</td><td><button onclick="showRcp(${f.id})">${t('rc')} ⬇</button></td></tr>`).join('')||`<tr><td colspan="5">${t('noFee')}</td></tr>`}</table></div></div>
   <button class="pp-b pri" onclick="ppPdf('rec')">${W('چنی ہوئی رسیدیں (ہر رسید الگ صفحہ)','चुनी हुई रसीदें (हर रसीद अलग पेज)','Chuni hui raseedein (har raseed alag page)')}</button><button class="pp-b" onclick="ppPdf('stm')">${W('📄 چنے ہوئے مہینے — ایک اسٹیٹمنٹ (کم صفحات)','📄 चुने हुए महीने — एक स्टेटमेंट (कम पेज)','📄 Chune hue mahine — ek statement (kam page)')}</button><button class="pp-b pri" onclick="ppFull()">${W('📚 مکمل اسٹیٹمنٹ (شروع سے آخر تک)','📚 पूरा स्टेटमेंट (A से Z सारा रिकॉर्ड)','📚 Poora statement (A se Z sara record)')}</button>`;
@@ -471,7 +473,7 @@ function addM(i,k,d){let[y,m]=i.split("-").map(Number),m0=m-1+k;y+=Math.floor(m0
 function addD(i,k){const[y,m,d]=i.split("-").map(Number);return iso(new Date(y,m-1,d+k))}
 function mk(f,s){const sd=+s.start.slice(8),y=+f.slice(0,4),m=+f.slice(5,7),fdy=+f.slice(8),d=fdy==Math.min(sd,new Date(y,m,0).getDate())?sd:fdy;return{f,t:addD(addM(f,1,d),-1)}}
 function bal(sid,f,t){const l=db.fees.filter(x=>x.sid==sid&&x.from==f&&x.to==t&&(x.chg!=null||!x.amount));return l.some(x=>x.chg!=null)?Math.max(0,Math.max(...l.map(x=>x.chg||0))-l.reduce((a,x)=>a+x.paid+x.dis,0)):0}
-function pers(s,asOf,n){const R=db.fees.filter(f=>f.sid==s.id&&f.to>=s.start),N=R.filter(f=>f.chg!=null).sort((a,b)=>a.from.localeCompare(b.from));
+function pers(s,asOf,n){if(s.par&&db.students.some(x=>x.id==s.par))return[]; /* bhai/behen: fees sirf mukhya bachche par */const R=db.fees.filter(f=>f.sid==s.id&&f.to>=s.start),N=R.filter(f=>f.chg!=null).sort((a,b)=>a.from.localeCompare(b.from));
  let c=s.start;R.forEach(f=>{if(f.chg==null&&f.to>=c)c=addD(f.to,1)});
  const o=[],seen={};N.forEach(f=>{const k=f.from+f.to;if(seen[k]||f.from<s.start)return;seen[k]=1;const a=bal(s.id,f.from,f.to);if(a>0&&(n||f.from<=asOf))o.push({f:f.from,t:f.to,a,chg:f.chg,part:1})});
  const last=N.reduce((m,f)=>f.to>m?f.to:m,"");let made=0,g=0;
@@ -573,6 +575,7 @@ async function cloudSave(auto){const db=DataSrc.get();if(!db.students.length)ret
  const sent=S.get('alnoor_sent',{});let n=0;
  try{const h=await fsHead(),{students,att,fees,...core}=db,ids=new Set(students.map(x=>x.id));
   const put=async(path,m,o)=>{const k=hsh(m+JSON.stringify(o));if(auto&&sent[path]===k)return; /* बटन दबाने पर सब दोबारा भेजो */await fsPut(h,path,m,o);sent[path]=k;n++};
+  await hideDeleted(h,db,sent,ids);
   const two={};
   for(const st of students){const a={};for(const k in att)if(att[k][st.id]!==undefined)a[k]=att[k][st.id];
    const m1=L10(st.ph),m2=L10(st.ph2),rec={b:db.batches.find(b=>b.id==st.bid)||null,s:st,a,f:fees.filter(f=>f.sid===st.id),h:+S.get('alnoor_hadj',0)||0,g:(S.get('alnoor_sign','')||'').length<300000?S.get('alnoor_sign',''):''};
@@ -582,6 +585,7 @@ async function cloudSave(auto){const db=DataSrc.get();if(!db.students.length)ret
   const ph=KPH();for(const st of students)if(ph[st.id]){await put('photos/'+st.id,mob(st),ph[st.id]);if(two[st.id])await put('photos/'+st.id+'_2',two[st.id],ph[st.id])}
   const sg=S.get('alnoor_sign','');if(sg)await put('private/sign','',sg);
   await put('private/core','',{...core,ids:[...ids],other:fees.filter(f=>!ids.has(f.sid))});
+  try{await cloudClean(h,db,sent)}catch(e){}
   for(const p of Object.keys(sent)){const q=/^(students|photos)\/(\d+)$/.exec(p);if(q&&!ids.has(+q[2])){await fsHide(h,p);delete sent[p];n++}}
   for(const p of Object.keys(sent)){const q=/^(students|photos)\/(\d+)_2$/.exec(p);if(q&&!two[q[2]]){await fsHide(h,p);delete sent[p]}}
   await gSync(h,students,sent);
@@ -603,6 +607,18 @@ async function cloudLoad(){if(!confirm('⚠️ ध्यान: Cloud का ड
   if(old.students.length)dlJSON(old,'alnoor_before_restore.json');
   S.set(DK,db);S.set('alnoor_ph',ph);alert('✅ '+db.students.length+' बच्चे, '+Object.keys(ph).length+' फ़ोटो आ गए'+miss);location.reload()}
  catch(e){alert('❌ '+e.message)}}
+/* पहले के बचे हुए रिकॉर्ड छिपाना (हर फ़ोन पर सिर्फ़ एक बार; डेटा मिटता नहीं, सिर्फ़ मोबाइल ख़ाली)
+   सिर्फ़ वही ID जो इस फ़ोन से पहले बन चुकी थी (cnt.s से छोटी) और अब सूची में नहीं: दूसरे फ़ोन का नया दाख़िला कभी नहीं छिपेगा */
+async function cloudClean(h,db,sent){if(S.get('alnoor_clean1',''))return;
+ const mine=new Map(db.students.map(s=>[String(s.id),s])),max=+((db.cnt||{}).s)||0;let tk='';
+ do{const r=await fetch(FS+'students?pageSize=300&mask.fieldPaths=mobile'+(tk?'&pageToken='+tk:''),{headers:h,cache:'no-store'});if(!r.ok)return;const p=await r.json();
+  for(const d of p.documents||[]){const doc=d.name.split('/').pop(),[id,two]=doc.split('_');if(!(((d.fields||{}).mobile||{}).stringValue))continue;
+   const s=mine.get(id);if(s?(!two||(L10(s.ph2).length===10&&L10(s.ph2)!==L10(s.ph))):!(+id<max))continue;
+   await fsHide(h,'students/'+doc);delete sent['students/'+doc]}tk=p.nextPageToken}while(tk);
+ S.set('alnoor_clean1','1')}
+/* trash mein daale gaye bachche: Cloud mein usi waqt chhupao (koi read nahi); wapas laane par dobara bheje jaate hain */
+async function hideDeleted(h,db,sent,ids){for(const id of Object.keys(db.trash||{})){const g='gone/'+id;if(ids.has(+id)){if(sent[g]){delete sent[g];delete sent['students/'+id];delete sent['students/'+id+'_2']}continue}
+ if(sent[g])continue;await fsHide(h,'students/'+id);await fsHide(h,'students/'+id+'_2');delete sent['students/'+id];delete sent['students/'+id+'_2'];sent[g]='1'}}
 /* पैरेंट: अपने फ़ोन से मोबाइल + 6 अंक का PIN */
 let PERR=0;
 const pMail=m=>'m'+m+'@alnoor.parent';
@@ -1385,12 +1401,12 @@ async function fzDl(){const j=FZ.job;if(!j)return;const b=$('fzpp'),old=b.textCo
 
 /* लॉग-इन वाला पैरेंट: वही रसीद/स्टेटमेंट डिज़ाइन */
 const pgQ=d=>String(d||'').replace(/-/g,'').slice(2);
-function ppX(db,k){const dl=dueList(db).find(x=>x.s.id===k.id);return {a:db.set.name,ad:db.set.addr||'',ph:db.set.phone||'',n:k.name,sid:k.id,sg:S.get('alnoor_sign','')||S.get('alnoor_psign','')||'',t:pgQ(today()),d:dl?dl.amt:0}}
+function ppX(db,k){const dl=dueList(db).find(x=>x.s.id==(k.par||k.id));return {a:db.set.name,ad:db.set.addr||'',ph:db.set.phone||'',n:k.name,sid:k.id,sg:S.get('alnoor_sign','')||S.get('alnoor_psign','')||'',t:pgQ(today()),d:dl?dl.amt:0}}
 const ppR=f=>({from:pgQ(f.from),to:pgQ(f.to),paid:f.paid,date:pgQ(f.date),no:f.id,bal:liveBal(f),dis:f.dis||0,mode:f.mode||'',rem:f.rem||''});
 function ppOpen(db,fs,kind){fs=fs.slice().sort((a,b)=>a.from.localeCompare(b.from));if(!fs.length)return;
  const s=db.students.find(x=>x.id===fs[0].sid)||{id:fs[0].sid,name:fs[0].name},X=ppX(db,s),l=fs.map(ppR);
  fzOpen(kind==='stm'?fzStmt(l,X):l.map(r=>fzRec(r,X)).join(''),{kind,list:l,X})}
-function ppFull(){const db=DataSrc.get(),kid=childrenOf(db,sess.mobile).find(x=>x.id===PV.sid);if(!kid)return;const fs=db.fees.filter(f=>f.sid===kid.id);if(!fs.length)return alert(W('کوئی ریکارڈ نہیں','कोई रिकॉर्ड नहीं','Koi record nahi'));ppOpen(db,fs,'stm')}
+function ppFull(){const db=DataSrc.get(),kid=childrenOf(db,sess.mobile).find(x=>x.id===PV.sid);if(!kid)return;const fs=db.fees.filter(f=>String(f.sid)===String(famId(kid.id)));if(!fs.length)return alert(W('کوئی ریکارڈ نہیں','कोई रिकॉर्ड नहीं','Koi record nahi'));ppOpen(db,fs,'stm')}
 showRcp=function(fid){const db=DataSrc.get(),f=db.fees.find(x=>x.id===fid);if(f)ppOpen(db,[f],'rec')};
 showRcps=function(ids,kind){const db=DataSrc.get();ppOpen(db,ids.map(id=>db.fees.find(x=>x.id===id)).filter(Boolean),kind||'rec')};
 ppPdf=function(kind){const db=DataSrc.get(),ids=(PV.sel||[]).filter(id=>db.fees.some(f=>f.id===id));if(!ids.length)return alert(W('پہلے رسیدیں چنیں۔','पहले रसीदें चुनें।','Pehle raseedein chunein.'));showRcps(ids,kind)};
