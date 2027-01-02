@@ -13,11 +13,20 @@ let sg='';try{sg=parent.eval("S.get('alnoor_sign','')")}catch(e){}if(sg.length>2
 const pp=pers(s,today());
 return {sid:s.id,ad:db.set.addr||'',ph:db.set.phone||'',sg:sg,u:String(db.set.upi||'').includes('@')?db.set.upi:'armankhagariawi@ybl',a:db.set.name,n:s.name,d:amt(pp),p:pp.map(r=>[q(r.f),q(r.t),r.a]),t:q(today()),r:r};
 }
+function feeDur(s,a){try{
+let pp=pers(s,today());
+if(amt(pp)!=a&&typeof X!=='undefined'&&X&&X.d)pp=pers(s,X.d);
+if(!pp.length||amt(pp)!=a)return '';
+const dm=d=>d.split('-').reverse().join('-'),l=[...pp].sort((x,y)=>x.f.localeCompare(y.f));
+if(l.length>6)return '\nBaqaya: '+l.length+' kist, '+dm(l[0].f)+' se '+dm(l[l.length-1].t)+' ke darmiyan\n*Kul baqaya: Rs '+a+'*';
+return '\nBaqaya hisab:'+l.map(p=>'\n• '+dm(p.f)+' se '+dm(p.t)+': Rs '+p.a).join('')+(l.length>1?'\n*Kul baqaya: Rs '+a+'*':'');
+}catch(e){return ''}}
 function feeLink(s){try{
 const u=parent.eval('feeShort')(String(s.id),feeData(s));
 return u?'\nFee record: '+u:'';
 }catch(e){return ''}}
 function feeSyncAll(){try{
+if(!parent.eval('window.LIVEAT')){clearTimeout(window.__fR);window.__fR=setTimeout(feeSyncAll,5000);return}
 const m=parent.eval("S.get('alnoor_flk',{})"),f=parent.eval('feeShort');
 db.students.forEach(s=>{if(m[String(s.id)])try{f(String(s.id),feeData(s))}catch(e){}});
 }catch(e){}}
@@ -43,7 +52,7 @@ const HK=`
 ;(function(){const o=window.save;window.save=function(){const r=o.apply(this,arguments);clearTimeout(window.__fT);window.__fT=setTimeout(feeSyncAll,3000);return r};setTimeout(feeSyncAll,8000)})();
 `;
 let h=__SRC['src-mgmt'];
-h=h.replace('const remTxt=(s,a)=>',()=>feeData+'\n'+feeLink+'\n'+feeSyncAll+'\n'+feeCtl+'\n'+feeAct+'\n'+remMy+'\nconst remTxt=(s,a)=>remMy(s,a)+feeLink(s),remBase=(s,a)=>');
+h=h.replace('const remTxt=(s,a)=>',()=>feeData+'\n'+feeDur+'\n'+feeLink+'\n'+feeSyncAll+'\n'+feeCtl+'\n'+feeAct+'\n'+remMy+'\nconst remTxt=(s,a)=>remMy(s,a)+feeDur(s,a)+feeLink(s),remBase=(s,a)=>');
 let k=h.lastIndexOf('<@@/script><style>.seg');if(k<0)k=h.lastIndexOf('</script><style>.seg');
 if(k>0)h=h.slice(0,k)+HK+h.slice(k);
 __SRC['src-mgmt']=h;
