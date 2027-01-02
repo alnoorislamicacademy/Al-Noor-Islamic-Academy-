@@ -1203,7 +1203,7 @@ function feeShort(sid,data){
  const j=JSON.stringify(data),k=hsh(j);
  if(FLSENT.get(id)!==j&&S.get('alnoor_fls',{})[id]!==k){FLSENT.set(id,j);
   fsHead().then(h=>fsPut(h,'feeLinks/'+id,'',data)).then(()=>S.set('alnoor_fls',{...S.get('alnoor_fls',{}),[id]:k})).catch(e=>{FLSENT.delete(id);toast('❌ Fee link cloud में नहीं गया: '+e.message)})}
- return new URL('fee.html?v=2',location.href).href.split('#')[0]+'#'+id;
+ return new URL('fee.html?v=3',location.href).href.split('#')[0]+'#'+id;
 }
 
 /* ⚙️ सेटिंग: फ़ीस रिमाइंडर का मैसेज टीचर ख़ुद लिखे */
@@ -1262,7 +1262,7 @@ addEventListener('online',pullFlk);
 const flkNew=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
 const fsDel=async(h,url)=>{const r=await fetch(url,{method:'DELETE',headers:h});if(!r.ok&&r.status!==404)throw Error('Cloud '+r.status)};
 const flkPut=async(map,h)=>{await fsPut(h,'private/feecodes','',map);S.set('alnoor_flk',map)};
-const flkUrl=id=>new URL('fee.html?v=2',location.href).href.split('#')[0]+'#'+id;
+const flkUrl=id=>new URL('fee.html?v=3',location.href).href.split('#')[0]+'#'+id;
 function flkNeed(){if(!S.get('alnoor_rt',''))throw Error('टीचर ईमेल से लॉग-इन करें');if(!navigator.onLine)throw Error('इंटरनेट चालू करें')}
 async function feeRotate(sid,data){
  flkNeed();const h=await fsHead(),map={...S.get('alnoor_flk',{})};
