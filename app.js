@@ -245,7 +245,6 @@ async function doParent(){if(fbOn())return cloudParent();const m=$('pm').value.t
  const ok=m.replace(/\D/g,'').length>=10&&await Auth.parentLogin(m,$('pp').value.trim());
  if(!ok){LK.bad(k);return lm(lockMsg(k)||t('eNoReg'))}LK.ok(k);
  if(!childrenOf(DataSrc.get(),m).length)return lm(t('eNoKid'));enter('parent',L10(m))}
-function enterStudent(){enter('student')}
 
 /* ---------- भाषा बदलना ---------- */
 const EL={ur:'u',hi:'h',ro:'r',en:'r'};
@@ -378,7 +377,6 @@ function goBack(){
  if(f&&curTab==='home')try{if(f.contentWindow.eval("st.length>1&&(back(),true)"))return true}catch(e){}
  if(sess&&curTab!==HOME[sess.role]){go(NAVS.pop()||HOME[sess.role],true);if(MG[curTab])mgmtGo(MG[curTab]);return true}
  return false}
-const deeper=()=>!$('login').hidden||!$('set').hidden||curTab!==HOME[sess.role];
 function phoneBack(){goBack()}
 let skip=false;
 addEventListener('popstate',()=>{if(skip){skip=false;return}if(!sess||goBack())return;
@@ -392,7 +390,6 @@ hi:{nEdu:'तालीम',nLg:'हाज़िरी व फ़ीस',nAc:'ख
 ro:{nEdu:'Taleem',nLg:'Haziri v Fees',nAc:'Khata',nAca:'Taleem',pl:'Parent Login',tk:'Walidain! Bachche ki taleem aur haziri report ke liye login karein',fr:'Muft Online Taleem',frs:'Padho · Practice · Test, bina login',g1:'Sabaq yaad karne ka tareeqa',g2:'Hamare Courses',g3:'Kitaabein',g4:'Videos v Duaayein'}};
 const P=k=>(PT[LG]||PT.ro)[k];
 const AG=[['v-courses','🎓','ہمارے کورسز','हमारे कोर्सेज़','Hamare Courses'],['v-time','🕒','اوقات و داخلہ','औक़ात व दाख़िला','Auqaat o Dakhila'],['v-fee','🧾','فیس کی ادائیگی','फ़ीस की अदायगी','Fees Ki Adaigi'],['v-sabaq','🧠','سبق یاد کرنے کا طریقہ','सबक़ याद करने का तरीक़ा','Sabaq Yaad Karne Ka Tareeqa'],['v-nisab','🗂️','تین سالہ نصاب','तीन साला निसाब','Teen Sala Nisab'],['v-modes','🏠','ٹیوشن و اصول','ट्यूशन व उसूल','Tuition o Usool'],['v-free','📖','مفت آن لائن تعلیم','मुफ़्त ऑनलाइन तालीम','Muft Online Taleem'],['v-books','📚','کتابیں','किताबें','Kitabein'],['v-videos','▶️','ویڈیوز','वीडियो','Videos'],['v-faq','❓','سوال و جواب','सवाल-जवाब','Sawal Jawab'],['v-fb','💡','مشورہ و رائے','मशवरा व राय','Mashwara o Raay']];
-const acaGrid=()=>`<div class="pgrid">${AG.map(x=>`<button onclick="openEdu('${x[0]}')"><i>${x[1]}</i>${x[{ur:2,hi:3}[LG]||4]}</button>`).join('')}</div>`;
 const REP=()=>({ur:'بچے کی پوری رپورٹ',hi:'बच्चे की पूरी रिपोर्ट'}[LG]||'Bachche Ki Poori Report');
 /* receipt ka purana baki tabhi dikhe jab us mahine ka baki abhi bhi ho */
 function liveBal(f){if(!f.bal)return 0;const l=DataSrc.get().fees.filter(x=>x.sid==f.sid&&x.from==f.from&&x.to==f.to&&(x.chg!=null||!x.amount)),c=l.filter(x=>x.chg!=null);
@@ -409,7 +406,6 @@ function showRcp(fid){const db=DataSrc.get(),f=db.fees.find(x=>x.id===fid);if(!f
 /* ---------- पैरेंट डैशबोर्ड ---------- */
 let PV={sid:null,m:null,open:false,tab:'sum'};
 const UPI_ID='armankhagariawi@ybl';
-function payBox(d){return `<div class="cd" style="text-align:center"><a class="btn" style="display:block;text-decoration:none" href="upi://pay?pa=armankhagariawi@ybl&pn=Al%20Noor%20Islamic%20Academy&cu=INR${d>0?'&am='+d:''}">💳 ${W('فیس ادا کریں','फ़ीस पे करें','Fees Pay Karein')}</a><img src="${UPI_QR}" alt="UPI QR" style="width:160px;height:160px"><p dir="ltr" style="user-select:all;font-weight:700">${UPI_ID}</p><button class="btn alt" onclick="copyUpi(this)">📋 ${W('UPI ID کاپی کریں','UPI ID कॉपी करें','UPI ID Copy Karein')}</button><p class="mu">${W('بٹن نہ چلے تو ID کاپی کرکے اپنی UPI ایپ سے بھیجیں، پھر اسکرین شاٹ واٹس ایپ کریں۔','बटन न चले तो ID कॉपी करके अपने UPI ऐप से भेजें, फिर स्क्रीनशॉट WhatsApp करें।','Button na chale to ID copy karke apne UPI app se bhejein, phir screenshot WhatsApp karein.')}</p></div>`}
 function copyUpi(b){(navigator.clipboard?navigator.clipboard.writeText(UPI_ID):Promise.reject()).then(()=>b.textContent='✅ '+UPI_ID,()=>b.textContent=UPI_ID)}
 function ppSel(id){const e=$('ppfl');PV.fs=e?e.scrollTop:0;const a=PV.sel||(PV.sel=[]),i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);renderPar()}
 function ppSelAll(ids){const e=$('ppfl');PV.fs=e?e.scrollTop:0;const a=PV.sel||[];PV.sel=ids.every(x=>a.includes(x))?[]:ids.slice();renderPar()}
@@ -443,6 +439,7 @@ function renderPar(){
    payDet=`<details class="pp-c pp-upi"><summary>${W('QR / UPI ID','QR / UPI ID','QR / UPI ID')}</summary><div class="ctr" style="text-align:center"><img src="${UPI_QR}" alt="UPI QR" style="width:150px;height:150px"><p dir="ltr" style="user-select:all;font-weight:700;margin:0">${UPI_ID}</p><button class="pp-b" style="margin-top:6px" onclick="copyUpi(this)">${W('UPI ID کاپی کریں','UPI ID कॉपी करें','UPI ID Copy Karein')}</button><p class="pp-l" style="margin:6px 0 0">${W('بٹن نہ چلے تو ID کاپی کرکے اپنی UPI ایپ سے بھیجیں، پھر اسکرین شاٹ واٹس ایپ کریں۔','बटन न चले तो ID कॉपी करके अपने UPI ऐप से भेजें, फिर स्क्रीनशॉट WhatsApp करें।','Button na chale to ID copy karke apne UPI app se bhejein, phir screenshot WhatsApp karein.')}</p></div></details>`,payBlk=payBtn+payDet;
  const ring=(v,a,b)=>`<div class="pp-ring"><div class="rg" style="width:${a}px;height:${a}px;background:conic-gradient(#14532d ${(v||0)*3.6}deg,#e5dfc9 0)"><div class="rg2" style="width:${b}px;height:${b}px">${v==null?'—':v+'%'}</div></div><span style="font-size:13px">${t('monAtt')}</span></div>`;
  let body='';
+ pPhoto(k.id);
  if(tab==='sum'){
    body=''; /* होम सीधे records.js का phome() बनाता है */
   }else if(tab==='att'){
@@ -452,7 +449,8 @@ function renderPar(){
  }else if(tab==='fee'){
   const yrs=new Set(fees.flatMap(f=>[f.from.slice(0,4),f.to.slice(0,4)])),oneY=yrs.size===1,sp=d=>oneY?fdd(d).slice(0,5):fdd(d);
   const sel=PV.sel||[],ids=fees.map(f=>f.id),allOn=ids.length>0&&ids.every(x=>sel.includes(x)),nsel=ids.filter(x=>sel.includes(x)).length;
-  body=`<div class="pp-g pp-g2"><div class="pp-c ctr gr"><b class="pp-n">${inr(paid)}</b><div class="pp-l">${t('fTot')}</div></div><div class="pp-c ctr rd"><b class="pp-n">${inr(due)}</b><div class="pp-l">${t('fDue')}</div></div></div>
+  const ph=KPH()[k.id];
+   body=`<div style="text-align:center">${ph?`<img src="${E(ph)}" alt="" style="width:90px;height:110px;object-fit:cover;border-radius:10px">`:''}<b style="display:block">${E(k.name)}</b></div><div class="pp-g pp-g2"><div class="pp-c ctr gr"><b class="pp-n">${inr(paid)}</b><div class="pp-l">${t('fTot')}</div></div><div class="pp-c ctr rd"><b class="pp-n">${inr(due)}</b><div class="pp-l">${t('fDue')}</div></div></div>
   ${payBlk}
   <div class="pp-l" style="text-align:center">${t('bat')} ${E(bn)} · ${t('adm')} ${fdd(k.start)} · ${t('mf')} ${inr(k.fee)}</div>
   <div class="pp-c" style="padding:6px 8px"><div class="pp-selrow" onclick="ppSelAll([${ids.join(',')}])"><span class="pp-ck ${allOn?'on':''}"></span> <span>${W('سب رسیدیں چنیں','सब रसीदें चुनें','Sab raseedein chunein')}</span><span style="color:#888">${nsel} ${W('چنی ہوئی','चुनी हुई','chuni hui')}</span></div>
@@ -492,7 +490,7 @@ const bkDays=db=>db.lastBackup?Math.floor((Date.now()-new Date(db.lastBackup))/8
 function renderDash(){
  const db=DataSrc.get(),has=db.students.length||db.fees.length,pe=pend(db),du=dueList(db),st=streaks(db),bn=id=>(db.batches.find(b=>b.id==id)||{}).name||'',d=bkDays(db),items=[];
  if(pe.length)items.push(`<div class="cd"><h3>📋 ${t('pendAtt')}</h3>${pe.map(b=>`<div class="row2"><span>${E(b.name)} <span class="mu">${E(b.time)}</span></span></div>`).join('')}</div>`);
- if(du.length)items.push(`<div class="cd"><h3>💰 ${t('feeList')}</h3>${du.slice(0,5).map(x=>`<div class="row2"><span>${E(x.s.name)}<br><b class="bad">${inr(x.amt)}</b></span>${x.s.ph?`<a class="btn sm wa" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(x.s.ph,t('remMsg').replace('{n}',x.s.name).replace('{a}',inr(x.amt)))}">💬 ${t('remind')}</a>`:''}</div>`).join('')}${du.length>5?`<p class="mu">+${du.length-5}</p>`:''}</div>`);
+ if(du.length)items.push(`<div class="cd"><h3>💰 ${t('feeList')}</h3>${du.slice(0,5).map(x=>`<div class="row2"><span>${E(x.s.name)}<br><b class="bad">${inr(x.amt)}</b></span>${x.s.ph?`<a class="btn sm wa" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(x.s.ph,t('remMsg').replace('{n}',x.s.name).replace('{a}',inr(x.amt))+(window.parentLink?parentLink(x.s.ph,x.s.id):''))}">💬 ${t('remind')}</a>`:''}</div>`).join('')}${du.length>5?`<p class="mu">+${du.length-5}</p>`:''}</div>`);
  if(st.length)items.push(`<div class="cd"><h3>🚫 ${t('absS')}</h3>${st.slice(0,5).map(x=>`<div class="row2"><span>${E(x.s.name)} <span class="mu">${E(bn(x.s.bid))}</span><br><b class="bad">${x.n} ${t('days')}</b></span>${x.s.ph?`<a class="btn sm wa" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(x.s.ph,t('absMsg').replace('{n}',x.s.name).replace('{d}',x.n))}">💬 ${t('msgB')}</a>`:''}</div>`).join('')}</div>`);
  if(has&&d>=7)items.push(`<div class="cd"><h3>💾 ${t('bkT')}</h3><div class="fs no" style="font-size:17px">${d>900?t('bkNever'):t('bkDays').replace('{n}',d)}</div><button class="btn alt" onclick="backupNow()">⬇️ ${t('bkNow')}</button></div>`);
  const body=!has?`<div class="okline">${t('empty')}</div>`:items.length?items.join(''):`<div class="okline">${t('allOk')}</div>`;
@@ -755,7 +753,6 @@ function cardsPdf(jp){
  for(let i=1;i<=tot;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
  put(t+'trailer\n<</Size '+(tot+1)+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
  return new Blob(parts,{type:'application/pdf'})}
-function addPhoto(){const id=+$('ids').value;pickImg(320,async u=>{const p=KPH();p[id]=u;S.set('alnoor_ph',p);try{await fsPut(await fsHead(),'photos/'+id,mob(DataSrc.get().students.find(x=>x.id===id)),u);alert('✅ फ़ोटो सेव')}catch(e){alert('फ़ोन में सेव, Cloud में नहीं: '+e.message)}})}
 const qrLib=()=>window.QRCode?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 async function drawCard(k,n,quiet){const db=DataSrc.get(),c=document.createElement('canvas');c.width=1010;c.height=640;const x=c.getContext('2d');
  const [main,acc]=[['#14513a','#c9a227'],['#1d5c47','#8fd0b5'],['#0f4d3a','#3f8f6e'],['#24603a','#d8c37a'],['#12503f','#a8d8c4']][n-1];
@@ -785,12 +782,14 @@ const SEEN=new Set();
 function scanBatch(db,k){const c=[k.bid];if(k.b2&&k.b2!==k.bid&&db.batches.some(b=>b.id===k.b2&&b.active!==false))c.push(k.b2);if(c.length<2)return k.bid;const n=new Date(),m=n.getHours()*60+n.getMinutes(),d=id=>{const b=db.batches.find(x=>x.id===id),t=b&&/^(\d{1,2}):(\d{2})/.exec(b.time||'');return t?Math.abs(m-(+t[1]*60+ +t[2])):1e9};return c.reduce((a,b)=>d(b)<d(a)?b:a)}
 function mark(v){const m=/^ALN:(\d+)$/.exec(v);if(!m)return;const db=DataSrc.get(),k=db.students.find(x=>x.id===+m[1]&&x.active);if(!k)return;const bid=scanBatch(db,k),key=today()+'|'+bid;(db.att[key]=db.att[key]||{})[k.id]='Present';S.set(DK,db);SEEN.add(bid);if($('sm'))$('sm').textContent='✅ '+k.name;fresh('f-mgmt')}
 function restAbsent(){if(!SEEN.size)return alert('पहले कम से कम एक कार्ड स्कैन करें');if(!confirm('स्कैन वाले बैच के बाक़ी बच्चे Absent करें?'))return;const db=DataSrc.get();for(const b of SEEN){const a=db.att[today()+'|'+b];for(const k of db.students)if(k.active&&(k.bid===b||k.b2===b)&&(!k.start||k.start<=today())&&!a[k.id]&&scanBatch(db,k)===b)a[k.id]='Absent'}S.set(DK,db);fresh('f-mgmt');alert('✅')}
-async function pPhoto(tr){tr=tr||0;if(!sess||sess.role!=='parent')return;const n=document.querySelector('#p-par .kname');if(!n||!PV.sid)return;let u=KPH()[PV.sid];const rt=S.get('alnoor_prt','');
- if(!u&&rt)try{const t=await(await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)})).json(),H={headers:{Authorization:'Bearer '+t.id_token}};let r=await fetch(FS+'photos/'+PV.sid,H);if(!r.ok)r=await fetch(FS+'photos/'+PV.sid+'_2',H);if(r.ok){u=JSON.parse((await r.json()).fields.j.stringValue);const p=KPH();p[PV.sid]=u;S.set('alnoor_ph',p)}}catch(e){}
- if(u&&!n.querySelector('img'))n.insertAdjacentHTML('afterbegin',`<img src="${u}" decoding="async" style="width:90px;height:110px;object-fit:cover;border-radius:10px;display:block;margin:auto">`);
- if(!u&&tr<3)setTimeout(()=>{const n2=document.querySelector('#p-par .kname');if(n2&&!n2.querySelector('img'))pPhoto(tr+1)},4000*(tr+1))}
-new MutationObserver(()=>{const kn=document.querySelector('#p-par .kname:not([data-p])');if(kn&&PV.sid){kn.dataset.p=1;pPhoto(0)}}).observe(document.body,{childList:true,subtree:true});
-window.topHtml=()=>'<div style="text-align:center;margin:6px 0 10px">'+dates()+'</div>';
+/* पेरेंट के फ़ोन पर बच्चे की फ़ोटो Cloud से एक बार लाओ */
+const PTRIED=new Set();
+async function pPhoto(sid){
+ const rt=S.get('alnoor_prt','');if(!sess||sess.role!=='parent'||!sid||!rt||PTRIED.has(sid)||KPH()[sid])return;PTRIED.add(sid);
+ try{const t=await(await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)})).json(),H={headers:{Authorization:'Bearer '+t.id_token}};
+  let r=await fetch(FS+'photos/'+sid,H);if(!r.ok)r=await fetch(FS+'photos/'+sid+'_2',H);
+  if(r.ok){const p=KPH();p[sid]=JSON.parse((await r.json()).fields.j.stringValue);S.set('alnoor_ph',p);renderPar()}
+ }catch(e){PTRIED.delete(sid)}}
 /* टीचर होम के तीन गोल बटन एक लाइन में: कमाई, तालीमी रिकॉर्ड, काम (चारों ज़ुबान) */
 const RND={ur:['کمائی','کام'],hi:['कमाई','काम'],ro:['Kamai','Kaam'],en:['Earnings','Tasks']};
 const taskBtn=()=>{if(!window.Tasks)return'';const n=Tasks.late(),w=RND[LG]||RND.hi,
@@ -879,7 +878,6 @@ function renderAcc(){
  ${fbOn()?'':`<div class="cd"><h3>🔐 टीचर PIN</h3><input id="op" type="password" inputmode="numeric" placeholder="मौजूदा PIN"><input id="np" type="password" inputmode="numeric" placeholder="नया PIN (4+ अंक)"><button class="btn alt" onclick="chgT()">टीचर PIN बदलें</button></div>`}</div>`}
 let AMSG='';
 function msgCard(){const adj=+S.get('alnoor_hadj',0)||0;return `<div class="cd"><h3>🌙 हिजरी तारीख़ में फ़र्क</h3><select onchange="S.set('alnoor_hadj',+this.value);AMSG='✅ सेव';renderAcc();autoSync()">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${adj===n?'selected':''}>${n>0?'+':''}${n} दिन</option>`).join('')}</select><p class="mu">भारत में चाँद दिखने के हिसाब से तारीख़ सऊदी (उम्म-उल-क़ुरा) कैलेंडर से 1 दिन आगे-पीछे हो सकती है।</p></div>`}
-function saveMsg(){S.set('alnoor_msg',$('pmsg').value.trim());AMSG='✅ संदेश सेव हो गया और सब पैरेंट्स को जा रहा है';try{window.pubMsg&&pubMsg()}catch(e){}renderAcc()}
 async function setPin(m){const p=(($('pin-'+m)||{}).value||'').trim();
  if(fbOn())AMSG=await makeParent(m,p);
  else if(p.length<4)AMSG='⚠️ PIN कम से कम 4 अंक का लिखें';
@@ -1568,6 +1566,7 @@ function openMenu(){
  const it=[];
  if(role==='guest')it.push(['🔑',T('لاگ اِن','लॉग-इन','Login','Login'),()=>showLogin('parent')]);
  if(role==='parent'&&bell)it.push(['🔔',T('اطلاعات','सूचनाएँ','Ittila','Notifications')+(n?' ('+n+')':''),()=>{if(window.Notification&&Notification.permission==='default'&&window.askNote)askNote();else bell.click()}]);
+ if(role==='teacher')it.push(['⚙️',T('سیٹنگ','सेटिंग','Setting','Settings'),()=>openSet()]);
  it.push(['🌐','भाषा · زبان · Language',()=>pickLang()],['📅',T('کیلنڈر','कैलेंडर','Calendar','Calendar'),()=>openCal()]);
  if(g&&!g.hidden)it.push(['▶️',T('ایپ چلانا سیکھیں','ऐप चलाना सीखें','App chalana seekhein','How to use the app'),()=>g.click()]);
  const d=document.createElement('div');d.id='mnu';d.onclick=e=>{if(e.target===d)d.remove()};

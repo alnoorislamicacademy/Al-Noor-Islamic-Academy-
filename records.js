@@ -481,7 +481,6 @@ const pubPush=auto=>{
   const pub=mkPub(Date.now()),R=all(),ids=DataSrc.get().students.filter(s=>s.active).map(s=>String(s.id));
   ids.forEach(i=>{R[i]=merge({},R[i]);R[i].pub=pub});S.set(RK,R);S.set('alnoor_pubu',pub.u);S.set('alnoor_pubsnap',pubCur());dirty(ids);cloudSave(true);
 };
-const pubSend=()=>pubPush(false);
 /* अपने-आप: नोट बदले हों, या कोई (नया) बच्चा ताज़ा नोट/पैग़ाम के बिना हो, तो सबको पहुँचा दो */
 const feedSync=()=>{
   if(!sess||sess.role!=='teacher')return;
@@ -781,7 +780,6 @@ async function pull(){}
 }
 /* ---------- निसाब ट्रैकिंग (चरण 1): डेटा s.nis में, सूचियाँ db.set.nis में ---------- */
 {
-const TR=()=>({q:Z('قرآن','क़ुरआन','Quran'),k:Z('دینی و اردو کتابیں','दीनी व उर्दू किताबें','Deeni/Urdu kitabein')});
 const ST=()=>['—',Z('سبق دیا','सबक़ दिया','Sabaq diya'),Z('سنا دیا','सुना दिया','Suna diya'),Z('سنا دیا','सुना दिया','Suna diya')];
 const seq=(a,b,f)=>Array.from({length:b-a+1},(_,i)=>f(a+i));
 const it=(p,a)=>a.map((n,i)=>({i:p+i,n}));
@@ -1084,7 +1082,6 @@ const cDiff=(s,db,a,b)=>{const old=b.old||[],out=[],add=(t,n,u)=>{if(n>0)out.pus
   if(!old.includes('ra'))add(Z('رحمتِ عالم','रहमते आलम','Rahmat-e-Aalam'),b.ra-a.ra,S_);
   if(!old.includes('m'))add(Z('محفوظات','महफ़ूज़ात','Mahfuzat'),b.m.filter(k=>!a.m.includes(k)).length,S_);
   return out};
-const attRange=(s,db,a,b)=>{let p=0,t=0;Object.keys(db.att||{}).forEach(k=>{const v=db.att[k][s.id],d=k.slice(0,10);if(d>a&&d<=b&&v&&v!=='Holiday'){t++;if(v==='Present')p++}});return t?p+'/'+t:'—'};
 /* दाख़िले (या दोबारा दाख़िले) की तारीख़ से पहले के टिक = शुरुआत */
 const preSnap=(s,db)=>{const n=s.nis||{},st=s.start||'',early=d=>!!d&&d<st,u={};
   cSets(s,db).forEach(g=>g[2].forEach(x=>{const h=(n.h||[]).filter(e=>e[1]===x.i&&early(e[0])).sort((a,b)=>a[0].localeCompare(b[0])).pop(),v=(n.d||{})[x.i],N=rukus(x.i);
@@ -1539,6 +1536,7 @@ function phHead(){const hd=$('hd'),hb=$('hb');if(!hd||!hb)return;let c=hd.queryS
  const k=childrenOf(DataSrc.get(),sess.mobile),s=k.find(x=>x.id===PV.sid);if(!s)return;
  if(!c){c=document.createElement('button');c.type='button';c.className='phk';hd.appendChild(c)}
  const tx=s.name+(k.length>1?' ▾':'');if(c.textContent!==tx){c.textContent=tx;c.onclick=k.length>1?phPick:null}
+  {const u=KPH()[s.id];let im=c.querySelector('img');if(!u){if(im)im.remove()}else{if(!im){im=document.createElement('img');im.alt='';im.style.cssText='width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px';c.prepend(im)}if(im.getAttribute('src')!==u)im.src=u}}
  let z=12;c.style.whiteSpace='nowrap';c.style.fontSize=z+'px';while(c.scrollWidth>c.clientWidth&&z>8.5)c.style.fontSize=(z-=0.5)+'px';if(c.scrollWidth>c.clientWidth)c.style.whiteSpace='normal';
  [['.tnm,.ht',19],['small,.hdt',12]].forEach(([q,m])=>{const e=hb.querySelector(q);if(!e)return;let v=m;const put=()=>e.style.setProperty('font-size',v+'px','important');e.style.display='block';e.style.whiteSpace='nowrap';put();while(e.scrollWidth>e.clientWidth+1&&v>9){v-=0.5;put()}})}
 setTimeout(phHead,900);
@@ -1662,7 +1660,7 @@ async function linkLogin(){
       if(!await pFetch(m,j.idToken))return toast('❌ Bachche ka record nahi mila'+(PERR?' ('+PERR+')':''))
     }
     const kid=childrenOf(DataSrc.get(),m).find(k=>String(k.id)===String(sid));
-    if(kid)PV={sid:kid.id,m:null,open:false,tab:'sum'};
+    if(kid)PV={sid:kid.id,m:null,open:false,tab:'fee'}; /* रिमाइंडर का लिंक सीधा फ़ीस पन्ना खोलता है */
     enter('parent',m)
   }catch(e){toast('❌ Internet check karein')}
 }

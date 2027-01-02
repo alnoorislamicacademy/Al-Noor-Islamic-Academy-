@@ -231,25 +231,6 @@ async function readSub(my) {
   if (item && vis(item)) list.push(item);
   for (var i = 0; i < Math.min(list.length, 4) && alive(my); i++) await stepEl(my, list[i]);
 }
-async function readPage(my, lim) {
-  if (!(await waitFor(pageReady, 5000)) || !alive(my)) return;
-  for (var i = 0; i < (lim || 8) && alive(my); i++) {
-    var P = pageReady(); if (!P) return;
-    var items = collect(P.root, 8); if (i >= items.length) return;
-    var el = items[i];
-    await stepEl(my, el); if (!alive(my)) return;
-    if (canEnter(el)) {
-      var doc = el.ownerDocument, before = typeof curTab !== 'undefined' ? curTab : null;
-      el.click(); await wait(900, my); if (!alive(my)) return;
-      await readSub(my); if (!alive(my)) return;
-      try {
-        if (doc !== D) { var w = doc.defaultView; if (w.root) w.root('home'); }
-        else { if (typeof phoneBack === 'function') phoneBack(); if (typeof curTab !== 'undefined' && curTab !== before) go(before, true); }
-      } catch (e) {}
-      await wait(700, my);
-    }
-  }
-}
 
 /* ---------- पैरेंट की A से Z गाइड: हर टैब की असली चीज़ें, एक-एक करके ----------
    हर लाइन: [CSS-पहचान, वाक्य (या फ़ंक्शन), {post: बाद में क्या करें, w: कितनी देर रुकें}]
@@ -470,7 +451,6 @@ async function feeLinkTour(my) {
 
 /* ---------- खुला पन्ना (तालीम और अकादमी की जानकारी): 12 गोल बटन, हर एक को खोलकर ---------- */
 /* ---------- 12 पन्नों के अंदर की असली चीज़ें (तालीम वाले पन्ने से) ---------- */
-function T1(x) { return x; }
 var HBV = [
  ['v-courses', [
   ['.course', 'हर कोर्स का एक अलग डिब्बा है: नूरानी क़ायदा, नाज़िरा क़ुरआन, हिफ़्ज़े क़ुरआन वग़ैरह। हर डिब्बे में कोर्स का नाम और छोटा परिचय है।'],

@@ -1,5 +1,5 @@
 // Al Noor Islamic Academy - service worker
-const CACHE='alnoor-v208';
+const CACHE='alnoor-v211';
 const IMG='alnoor-img'; // तस्वीरें: ऐप अपडेट होने पर भी फ़ोन में रहें
 const SHELL=['./','index.html','fee.html','urdu-qaida.html','style.css','app.js','khazana.js','khazana-card.js','khazana-fonts.js','hifz.js','search.js','tasks.js','daur.js','vision.js','guide.js','records.js','chat.js','dakhla.js','namaz.js','mahfuzat.html','mahfuzat-img.css','images.js','edu-src.js','tajweed.js','tajweed-test.js','tajweed-data.js','tajweed-makharij.jpg','tajweed-arabic.ttf','mgmt-src.js','today.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // आइकन, ID card का QR और Excel की लाइब्रेरी भी पहले से रख लो
